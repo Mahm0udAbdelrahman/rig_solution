@@ -1359,6 +1359,14 @@ class DashboardController extends Controller
                 'show_route' => 'calibrationTorque.show',
                 'pdf_dir' => 'calibration/calibrationTorque',
             ],
+            'calibrationvacuumgauge' => [
+                'type_key' => 'calibrationvacuumgauge',
+                'label' => 'Calibration Pressure - Vacuum Gauge',
+                'module_key' => 'calibrationvacuumgauge',
+                'reportable_type' => 'App\\Models\\Inspection\\Calibration\\CalibrationVacuumGauge',
+                'show_route' => 'calibrationVacuumGauge.show',
+                'pdf_dir' => 'calibration/calibrationVacuumGauge',
+            ],
             'calibrationpressuretest' => [
                 'type_key' => 'calibrationpressuretest',
                 'label' => 'Calibration Pressure Test',

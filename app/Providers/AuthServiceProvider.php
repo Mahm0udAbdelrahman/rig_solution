@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
 use App\Models\Inspection\Calibration\CalibrationTorque;
+use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
 use App\Models\Inspection\DropObject\DropObject;
 use App\Models\Inspection\Tubular\Pbl;
@@ -21,6 +22,7 @@ use App\Models\WorkFlow\Payment;
 use App\Policies\Inspection\Calibration\CalibrationPressureGaugePolicy;
 use App\Policies\Inspection\Calibration\CalibrationPressureTestPolicy;
 use App\Policies\Inspection\Calibration\CalibrationTorquePolicy;
+use App\Policies\Inspection\Calibration\CalibrationVacuumGaugePolicy;
 use App\Policies\Inspection\Calibration\CalibrationYokePolicy;
 use App\Policies\WorkFlow\AccountantPolicy;
 use App\Policies\WorkFlow\BankPolicy;
@@ -87,6 +89,7 @@ class AuthServiceProvider extends ServiceProvider
 		CalibrationPressureGauge::class => CalibrationPressureGaugePolicy::class,
 		CalibrationPressureTest::class => CalibrationPressureTestPolicy::class,
 		CalibrationTorque::class => CalibrationTorquePolicy::class,
+		CalibrationVacuumGauge::class => CalibrationVacuumGaugePolicy::class,
 		CalibrationYoke::class => CalibrationYokePolicy::class,
 		//
         'App\Models\WorkFlow\JobRequest' => 'App\Policies\WorkFlow\JobRequestPolicy',

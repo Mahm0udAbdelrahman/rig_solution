@@ -4,6 +4,7 @@ use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationPressureGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationPressureTestController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationTorqueController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationVacuumGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationYokeController;
 use App\Http\Controllers\Dashboard\Inspection\InspectionCatalogController;
 use App\Http\Controllers\Dashboard\Inspection\Ndt\NregisterController;
@@ -462,6 +463,12 @@ Route::group(
                     Route::get('calibrationPressureGauge/{calibrationPressureGauge}/publish', [CalibrationPressureGaugeController::class, 'publish'])->name('publish.calibrationPressureGauge');
                     Route::patch('calibrationPressureGauge/{calibrationPressureGauge}/publish', [CalibrationPressureGaugeController::class, 'publishSubmit'])->name('calibrationPressureGauge.publishSubmit');
                     Route::post('calibrationPressureGauge/{calibrationPressureGauge}/issue', [CalibrationPressureGaugeController::class, 'issue'])->name('calibrationPressureGauge.issue');
+
+                    Route::get('calibrationVacuumGauge/getDataForDataTable', [CalibrationVacuumGaugeController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationVacuumGauge');
+                    Route::resource('calibrationVacuumGauge', CalibrationVacuumGaugeController::class);
+                    Route::get('calibrationVacuumGauge/{calibrationVacuumGauge}/publish', [CalibrationVacuumGaugeController::class, 'publish'])->name('publish.calibrationVacuumGauge');
+                    Route::patch('calibrationVacuumGauge/{calibrationVacuumGauge}/publish', [CalibrationVacuumGaugeController::class, 'publishSubmit'])->name('calibrationVacuumGauge.publishSubmit');
+                    Route::post('calibrationVacuumGauge/{calibrationVacuumGauge}/issue', [CalibrationVacuumGaugeController::class, 'issue'])->name('calibrationVacuumGauge.issue');
 				
                     Route::get('calibrationPressureTest/getDataForDataTable', [CalibrationPressureTestController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationPressureTest');
                     Route::resource('calibrationPressureTest', CalibrationPressureTestController::class);

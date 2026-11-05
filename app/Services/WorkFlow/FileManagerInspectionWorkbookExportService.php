@@ -13,6 +13,7 @@ use App\Models\Inspection\Lifting\ThroughExamination;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
 use App\Models\Inspection\Calibration\CalibrationTorque;
+use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
 use App\Models\Inspection\Ndt\Attached;
 use App\Models\Inspection\Ndt\DrawingInspection;
@@ -364,6 +365,7 @@ class FileManagerInspectionWorkbookExportService
             'calibrationpressuretest' => CalibrationPressureTest::class,
             'calibrationtorque' => CalibrationTorque::class,
             'calibrationyoke' => CalibrationYoke::class,
+            'calibrationvacuumgauge' => CalibrationVacuumGauge::class,
             default => null,
         };
     }
@@ -552,6 +554,7 @@ class FileManagerInspectionWorkbookExportService
             CalibrationPressureGauge::class,
             CalibrationPressureTest::class,
             CalibrationTorque::class,
+            CalibrationVacuumGauge::class,
             CalibrationYoke::class => null,
             default => null,
         };

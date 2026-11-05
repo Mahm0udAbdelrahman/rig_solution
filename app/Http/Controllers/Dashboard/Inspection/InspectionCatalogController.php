@@ -586,7 +586,7 @@ class InspectionCatalogController extends Controller
                 'key' => 'calibration',
                 'title' => 'Calibration',
                 'page_name' => 'Calibration Inspection Reports',
-                'description' => 'Pressure gauge, torque, pressure test, and yoke certificates.',
+                'description' => 'Pressure gauge, vacuum gauge, torque, pressure test, and yoke certificates.',
                 'route' => 'inspection.catalog.calibration',
                 'theme' => 'calibration',
                 'featured_order' => 1,
@@ -595,6 +595,7 @@ class InspectionCatalogController extends Controller
                     $this->item(2, 'Calibration Certificate (Torque)', 'App\Models\Inspection\Calibration\CalibrationTorque', 'calibrationTorque.index', 'calibrationTorque.create', ['group' => 'Certificates', 'short_title' => 'Torque', 'icon_class' => 'la la-rotate-right', 'pinned' => true]),
                     $this->item(3, 'Calibration Certificate (Pressure Test)', 'App\Models\Inspection\Calibration\CalibrationPressureTest', 'calibrationPressureTest.index', 'calibrationPressureTest.create', ['group' => 'Certificates', 'short_title' => 'Pressure Test', 'icon_class' => 'la la-tachometer']),
                     $this->item(4, 'Calibration Certificate (Yoke)', 'App\Models\Inspection\Calibration\CalibrationYoke', 'calibrationYoke.index', 'calibrationYoke.create', ['group' => 'Certificates', 'short_title' => 'Yoke', 'icon_class' => 'la la-magnet']),
+                    $this->item(5, 'Calibration Certificate (Pressure - Vacuum Gauge)', 'App\Models\Inspection\Calibration\CalibrationVacuumGauge', 'calibrationVacuumGauge.index', 'calibrationVacuumGauge.create', ['group' => 'Certificates', 'short_title' => 'Vacuum Gauge', 'icon_class' => 'la la-dashboard', 'pinned' => true]),
                 ],
             ],
         ];

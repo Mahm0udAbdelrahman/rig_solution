@@ -163,13 +163,24 @@ class CalibrationPressureGauge extends Model
         return $row;
     }
 
+    /** calibration_details keys holding result tables (UUC / rising REF / falling REF rows) */
+    public const RESULT_TABLES = ['results'];
+
     /**
      * Rows of the calibration results table with the max correction for the rising / falling series
      * and the calibration range (lowest / highest measured UUC value). Values are kept as typed.
      */
     public function getCalibrationResultsAttribute(): array
     {
-        $rows = collect(data_get($this->calibration_details, 'results', []))
+        return $this->resultsTable('results');
+    }
+
+    /**
+     * Rows of one result table of calibration_details (see RESULT_TABLES) with its max corrections and range.
+     */
+    public function resultsTable(string $key): array
+    {
+        $rows = collect(data_get($this->calibration_details, $key, []))
             ->filter(fn ($row) => is_array($row) && collect($row)->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty())
             ->map(fn ($row) => self::withCorrections($row))
             ->values();
@@ -273,10 +284,12 @@ class CalibrationPressureGauge extends Model
 	public function setCalibrationDetailsAttribute($value)
     {
         // corrections are always REF - UUC, whatever was posted
-        if (is_array($value) && is_array($value['results'] ?? null)) {
-            foreach ($value['results'] as $index => $row) {
-                if (is_array($row)) {
-                    $value['results'][$index] = self::withCorrections($row);
+        foreach (static::RESULT_TABLES as $key) {
+            if (is_array($value) && is_array($value[$key] ?? null)) {
+                foreach ($value[$key] as $index => $row) {
+                    if (is_array($row)) {
+                        $value[$key][$index] = self::withCorrections($row);
+                    }
                 }
             }
         }

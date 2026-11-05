@@ -5,6 +5,7 @@ namespace App\Services\Inspection\Templates;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
 use App\Models\Inspection\Calibration\CalibrationTorque;
+use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
 use App\Models\Inspection\InspectionReport;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,7 @@ class GenericCalibrationReportWorksheetRenderer extends AbstractGenericInspectio
             CalibrationPressureTest::class => $this->calibrationConfig('Calibration Certificate (Pressure Test)', 'calibrationPressureTest'),
             CalibrationTorque::class => $this->calibrationConfig('Calibration Certificate (Torque)', 'calibrationTorque'),
             CalibrationYoke::class => $this->calibrationConfig('Calibration Certificate (Yoke)', 'calibrationYoke'),
+            CalibrationVacuumGauge::class => $this->calibrationConfig('Calibration Certificate (Pressure - Vacuum Gauge)', 'calibrationVacuumGauge'),
             default => null,
         };
     }

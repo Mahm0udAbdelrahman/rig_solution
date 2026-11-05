@@ -92,6 +92,15 @@
                                                                 class="la la-plus-square"></i></a>
                                                 @endcan
                                             @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationVacuumGauge')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationVacuumGauge.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">05 - Calibration Certificate (Pressure - Vacuum Gauge)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationVacuumGauge')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationVacuumGauge.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
                                         </div>
                                     </li>
                                 </ul>

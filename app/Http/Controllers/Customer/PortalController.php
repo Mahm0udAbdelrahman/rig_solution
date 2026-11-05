@@ -835,6 +835,7 @@ class PortalController extends Controller
             \App\Models\Inspection\Calibration\CalibrationPressureTest::class => 'inspection/calibration/calibrationPressureTest',
             \App\Models\Inspection\Calibration\CalibrationTorque::class => 'inspection/calibration/calibrationTorque',
             \App\Models\Inspection\Calibration\CalibrationYoke::class => 'inspection/calibration/calibrationYoke',
+            \App\Models\Inspection\Calibration\CalibrationVacuumGauge::class => 'inspection/calibration/calibrationVacuumGauge',
             \App\Models\Inspection\Tubular\PipesSummaryReport::class => 'inspection/tubular/summary',
             default => strtolower(str_replace('\\', '/', str_replace('App\\Models\\', '', $reportableType))),
         };

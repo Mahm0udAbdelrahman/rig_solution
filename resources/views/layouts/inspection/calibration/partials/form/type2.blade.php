@@ -1,6 +1,7 @@
-<!-- type 2 Gauge -->
+<!-- type 2 Gauge (also the Pressure - Vacuum Gauge form: include with 'pgVacuum' => true) -->
 @php
 	$isNew = !isset($model);
+	$pgVacuum = $pgVacuum ?? false;
 	$PG = \App\Models\Inspection\Calibration\CalibrationPressureGauge::class;
 	$currentUnit = $isNew ? 'psi' : $model->read_out_unit;
 	$currentDigital = $isNew ? 'Analog' : $model->digital_analog;
@@ -13,6 +14,35 @@
 		$methodOptions = [$currentMethod => \Illuminate\Support\Str::limit(str_replace("\n", ' ', $currentMethod), 90)] + $methodOptions;
 	}
 	$resultRows = 11;
+
+	// result tables: calibration_details key, its permissible error / uncertainty / method fields and what the
+	// permissible error is auto-calculated from (accuracy class × span, × range "To" or × range "From")
+	$resultTables = [[
+		'key' => 'results',
+		'title' => $pgVacuum ? 'Pressure Calibration Results' : 'Calibration Results',
+		'label' => 'pressure',
+		'error' => 'max_permissible_error',
+		'uncertainty' => 'uncertainty',
+		'base' => $pgVacuum ? 'to' : 'span',
+	]];
+	if ($pgVacuum) {
+		// RS-CAL-P11-F03 data entry: pressure error = accuracy × full range To, vacuum error = accuracy × vacuum range (-14 psi)
+		$resultTables[] = [
+			'key' => 'vacuum_results',
+			'title' => 'Vacuum Calibration Results',
+			'label' => 'vacuum',
+			'error' => 'vacuum_max_permissible_error',
+			'uncertainty' => 'vacuum_uncertainty',
+			'base' => 'from',
+			'method' => 'vacuum_calibration_method',
+		];
+	}
+	$currentVacuumMethod = $isNew ? $PG::CALIBRATION_METHODS['Vacuum'] : ($model->vacuum_calibration_method ?: $PG::CALIBRATION_METHODS['Vacuum']);
+	$vacuumMethodOptions = $methodOptions;
+	if ($currentVacuumMethod && !isset($vacuumMethodOptions[$currentVacuumMethod])) {
+		$vacuumMethodOptions = [$currentVacuumMethod => \Illuminate\Support\Str::limit(str_replace("\n", ' ', $currentVacuumMethod), 90)] + $vacuumMethodOptions;
+	}
+	$errorBaseHints = ['span' => 'auto = accuracy class × range', 'to' => 'auto = accuracy class × full range (To)', 'from' => 'auto = accuracy class × vacuum range (From)'];
 @endphp
 <style>
 	.pg-results th { background-color: #d9d9d9; color: #000; vertical-align: middle !important; font-size: .85rem; }
@@ -76,9 +106,9 @@
 					<div class="form-group mb-1">
 						<label>Device Range</label>
 						<div class="input-group">
-							{{ Form::text('range_from', $isNew ? '0' : null, ['class' => 'form-control', 'id' => 'pg_range_from', 'placeholder' => 'From']) }}
+							{{ Form::text('range_from', $isNew && !$pgVacuum ? '0' : null, ['class' => 'form-control', 'id' => 'pg_range_from', 'placeholder' => $pgVacuum ? '-14' : 'From']) }}
 							<div class="input-group-append input-group-prepend"><span class="input-group-text">TO</span></div>
-							{{ Form::text('range_to', null, ['class' => 'form-control', 'id' => 'pg_range_to', 'placeholder' => 'To']) }}
+							{{ Form::text('range_to', null, ['class' => 'form-control', 'id' => 'pg_range_to', 'placeholder' => $pgVacuum ? '30' : 'To']) }}
 						</div>
 						@if(!$isNew && $model->range && !$model->range_to)
 							<small class="text-muted">Old value: {{ $model->range }}</small>
@@ -191,27 +221,37 @@
 	</div>
 	<div class="card">
 		<div class="card-body">
-			<h3>Calibration Method</h3>
+			<h3>Calibration Method{{ $pgVacuum ? ' (Pressure)' : '' }}</h3>
 			<div class="row mt-2">
 				<div class="col-12">
 					<div class="form-group mb-1">
-						{{ Form::select('calibration_method', $methodOptions, $currentMethod, ['class' => 'form-control pg-excel-list', 'id' => 'pg_calibration_method']) }}
-						<small class="text-muted d-block mt-50" id="pg_calibration_method_text" style="white-space: pre-line;"></small>
+						{{ Form::select('calibration_method', $methodOptions, $currentMethod, ['class' => 'form-control pg-excel-list js-pg-method', 'id' => 'pg_calibration_method']) }}
+						<small class="text-muted d-block mt-50 js-pg-method-text" style="white-space: pre-line;"></small>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-	<div class="card">
+	@foreach($resultTables as $table)
+	<div class="card js-pg-results" data-error-base="{{ $table['base'] }}" data-label="{{ $table['label'] }}">
 		<div class="card-body">
-			<h3>Calibration Results</h3>
+			<h3>{{ $table['title'] }}</h3>
 			<div class="row mt-2">
+				@isset($table['method'])
+					<div class="col-12">
+						<div class="form-group mb-1">
+							{{ Form::label($table['method'], 'Calibration Method') }}
+							{{ Form::select($table['method'], $vacuumMethodOptions, $currentVacuumMethod, ['class' => 'form-control pg-excel-list js-pg-method']) }}
+							<small class="text-muted d-block mt-50 js-pg-method-text" style="white-space: pre-line;"></small>
+						</div>
+					</div>
+				@endisset
 				<div class="col-12 col-sm-4">
 					<div class="form-group mb-1">
-						<label>Permissible error (±) <small class="text-muted">auto = accuracy class × range</small></label>
+						<label>Permissible error (±) <small class="text-muted">{{ $errorBaseHints[$table['base']] }}</small></label>
 						<div class="input-group">
 							<div class="input-group-prepend"><span class="input-group-text">±</span></div>
-							{{ Form::text('max_permissible_error', null, ['class' => 'form-control', 'id' => 'pg_permissible_error', 'placeholder' => '58']) }}
+							{{ Form::text($table['error'], null, ['class' => 'form-control js-pg-error', 'placeholder' => '58']) }}
 							<div class="input-group-append"><span class="input-group-text js-pg-unit">Bar</span></div>
 						</div>
 					</div>
@@ -221,13 +261,13 @@
 						<label>Expanded Uncertainty (±)</label>
 						<div class="input-group">
 							<div class="input-group-prepend"><span class="input-group-text">±</span></div>
-							{{ Form::text('uncertainty', null, ['class' => 'form-control', 'placeholder' => '33.35']) }}
+							{{ Form::text($table['uncertainty'], null, ['class' => 'form-control', 'placeholder' => '33.35']) }}
 							<div class="input-group-append"><span class="input-group-text js-pg-unit">Bar</span></div>
 						</div>
 					</div>
 				</div>
 				<div class="col-12 col-sm-4 pg-summary pt-2">
-					Max correction &mdash; Rising: <span id="pg_max_rising">-</span> | Falling: <span id="pg_max_falling">-</span>
+					Max correction &mdash; Rising: <span class="js-pg-max-rising">-</span> | Falling: <span class="js-pg-max-falling">-</span>
 				</div>
 				<div class="col-12">
 					<table class="table table-bordered pg-results text-center mb-0">
@@ -249,7 +289,7 @@
 							@foreach(range(1, $resultRows) as $index)
 								<tr class="js-pg-row">
 									@foreach(['instrument_reading' => 'uuc', 'pressure_rising' => 'rising', 'p_error_rising' => 'rising-corr', 'pressure_falling' => 'falling', 'p_error_failing' => 'falling-corr'] as $inputName => $role)
-										<td>{{ Form::text("calibration_details[results][$index][$inputName]", null, ['class' => 'form-control cell-input' . (str_ends_with($role, 'corr') ? ' calc' : ''), 'data-role' => $role, 'placeholder' => '...'] + (str_ends_with($role, 'corr') ? ['readonly' => 'readonly', 'tabindex' => '-1'] : [])) }}</td>
+										<td>{{ Form::text("calibration_details[{$table['key']}][$index][$inputName]", null, ['class' => 'form-control cell-input' . (str_ends_with($role, 'corr') ? ' calc' : ''), 'data-role' => $role, 'placeholder' => '...'] + (str_ends_with($role, 'corr') ? ['readonly' => 'readonly', 'tabindex' => '-1'] : [])) }}</td>
 									@endforeach
 								</tr>
 							@endforeach
@@ -260,6 +300,7 @@
 			</div>
 		</div>
 	</div>
+	@endforeach
 </div>
 
 @push('bottom-child-scripts')
@@ -284,60 +325,76 @@
 			$('.js-pg-unit').text($.trim($('#pg_unit').val()) || 'psi');
 		}
 
+		// permissible error = accuracy class × span (Pressure Gauge), × range "To" (pressure) or × range "From" (vacuum)
 		function refreshPermissibleError(force) {
 			var cls = num($('#pg_accuracy_class').val());
 			var from = num($('#pg_range_from').val()) || 0;
 			var to = num($('#pg_range_to').val());
-			var $err = $('#pg_permissible_error');
-			if (cls === null || to === null) return;
-			if (force || !$.trim($err.val()) || $err.data('auto')) {
-				var value = +(Math.abs(to - from) * cls / 100).toFixed(4);
-				$err.val(value).data('auto', true);
-			}
+			if (cls === null) return;
+			$('.js-pg-results').each(function () {
+				var base = $(this).data('errorBase');
+				var range = base === 'from' ? from : (to === null ? null : (base === 'to' ? to : to - from));
+				var $err = $(this).find('.js-pg-error');
+				if (range === null || (base === 'from' && !range)) return;
+				if (force || !$.trim($err.val()) || $err.data('auto')) {
+					var value = +(Math.abs(range) * cls / 100).toFixed(4);
+					$err.val(value).data('auto', true);
+				}
+			});
 		}
 
 		function refreshCorrections() {
-			var rising = [], falling = [];
-			$('.js-pg-row').each(function () {
-				var $row = $(this);
-				var uucText = $row.find('[data-role="uuc"]').val();
-				var uuc = num(uucText);
-				[['rising', rising], ['falling', falling]].forEach(function (pair) {
-					var refText = $row.find('[data-role="' + pair[0] + '"]').val();
-					var ref = num(refText);
-					var $corr = $row.find('[data-role="' + pair[0] + '-corr"]');
-					var value = '';
-					if (uuc !== null && ref !== null) {
-						value = (ref - uuc).toFixed(Math.max(decimals(uucText), decimals(refText)));
-						if (parseFloat(value) === 0) value = value.replace('-', '');
-					}
-					$corr.val(value);
-					if (value !== '') pair[1].push(value);
+			var checks = [];
+			$('.js-pg-results').each(function () {
+				var $table = $(this);
+				var rising = [], falling = [];
+				$table.find('.js-pg-row').each(function () {
+					var $row = $(this);
+					var uucText = $row.find('[data-role="uuc"]').val();
+					var uuc = num(uucText);
+					[['rising', rising], ['falling', falling]].forEach(function (pair) {
+						var refText = $row.find('[data-role="' + pair[0] + '"]').val();
+						var ref = num(refText);
+						var $corr = $row.find('[data-role="' + pair[0] + '-corr"]');
+						var value = '';
+						if (uuc !== null && ref !== null) {
+							value = (ref - uuc).toFixed(Math.max(decimals(uucText), decimals(refText)));
+							if (parseFloat(value) === 0) value = value.replace('-', '');
+						}
+						$corr.val(value);
+						if (value !== '') pair[1].push(value);
+					});
 				});
-			});
-			// max correction keeps its sign and typed decimals
-			var maxR = maxAbs(rising.map(Number)), maxF = maxAbs(falling.map(Number));
-			var pick = function (list, max) { return max === null ? '-' : list[list.map(Number).indexOf(max)]; };
-			$('#pg_max_rising').text(pick(rising, maxR));
-			$('#pg_max_falling').text(pick(falling, maxF));
+				// max correction keeps its sign and typed decimals
+				var maxR = maxAbs(rising.map(Number)), maxF = maxAbs(falling.map(Number));
+				var pick = function (list, max) { return max === null ? '-' : list[list.map(Number).indexOf(max)]; };
+				$table.find('.js-pg-max-rising').text(pick(rising, maxR));
+				$table.find('.js-pg-max-falling').text(pick(falling, maxF));
 
-			var limit = num($('#pg_permissible_error').val());
-			var worst = maxAbs([maxR, maxF].filter(function (v) { return v !== null; }));
-			if (limit !== null && worst !== null) {
-				var inSpec = Math.abs(worst) <= Math.abs(limit);
-				$('#specification_hint').text('Suggested from results: ' + (inSpec ? 'in specification' : 'OUT of specification') + ' (max |correction| ' + Math.abs(worst).toFixed(2) + ' vs ±' + limit + ')');
+				var limit = num($table.find('.js-pg-error').val());
+				var worst = maxAbs([maxR, maxF].filter(function (v) { return v !== null; }));
+				if (limit !== null && worst !== null) {
+					checks.push({ label: $table.data('label'), inSpec: Math.abs(worst) <= Math.abs(limit), text: 'max |correction| ' + Math.abs(worst).toFixed(2) + ' vs ±' + Math.abs(limit) });
+				}
+			});
+			if (checks.length) {
+				var inSpec = checks.every(function (c) { return c.inSpec; });
+				var details = checks.length === 1 ? checks[0].text : checks.map(function (c) { return c.label + ' ' + c.text; }).join('; ');
+				$('#specification_hint').text('Suggested from results: ' + (inSpec ? 'in specification' : 'OUT of specification') + ' (' + details + ')');
 			}
 		}
 
 		$(document).on('input change', '#pg_unit', refreshUnit);
 		$(document).on('input change', '#pg_accuracy_class, #pg_range_from, #pg_range_to', function () { refreshPermissibleError(false); refreshCorrections(); });
-		$(document).on('input', '#pg_permissible_error', function () { $(this).data('auto', false); refreshCorrections(); });
+		$(document).on('input', '.js-pg-error', function () { $(this).data('auto', false); refreshCorrections(); });
 		$(document).on('input change', '.js-pg-row [data-role="uuc"], .js-pg-row [data-role="rising"], .js-pg-row [data-role="falling"]', refreshCorrections);
 
 		function refreshMethodText() {
-			$('#pg_calibration_method_text').text($('#pg_calibration_method').val() || '');
+			$('.js-pg-method').each(function () {
+				$(this).siblings('.js-pg-method-text').text($(this).val() || '');
+			});
 		}
-		$(document).on('change', '#pg_calibration_method', refreshMethodText);
+		$(document).on('change', '.js-pg-method', refreshMethodText);
 		// the reference due date is filled from the register when a register item is picked: keep its calendar closed then
 		$(document).on('focus click', '#device_calibration_date', function () {
 			var input = this;

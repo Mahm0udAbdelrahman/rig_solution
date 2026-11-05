@@ -160,6 +160,7 @@
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Tubular\TubingCasing::class);
                   $canInspectionDropObject = auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\DropObject\DropObject::class);
                   $canInspectionCalibration = auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationPressureGauge::class)
+                      || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationVacuumGauge::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationTorque::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationPressureTest::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationYoke::class);
@@ -190,6 +191,9 @@
                      <li><a class="menu-item {{ request()->routeIs('inspection.catalog.calibration') ? 'active' : '' }}" href="{{ route('inspection.catalog.calibration') }}"><i class="la la-list"></i><span data-i18n="All Items">All Calibrations</span></a></li>
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationPressureGauge')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationPressureGauge' ? 'active' : '' }}" href="{{ route('calibrationPressureGauge.index') }}"><i class="la la-dashboard"></i><span data-i18n="All Items">Pressure Gauge</span></a></li>
+                     @endcan
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationVacuumGauge')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationVacuumGauge' ? 'active' : '' }}" href="{{ route('calibrationVacuumGauge.index') }}"><i class="la la-dashboard"></i><span data-i18n="All Items">Pressure - Vacuum Gauge</span></a></li>
                      @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationTorque')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationTorque' ? 'active' : '' }}" href="{{ route('calibrationTorque.index') }}"><i class="la la-rotate-right"></i><span data-i18n="All Items">Torque</span></a></li>
