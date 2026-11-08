@@ -12,6 +12,7 @@ use App\Models\Inspection\Lifting\OverheadCrane;
 use App\Models\Inspection\Lifting\ThroughExamination;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
+use App\Models\Inspection\Calibration\CalibrationReliefValve;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -366,6 +367,7 @@ class FileManagerInspectionWorkbookExportService
             'calibrationtorque' => CalibrationTorque::class,
             'calibrationyoke' => CalibrationYoke::class,
             'calibrationvacuumgauge' => CalibrationVacuumGauge::class,
+            'calibrationreliefvalve' => CalibrationReliefValve::class,
             default => null,
         };
     }
@@ -555,6 +557,7 @@ class FileManagerInspectionWorkbookExportService
             CalibrationPressureTest::class,
             CalibrationTorque::class,
             CalibrationVacuumGauge::class,
+            CalibrationReliefValve::class,
             CalibrationYoke::class => null,
             default => null,
         };

@@ -3,6 +3,7 @@
     Tolerance / variation columns stay empty for reports that do not record them
     (the variation is stored in the temperature_uncertainty / humidity_uncertainty fields).
     @include('layouts.inspection.calibration.partials.show.certificate.environment', ['model' => $model])
+    Optional 'title' (default "... During Calibration") and 'testSite' ('site' | 'lab': adds the "Testing Performed at" row).
 --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
@@ -13,7 +14,7 @@
 @endphp
 <table class="blk">
 	{!! $cert::colgroup() !!}
-	<tr style="height: {{ $cert::rowHeight(39) }}"><td colspan="11" class="sec">Environmental Conditions During Calibration</td></tr>
+	<tr style="height: {{ $cert::rowHeight(39) }}"><td colspan="11" class="sec">{{ $title ?? 'Environmental Conditions During Calibration' }}</td></tr>
 	@foreach($environment as [$label, $value, $envUnit, $tolerance, $variation, $height])
 		@php $hasVariation = $variation !== null && $variation !== ''; @endphp
 		<tr class="nb" style="height: {{ $cert::rowHeight($height) }}">
@@ -28,4 +29,15 @@
 			<td></td>
 		</tr>
 	@endforeach
+	@isset($testSite)
+		<tr class="nb" style="height: {{ $cert::rowHeight(39) }}">
+			<td></td>
+			<td colspan="3" class="verdana b l f16 pgx-mid">Testing Performed at</td>
+			<td colspan="3"></td>
+			<td class="verdana b r f16 pgx-mid">Site</td>
+			<td class="verdana b c f18">{!! $testSite === 'site' ? '&#10004;' : '&#10008;' !!}</td>
+			<td class="verdana b r f16 pgx-mid">Lab</td>
+			<td class="verdana b c f18">{!! $testSite === 'lab' ? '&#10004;' : '&#10008;' !!}</td>
+		</tr>
+	@endisset
 </table>

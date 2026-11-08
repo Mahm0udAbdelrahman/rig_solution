@@ -6,9 +6,9 @@
 <section id="validation">
 	<div class="row">
 		<div class="col-12">
-			{!! Form::model($model, ['route' => ['calibrationPressureTest.publishSubmit', $model->id], 'method' => 'PATCH', 'class'=> 'steps-validation wizard-circle']) !!}
+			{!! Form::model($model, ['route' => ['calibrationPressureTest.publishSubmit', $model->id], 'method' => 'PATCH', 'class'=> 'steps-validation wizard-circle', 'enctype'=>'multipart/form-data']) !!}
 			{{ csrf_field() }}
-			@include('layouts.inspection.calibration.calibrationPressureTest.form');
+			@include('layouts.inspection.calibration.calibrationPressureTest.form')
 			{!! Form::close() !!}
 		</div>
 	</div>

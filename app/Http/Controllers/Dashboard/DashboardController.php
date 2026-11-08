@@ -1367,6 +1367,14 @@ class DashboardController extends Controller
                 'show_route' => 'calibrationVacuumGauge.show',
                 'pdf_dir' => 'calibration/calibrationVacuumGauge',
             ],
+            'calibrationreliefvalve' => [
+                'type_key' => 'calibrationreliefvalve',
+                'label' => 'Calibration Pressure Relief Valve',
+                'module_key' => 'calibrationreliefvalve',
+                'reportable_type' => 'App\\Models\\Inspection\\Calibration\\CalibrationReliefValve',
+                'show_route' => 'calibrationReliefValve.show',
+                'pdf_dir' => 'calibration/calibrationReliefValve',
+            ],
             'calibrationpressuretest' => [
                 'type_key' => 'calibrationpressuretest',
                 'label' => 'Calibration Pressure Test',

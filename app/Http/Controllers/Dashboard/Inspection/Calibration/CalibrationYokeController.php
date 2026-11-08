@@ -8,6 +8,7 @@ use App\Models\Inspection\Calibration\CalibrationYoke as Calibration;
 use App\Models\Persons\Client;
 use App\Models\Persons\Supplier;
 use App\Models\WorkFlow\JobRequest;
+use App\Support\CalibrationCertificate;
 use Illuminate\Http\Request;
 
 // Other
@@ -103,10 +104,12 @@ class CalibrationYokeController extends Controller
                 }
 
                 if ($row->report->publish != NULL) {
-                    if (Storage::disk('public')->exists('pdf/inspection/calibration/calibrationYoke/' . $row->job_request->code . '/' . $row->code . '.pdf')) {
-                        $btn .= '<a class="btn btn-secondary mr-1" target="_blank" href="' . Storage::url('pdf/inspection/calibration/calibrationYoke/' . $row->job_request->code . '/' . $row->code . '.pdf') . '">Download PDF</a>';
-                    } else {
-                        $btn .= '<a class="btn btn-dark mr-1" href="' . route('calibrationYoke.show', $row->id) . '">Open Report</a>';
+                    $btn .= '<a class="btn btn-dark mr-1" href="' . route('calibrationYoke.show', $row->id) . '">Open Report</a>';
+
+                    // The PDF carries the stamp + QR: offer it only for an approved report whose PDF was uploaded
+                    $pdfPath = 'pdf/inspection/calibration/calibrationYoke/' . $row->job_request->code . '/' . $row->code . '.pdf';
+                    if (!empty($row->report->user_id_approved) && Storage::disk('public')->exists($pdfPath)) {
+                        $btn .= '<a class="btn btn-secondary mr-1" target="_blank" href="' . Storage::url($pdfPath) . '">Download PDF</a>';
                     }
 
                     if (Auth::user()->can('update', Calibration::find($row->id))  ) {
@@ -209,7 +212,8 @@ class CalibrationYokeController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->all();
+        $data = $this->withDueDate($request->all());
+        $data['issue_date'] = now()->format('d-m-Y');
         $created = Calibration::create($data);
         if ($created) {
             $created->report()->create([
@@ -248,6 +252,7 @@ class CalibrationYokeController extends Controller
         return view('layouts.inspection.calibration.calibrationYoke.show', [
             'page_name' => '', //$this->page_name,
             'custom_page_name' => $this->page_name,
+            'custom_certificate_layout' => true,
             'page_text' => '',
             'model' => $calibrationYoke,
             'code' => $calibrationYoke->job_request->code . '/' . $calibrationYoke->code,
@@ -255,6 +260,8 @@ class CalibrationYokeController extends Controller
             'footerData'=> $footerData,
             'pdfurl' => 'storage/pdf/inspection/calibration/calibrationYoke/' . $calibrationYoke->job_request->code . '/' . $calibrationYoke->code . '.pdf',
 			'hasPermission' => Auth::user()->hasPermission('calibrationyoke', 'approve'),
+			'canIssue' => Auth::user()->hasPermission('calibrationyoke', 'issue') || Auth::user()->isSuperAdmin(),
+			'issuer' => optional($calibrationYoke->issuer)->employee,
             'imageurl' => $calibrationYoke->job_request->code . '/' . $calibrationYoke->code,
             'folder' => 'pdf/inspection/calibration/calibrationYoke',
             'iso_number' => 'Form # RSE-RF-07 - ISSUE 07 / Jul 2023',
@@ -271,7 +278,7 @@ class CalibrationYokeController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  Calibration $calibrationYoke
+     * @param  \App\Models\Inspection\Calibration\Calibration $calibration
      * @return \Illuminate\Http\Response
      */
     public function edit(Calibration $calibrationYoke)
@@ -289,12 +296,14 @@ class CalibrationYokeController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request $request
-     * @param  Calibration $calibrationYoke
+     * @param  \App\Models\Inspection\Calibration\Calibration $calibrationYoke
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Calibration $calibrationYoke)
     {
-        $data = $request->all();
+        $data = $this->withDueDate($request->all());
+        // the issue date is set when the certificate is created and does not change on edit
+        $data['issue_date'] = $calibrationYoke->issue_date ?: now()->format('d-m-Y');
 		$inspectionData = $data['inspection_data'] ?? [];
 		$oldInspectionData = $calibrationYoke->inspection_data;
 		// Handle photo file uploads
@@ -348,6 +357,25 @@ class CalibrationYokeController extends Controller
         }
     }
 
+    private function withDueDate(array $data): array
+    {
+        return CalibrationCertificate::withDueDate($data);
+    }
+
+    /**
+     * Issued By (QA): signs the certificate as the logged-in user. Needs the role permission "QA Issue" of this report.
+     */
+    public function issue(Calibration $calibrationYoke)
+    {
+        $user = Auth::user();
+        if (!$user->hasPermission('calibrationyoke', 'issue') && !$user->isSuperAdmin()) {
+            abort(403);
+        }
+        $calibrationYoke->forceFill(['user_id_issued' => $user->id])->save();
+
+        return response()->json(['success' => 'Certificate issued successfully !']);
+    }
+
     public function publish(Calibration $calibrationYoke)
     {
         $jobrequests = DB::table('job_requests')->select('id','code')->orderBy('id', 'desc')->get();
@@ -361,10 +389,11 @@ class CalibrationYokeController extends Controller
 
     public function publishSubmit(Request $request, Calibration $calibrationYoke)
     {
-        $data = $request->all();
+        $data = $this->withDueDate($request->all());
         $job_request = JobRequest::find($request->job_request_id);
         $code = json_decode(json_encode(CustomController::getReportData($job_request)))->original->lastcode;
         $data['code'] = $code;
+        $data['issue_date'] = now()->format('d-m-Y');
         $calibrationYoke->update($data);
         $this->persistInspectionReportState($calibrationYoke, [
             'code' => $code,

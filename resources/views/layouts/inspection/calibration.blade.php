@@ -101,6 +101,15 @@
                                                                 class="la la-plus-square"></i></a>
                                                 @endcan
                                             @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationReliefValve')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationReliefValve.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">06 - Calibration Certificate (Pressure Relief Valve)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationReliefValve')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationReliefValve.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
                                         </div>
                                     </li>
                                 </ul>

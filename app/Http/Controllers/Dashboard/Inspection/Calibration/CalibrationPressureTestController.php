@@ -8,6 +8,7 @@ use App\Models\Inspection\Calibration\CalibrationPressureTest as Calibration;
 use App\Models\Persons\Client;
 use App\Models\Persons\Supplier;
 use App\Models\WorkFlow\JobRequest;
+use App\Support\CalibrationCertificate;
 use Illuminate\Http\Request;
 
 // Other
@@ -103,10 +104,12 @@ class CalibrationPressureTestController extends Controller
                 }
 
                 if ($row->report->publish != NULL) {
-                    if (Storage::disk('public')->exists('pdf/inspection/calibration/calibrationPressureTest/' . $row->job_request->code . '/' . $row->code . '.pdf')) {
-                        $btn .= '<a class="btn btn-secondary mr-1" target="_blank" href="' . Storage::url('pdf/inspection/calibration/calibrationPressureTest/' . $row->job_request->code . '/' . $row->code . '.pdf') . '">Download PDF</a>';
-                    } else {
-                        $btn .= '<a class="btn btn-dark mr-1" href="' . route('calibrationPressureTest.show', $row->id) . '">Open Report</a>';
+                    $btn .= '<a class="btn btn-dark mr-1" href="' . route('calibrationPressureTest.show', $row->id) . '">Open Report</a>';
+
+                    // The PDF carries the stamp + QR: offer it only for an approved report whose PDF was uploaded
+                    $pdfPath = 'pdf/inspection/calibration/calibrationPressureTest/' . $row->job_request->code . '/' . $row->code . '.pdf';
+                    if (!empty($row->report->user_id_approved) && Storage::disk('public')->exists($pdfPath)) {
+                        $btn .= '<a class="btn btn-secondary mr-1" target="_blank" href="' . Storage::url($pdfPath) . '">Download PDF</a>';
                     }
 
                     if (Auth::user()->can('update', Calibration::find($row->id))  ) {
@@ -209,7 +212,8 @@ class CalibrationPressureTestController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->all();
+        $data = $this->withTestChart($request, $this->withDueDate($request->all()));
+        $data['issue_date'] = now()->format('d-m-Y');
         $created = Calibration::create($data);
         if ($created) {
             $created->report()->create([
@@ -248,6 +252,7 @@ class CalibrationPressureTestController extends Controller
         return view('layouts.inspection.calibration.calibrationPressureTest.show', [
             'page_name' => '', //$this->page_name,
             'custom_page_name' => $this->page_name,
+            'custom_certificate_layout' => true,
             'page_text' => '',
             'model' => $calibrationPressureTest,
             'code' => $calibrationPressureTest->job_request->code . '/' . $calibrationPressureTest->code,
@@ -255,6 +260,8 @@ class CalibrationPressureTestController extends Controller
             'footerData'=> $footerData,
             'pdfurl' => 'storage/pdf/inspection/calibration/calibrationPressureTest/' . $calibrationPressureTest->job_request->code . '/' . $calibrationPressureTest->code . '.pdf',
 			'hasPermission' => Auth::user()->hasPermission('calibrationpressuretest', 'approve'),
+			'canIssue' => Auth::user()->hasPermission('calibrationpressuretest', 'issue') || Auth::user()->isSuperAdmin(),
+			'issuer' => optional($calibrationPressureTest->issuer)->employee,
             'imageurl' => $calibrationPressureTest->job_request->code . '/' . $calibrationPressureTest->code,
             'folder' => 'pdf/inspection/calibration/calibrationPressureTest',
             'iso_number' => 'Form # RSE-RF-07 - ISSUE 07 / Jul 2023',
@@ -271,7 +278,7 @@ class CalibrationPressureTestController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  Calibration $calibrationPressureTest
+     * @param  \App\Models\Inspection\Calibration\Calibration $calibration
      * @return \Illuminate\Http\Response
      */
     public function edit(Calibration $calibrationPressureTest)
@@ -289,12 +296,14 @@ class CalibrationPressureTestController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request $request
-     * @param  Calibration $calibrationPressureTest
+     * @param  \App\Models\Inspection\Calibration\Calibration $calibrationPressureTest
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Calibration $calibrationPressureTest)
     {
-        $data = $request->all();
+        $data = $this->withTestChart($request, $this->withDueDate($request->all()), $calibrationPressureTest);
+        // the issue date is set when the certificate is created and does not change on edit
+        $data['issue_date'] = $calibrationPressureTest->issue_date ?: now()->format('d-m-Y');
 		$inspectionData = $data['inspection_data'] ?? [];
 		$oldInspectionData = $calibrationPressureTest->inspection_data;
 		// Handle photo file uploads
@@ -348,6 +357,42 @@ class CalibrationPressureTestController extends Controller
         }
     }
 
+    private function withDueDate(array $data): array
+    {
+        return CalibrationCertificate::withDueDate($data);
+    }
+
+    /**
+     * Pressure chart of the test results: the uploaded image, removed when asked, otherwise the current one is kept.
+     */
+    private function withTestChart(Request $request, array $data, ?Calibration $current = null): array
+    {
+        $request->validate(['test_chart' => ['nullable', 'image', 'max:10240']]);
+        unset($data['remove_test_chart']);
+        if ($request->hasFile('test_chart')) {
+            $data['test_chart'] = $request->file('test_chart')->store('images/inspection/calibration/charts', 'public');
+        } elseif ($request->boolean('remove_test_chart')) {
+            $data['test_chart'] = null;
+        } else {
+            $data['test_chart'] = optional($current)->test_chart;
+        }
+        return $data;
+    }
+
+    /**
+     * Issued By (QA): signs the certificate as the logged-in user. Needs the role permission "QA Issue" of this report.
+     */
+    public function issue(Calibration $calibrationPressureTest)
+    {
+        $user = Auth::user();
+        if (!$user->hasPermission('calibrationpressuretest', 'issue') && !$user->isSuperAdmin()) {
+            abort(403);
+        }
+        $calibrationPressureTest->forceFill(['user_id_issued' => $user->id])->save();
+
+        return response()->json(['success' => 'Certificate issued successfully !']);
+    }
+
     public function publish(Calibration $calibrationPressureTest)
     {
         $jobrequests = DB::table('job_requests')->select('id','code')->orderBy('id', 'desc')->get();
@@ -361,10 +406,11 @@ class CalibrationPressureTestController extends Controller
 
     public function publishSubmit(Request $request, Calibration $calibrationPressureTest)
     {
-        $data = $request->all();
+        $data = $this->withTestChart($request, $this->withDueDate($request->all()), $calibrationPressureTest);
         $job_request = JobRequest::find($request->job_request_id);
         $code = json_decode(json_encode(CustomController::getReportData($job_request)))->original->lastcode;
         $data['code'] = $code;
+        $data['issue_date'] = now()->format('d-m-Y');
         $calibrationPressureTest->update($data);
         $this->persistInspectionReportState($calibrationPressureTest, [
             'code' => $code,

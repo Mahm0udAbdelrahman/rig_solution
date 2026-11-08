@@ -2,129 +2,36 @@
 
 namespace App\Models\Inspection\Calibration;
 
-use App\Models\GeneralInfo\FooterValue;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\WorkFlow\JobRequest;
-use App\Models\Inspection\InspectionReport;
-use App\Traits\HasInspectionLogo;
-
 // 'TYPE_3' => 'Calibration Certificate (Yoke)',
-class CalibrationYoke extends Model
+/**
+ * Yoke calibration certificate (RS-CAL-P11-F08 REV 02): the Pressure Gauge certificate fields; the reference test block
+ * stays in calibration_details.traceability and the lifting result in calibration_details.calibration_result.
+ */
+class CalibrationYoke extends CalibrationPressureGauge
 {
-    use HasFactory, HasInspectionLogo;
+    protected $table = 'calibration_yokes';
 
-    protected $fillable = [
-        'job_request_id',
-        'code',
-        'sync',
-        'updated',
-        'user_id_approved',
-        'receipt_date', /*  */
-        'calibration_date',/*  */
-        'due_date',/*  */
-        'issue_date',/*  */
-        'contact_name',/*  */
-        'contact_info',/*  */
-        'temperature',/*  */
-        'relative_humidity',/*  */
-        // 'environment_conditions',
-        'temperature', /*  */
-        'relative_humidity', /*  */
-        'equipment_description', /*  */
-        'serial_number', /*  */
-        'code_number', /*  */
-        'manufacturer', /*  */
-        'model', /*  */
-        'range', /*  */
-        'type', /*  */
-        'resolution', /*  */
-        'read_out_unit',/*  */
-        'max_permissible_error', /*  */
-        'device_description', /*  */
-        'device_serial_number', /*  */
-        'device_manufacturer', /*  */
-        'device_model', /*  */
-        'device_range',/*  */
-        'device_resolution',/*  */
-        'device_calibration_date', /*  */
-        'certificate_number',
-        'calibration_method',/*  */
-        'reported_unit', /*  */
-        'accuracy',/*  */
-        'uncertainty', /*  */
-        'calibration_details',/*  */
-        'statement',/*  */
-    ];
+    public const RESULT_TABLES = [];
 
-    protected $dates = ['receipt_date', 'calibration_date', 'due_date', 'issue_date', 'device_calibration_date'];
+    public const CALIBRATION_METHOD = 'The test was carried out according to ( ASTM E 709-21) and ( ASME-V-19 ) Standard Guide for Magnetic Particle Examination & Method for Magnetic Particle flaw detection.';
 
-    protected $hidden = ['created_at', 'updated_at'];
+    public const REFERENCE_DESCRIPTION = 'Special Steel Test Block for Calibration of magnetic yokes';
 
-    public function job_request()
+    /**
+     * Reference test block of the certificate (calibration_details.traceability; "calibration_date" holds its due date).
+     */
+    public function getYokeReferenceAttribute(): array
     {
-        return $this->belongsTo(JobRequest::class);
+        $traceability = data_get($this->calibration_details, 'traceability', []) ?: [];
+
+        return [
+            'description' => $traceability['reference_device'] ?? null,
+            'manufacturer' => $traceability['manufacturer'] ?? null,
+            'serial_number' => $traceability['serial_number'] ?? null,
+            'certificate_number' => $traceability['certificate_number'] ?? null,
+            'traceability' => $traceability['traceability'] ?? null,
+            'due_date' => $traceability['calibration_date'] ?? null,
+            'expanded_uncertainty' => $traceability['expanded_uncertainty'] ?? null,
+        ];
     }
-
-    public function report()
-    {
-        return $this->morphOne(InspectionReport::class, 'reportable');
-    }
-
-    // Accessor method to format receipt_date attribute
-    public function getReceiptDateAttribute($value)
-    {
-        $date = new Carbon($value);
-        return $value ? $date->format('d-m-Y') : null;
-    }
-
-	// Accessor method to format calibration_date attribute
-	public function getCalibrationDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-	// Accessor method to format due_date attribute
-	public function getDueDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-	// Accessor method to format issue_date attribute
-	public function getIssueDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-	// Accessor method to format device_calibration_date attribute
-	public function getDeviceCalibrationDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-
-	public function setCalibrationDetailsAttribute($value)
-    {
-        $this->attributes['calibration_details'] = json_encode($value);
-    }
-
-	public function getCalibrationDetailsAttribute($value)
-    {
-        return json_decode($value, true);
-    }
-
-    // Define the virtual attribute accessor for related Footer Values
-    public function getFooterValuesAttribute()
-    {
-        $footerValues = FooterValue::query()
-            ->where('related_inspection', $this->getMorphClass())
-            ->get()->first();
-        return $footerValues;
-    }
-
 }

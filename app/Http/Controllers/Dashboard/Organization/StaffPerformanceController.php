@@ -623,6 +623,7 @@ class StaffPerformanceController extends Controller
             'CalibrationYoke' => 'calibrationYoke.show',
             'CalibrationTorque' => 'calibrationTorque.show',
             'CalibrationVacuumGauge' => 'calibrationVacuumGauge.show',
+            'CalibrationReliefValve' => 'calibrationReliefValve.show',
             default => null,
         };
 

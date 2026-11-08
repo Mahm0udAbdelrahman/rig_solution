@@ -2,129 +2,65 @@
 
 namespace App\Models\Inspection\Calibration;
 
-use App\Models\GeneralInfo\FooterValue;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\WorkFlow\JobRequest;
-use App\Models\Inspection\InspectionReport;
-use App\Traits\HasInspectionLogo;
-
 //'TYPE_1' => 'Calibration Certificate (Pressure Test)',
-class CalibrationPressureTest extends Model
+/**
+ * Hydrostatic Pressure Test certificate (RS-CAL-P11-F06, form RS-CAL-P11-F16): the Pressure Gauge certificate fields
+ * plus the test data in calibration_details (working / test pressure, low and high pressure stages, result).
+ * Reports made before this layout kept their test in calibration_details.test_parameters: see getHydroTestAttribute().
+ */
+class CalibrationPressureTest extends CalibrationPressureGauge
 {
-    use HasFactory, HasInspectionLogo;
+    protected $table = 'calibration_pressure_tests';
 
-    protected $fillable = [
-        'job_request_id',
-        'code',
-        'sync',
-        'updated',
-        'user_id_approved',
-        'receipt_date', /*  */
-        'calibration_date',/*  */
-        'due_date',/*  */
-        'issue_date',/*  */
-        'contact_name',/*  */
-        'contact_info',/*  */
-        'temperature',/*  */
-        'relative_humidity',/*  */
-        // 'environment_conditions',
-        'temperature', /*  */
-        'relative_humidity', /*  */
-        'equipment_description', /*  */
-        'serial_number', /*  */
-        'code_number', /*  */
-        'manufacturer', /*  */
-        'model', /*  */
-        'range', /*  */
-        'type', /*  */
-        'resolution', /*  */
-        'read_out_unit',/*  */
-        'max_permissible_error', /*  */
-        'device_description', /*  */
-        'device_serial_number', /*  */
-        'device_manufacturer', /*  */
-        'device_model', /*  */
-        'device_range',/*  */
-        'device_resolution',/*  */
-        'device_calibration_date', /*  */
-        'certificate_number',
-        'calibration_method',/*  */
-        'reported_unit', /*  */
-        'accuracy',/*  */
-        'uncertainty', /*  */
-        'calibration_details',/*  */
-        'statement',/*  */
-    ];
+    public const RESULT_TABLES = [];
 
-    protected $dates = ['receipt_date', 'calibration_date', 'due_date', 'issue_date', 'device_calibration_date'];
+    public const MEDIUMS = ['Water', 'Oil', 'Air', 'N₂'];
 
-    protected $hidden = ['created_at', 'updated_at'];
+    public const RESULTS = ['Passed', 'Failed'];
 
-    public function job_request()
+    public const TEST_METHOD = 'API RP 1110:2022';
+
+    public function __construct(array $attributes = [])
     {
-        return $this->belongsTo(JobRequest::class);
+        $this->mergeFillable(['test_chart']);
+
+        parent::__construct($attributes);
     }
 
-    public function report()
+    /**
+     * Test data of the certificate, with the values of the older Pressure Test form when the new ones are empty.
+     */
+    public function getHydroTestAttribute(): array
     {
-        return $this->morphOne(InspectionReport::class, 'reportable');
+        $details = $this->calibration_details ?: [];
+        $old = $details['test_parameters'] ?? [];
+        $pick = function (...$values) {
+            foreach ($values as $value) {
+                if ($value !== null && trim((string) $value) !== '') {
+                    return trim((string) $value);
+                }
+            }
+            return null;
+        };
+        $oldResult = ['pass' => 'Passed', 'fail' => 'Failed'][$old['result_condition'] ?? $details['result_condition'] ?? ''] ?? null;
+        $testPressure = $pick($details['test_pressure'] ?? null, $old['actual_test'] ?? null, $old['required_test_pressure'] ?? null);
+
+        return [
+            'unit' => $pick($this->read_out_unit, $old['unit'] ?? null, 'psi'),
+            'working_pressure' => $pick($details['working_pressure'] ?? null, $old ? $this->range : null),
+            'test_pressure' => $testPressure,
+            'size_fitting' => $pick($details['size_fitting'] ?? null),
+            'length_capacity' => $pick($details['length_capacity'] ?? null),
+            'medium' => $pick($details['medium'] ?? null, $old['test_fluid'] ?? null),
+            'test_site' => $pick($details['test_site'] ?? null, 'lab'),
+            'low_pressure' => $pick($details['low_pressure'] ?? null),
+            'low_holding' => $pick($details['low_holding'] ?? null),
+            'low_temperature' => $pick($details['low_temperature'] ?? null),
+            'high_pressure' => $pick($details['high_pressure'] ?? null, $old ? $testPressure : null),
+            'high_holding' => $pick($details['high_holding'] ?? null, $old['test_time_duration'] ?? null),
+            'high_temperature' => $pick($details['high_temperature'] ?? null, $old['test_fluid_temperature'] ?? null),
+            'holding_unit' => $pick($details['holding_unit'] ?? null, $old ? '' : 'min'),
+            'result' => $pick($details['result'] ?? null, $oldResult),
+        ];
     }
-
-    // Accessor method to format receipt_date attribute
-    public function getReceiptDateAttribute($value)
-    {
-        $date = new Carbon($value);
-        return $value ? $date->format('d-m-Y') : null;
-    }
-
-	// Accessor method to format calibration_date attribute
-	public function getCalibrationDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-	// Accessor method to format due_date attribute
-	public function getDueDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-	// Accessor method to format issue_date attribute
-	public function getIssueDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-	// Accessor method to format device_calibration_date attribute
-	public function getDeviceCalibrationDateAttribute($value)
-	{
-		$date = new Carbon($value);
-		return $value ? $date->format('d-m-Y') : null;
-	}
-
-
-	public function setCalibrationDetailsAttribute($value)
-    {
-        $this->attributes['calibration_details'] = json_encode($value);
-    }
-
-	public function getCalibrationDetailsAttribute($value)
-    {
-        return json_decode($value, true);
-    }
-
-    // Define the virtual attribute accessor for related Footer Values
-    public function getFooterValuesAttribute()
-    {
-        $footerValues = FooterValue::query()
-            ->where('related_inspection', $this->getMorphClass())
-            ->get()->first();
-        return $footerValues;
-    }
-
 }

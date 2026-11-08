@@ -1,227 +1,107 @@
-<div class="row page_in">
-	<div class="col-12 p-0 d-flex align-items-center justify-content-center border-dark"
-		style="height: 3em; background-color: blue;">
-		<h1 class="text-white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Calibration/Test Certificate
-		</h1>
-	</div>
-</div>
-<!----------------------------------->
-<div class="row page_in">
-	<div class="col-6 p-0">
-		<h6 class="bg-dark-2 white text-bold-600 pl-1 mb-0 border-dark">Name of employer for whom the examination was
-			made </h6>
-		<p class="border-dark pl-1 mb-0 text-16 black">
-			@if($model->job_request->client)
-			{{$model->job_request->client->name}}
-			@else
-			{{$model->job_request->supplier->name}}
-			@endif
-		</p>
-	</div>
-	<div class="col-6 p-0">
-		<h6 class="bg-dark-2 white text-bold-600 pl-1 mb-0 border-dark">Address of premises at examination was made:
-		</h6>
-		<p class="border-dark pl-1 mb-0 text-16 black">{{preg_replace('~[\\\\/:*?"<>[]|]~',
-				'',$model->job_request->client? $model->job_request->client->location :
-				$model->job_request->supplier->location)}}</p>
-	</div>
-</div>
-<!----------------------------------->
-<div class="row">
-	<div class="col-2 bg-dark p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Purchase Order</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">
-		{{$model->job_request->purchase_order}}</div>
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">JCF Number</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->job_request->code}}</div>
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Report No</h6>
-	</div>
+{{-- Yoke calibration certificate — mirrors the "Certificate" sheet of RS-CAL-P11-F08 Yoke Calibration REV 02.xlsx (columns B..L).
+     Header, client, environment, signatures and footer are the shared calibration certificate partials. --}}
+@php
+	$cert = \App\Support\CalibrationCertificate::class;
+	$ref = $model->yoke_reference;
+	$details = $model->calibration_details ?: [];
+	$pt = fn ($points) => $cert::rowHeight($points);
+	$colgroup = $cert::colgroup();
+	$statementLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $model->statement)), fn ($line) => $line !== '' && $line !== '.'));
+	$condition = trim((string) data_get($details, 'equipment_condition'));
+@endphp
+@include('layouts.inspection.calibration.partials.show.certificate.styles')
 
-	<div class="col-2 p-0 pl-1 border-dark text-16 black" data-type="code" data-id="{{$model->id}}">{{$code}}</div>
+<div class="pgx page_in">
+	@include('layouts.inspection.calibration.partials.show.certificate.header', ['model' => $model, 'code' => $code])
 
-</div>
-<!----------------------------------->
-<div class="row">
-	<div class="col-2 bg-dark p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Receipt Date</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->receipt_date}}</div>
+	@include('layouts.inspection.calibration.partials.show.certificate.client', ['model' => $model, 'labels' => [
+		'client' => 'Name of employer for whom the examination was made',
+		'address' => 'Address of employer whom the examination was made:',
+		'location' => 'Calibration Location',
+		'date' => 'Calibration Date',
+		'receipt' => 'Receipt Date',
+		'due' => 'Due Date (as Required)',
+		'contact_info' => 'Contact information',
+	]])
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Calibration Date</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->calibration_date}}</div>
+	{{-- Rows 14-17: equipment under calibration --}}
+	<table class="blk">
+		{!! $colgroup !!}
+		<tr style="height: {{ $pt(30.75) }}"><td colspan="11" class="sec">Equipment Under Calibration</td></tr>
+		<tr style="height: {{ $pt(39) }}">
+			<td colspan="2" class="labt">Equipment Description</td>
+			<td colspan="9" class="val">{{ $model->equipment_description }}</td>
+		</tr>
+		<tr style="height: {{ $pt(39) }}">
+			<td colspan="2" class="labt">Serial Number:</td>
+			<td colspan="3" class="val">{{ $model->serial_number }}</td>
+			<td colspan="2" class="labt">Code Number</td>
+			<td colspan="4" class="val">{{ $model->code_number }}</td>
+		</tr>
+		<tr style="height: {{ $pt(39) }}">
+			<td colspan="2" class="labt">Manufacturer</td>
+			<td colspan="3" class="val">{{ $model->manufacturer }}</td>
+			<td colspan="2" class="labt">Model / Type:</td>
+			<td colspan="4" class="val">{{ $model->model }}</td>
+		</tr>
+	</table>
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Due Date: </h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->due_date}}</div>
-</div>
-<!----------------------------------->
-<div class="row">
-	<div class="col-2 bg-dark p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Date of issue</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->issue_date}}</div>
+	@include('layouts.inspection.calibration.partials.show.certificate.environment', ['model' => $model])
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Contact Name</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->contact_name}}</div>
+	{{-- Rows 23-26: reference test block --}}
+	<table class="blk">
+		{!! $colgroup !!}
+		<tr style="height: {{ $pt(32.25) }}"><td colspan="11" class="sec">Reference Equipment Used</td></tr>
+		<tr style="height: {{ $pt(36) }}">
+			<td colspan="2" class="hd">Description</td>
+			<td colspan="9" class="verdana b c f18">{{ $ref['description'] }}</td>
+		</tr>
+		<tr style="height: {{ $pt(36) }}">
+			<td colspan="2" class="hd">Manufacturer</td>
+			<td colspan="2" class="hd">Serial Number</td>
+			<td colspan="2" class="hd">Certificate Number</td>
+			<td class="hd">Tracebility</td>
+			<td class="hd">Due Date</td>
+			<td colspan="3" class="hd">Expanded uncertainty</td>
+		</tr>
+		<tr style="height: {{ $pt(45) }}">
+			<td colspan="2" class="verdana b c f18">{{ $ref['manufacturer'] }}</td>
+			<td colspan="2" class="verdana b c f18">{{ $ref['serial_number'] }}</td>
+			<td colspan="2" class="verdana b c f16">{{ $ref['certificate_number'] }}</td>
+			<td class="verdana b c f18">{{ $ref['traceability'] }}</td>
+			<td class="verdana b c f16">{{ $cert::date($ref, 'due_date') ?: '--' }}</td>
+			<td colspan="3" class="verdana b c f18">{{ $ref['expanded_uncertainty'] }}</td>
+		</tr>
+	</table>
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Contact information </h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->contact_info}}</div>
-</div>
-<!----------------------------------->
-<div class="row" style="margin-top: 3px;">
-	<div class="col-12 bg-dark-2 p-0 d-flex align-items-center justify-content-center border-dark">
-		<h6 class="white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Test/Calibration Location and Environmental Conditions
-		</h6>
-	</div>
-</div>
-<div class="row">
-	<div class="bg-dark col-4 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Location of where Calibration made </h6>
-	</div>
-	<div class="col-8 p-0 pl-1 border-dark text-16 black">
-		{{$model->job_request->clientDepartment ?
-		$model->job_request->clientDepartment->name . ' / '.$model->job_request->deploc
-		: $model->job_request->deploc}}
-	</div>
-	<div class="bg-dark col-4 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Tempreture & Relative Humidity</h6>
-	</div>
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Temperature</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->temperature}}</div>
+	{{-- Rows 28-29: calibration methods --}}
+	<table class="blk">
+		{!! $colgroup !!}
+		<tr style="height: {{ $pt(27) }}"><td colspan="11" class="sec">Calibration Methods and Standard Used</td></tr>
+		<tr style="height: {{ $pt(55) }}"><td colspan="11" class="abadi b l f18">{!! nl2br(e(trim((string) ($model->calibration_method ?: $model::CALIBRATION_METHOD)))) !!}</td></tr>
+	</table>
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Relative Humidity:</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->relative_humidity}}</div>
-</div>
-<!----------------------------------->
-<div class="row" style="margin-top: 3px;">
-	<div class="col-12 bg-dark-2 p-0 d-flex align-items-center justify-content-center border-dark">
-		<h6 class="white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Details of Unit Under Test/Calibration
-		</h6>
-	</div>
-</div>
-<div class="row">
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Equipment Description</h6>
-	</div>
-	<div class="col-6 p-0 pl-1 border-dark text-16 black">{{$model->equipment_description}}</div>
+	{{-- Rows 31-32: results --}}
+	<table class="blk">
+		{!! $colgroup !!}
+		<tr style="height: {{ $pt(27) }}"><td colspan="11" class="sec">Results</td></tr>
+		<tr style="height: {{ $pt(45) }}"><td colspan="11" class="verdana b c f18">{{ data_get($details, 'calibration_result') }}</td></tr>
+	</table>
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Serial Number</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->serial_number}}</div>
+	{{-- Rows 34-37: equipment condition + statement --}}
+	<table class="blk">
+		{!! $colgroup !!}
+		<tr style="height: {{ $pt(27) }}"><td colspan="11" class="sec">Calibration &amp; Verfication Equipment Condition</td></tr>
+		@if($condition !== '')
+			<tr style="height: {{ $pt(36) }}"><td colspan="11" class="verdana b c f18">{{ $condition }}</td></tr>
+		@endif
+		<tr style="height: {{ $pt(27) }}"><td colspan="11" class="sec">Statement</td></tr>
+		@foreach($statementLines as $line)
+			<tr class="nb"><td colspan="11" class="abadi b l f16" style="padding: 3px 6px;">{{ $line }}</td></tr>
+		@endforeach
+	</table>
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Manufacturer: </h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->manufacturer}}</div>
+	@include('layouts.inspection.calibration.partials.show.certificate.signatures')
 
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Model</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->model}}</div>
-
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Code</h6>
-	</div>
-	<div class="col-2 p-0 pl-1 border-dark text-16 black">{{$model->code_number}}</div>
-</div>
-<!----------------------------------->
-
-<!----------------------------------->
-<div class="row" style="margin-top: 3px;">
-	<div class="col-12 bg-dark-2 p-0 d-flex align-items-center justify-content-center border-dark">
-		<h6 class="white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Test/Calibration Methods and Standard Used
-		</h6>
-	</div>
-</div>
-<div class="row">
-	<div class="bg-dark col-2 p-0 border-dark">
-		<h6 class="white text-bold-600 pl-1 mb-0">Test Method</h6>
-	</div>
-	<div class="col-10 p-0 pl-1 border-dark text-16 black">{{$model->calibration_method}}</div>
-</div>
-<!----------------------------------->
-<div class="row" style="margin-top: 3px;">
-	<div class="col-12 bg-dark-2 p-0 d-flex align-items-center justify-content-center border-dark">
-		<h6 class="white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Traceability
-		</h6>
-	</div>
-</div>
-<div class="row">
-	<div class="col-12" style="padding: 0;">
-		<table style="width: 100%; text-align: center;">
-			<thead>
-				<tr>
-					@foreach(['Reference Device', 'Serial Number', 'Calibration Date', 'Certificate Number','Expanded uncertainty', 'Traceability'] as $title)
-					@endforeach
-					<th class="bg-dark p-0 border-dark white text-center" style="width: 40%;">Reference Device</th>
-					<th class="bg-dark p-0 border-dark white text-center" style="width: 8%;">Serial Number</th>
-					<th class="bg-dark p-0 border-dark white text-center" style="width: 8%;">Calibration Date</th>
-					<th class="bg-dark p-0 border-dark white text-center" style="width: 30%;">Certificate Number</th>
-					<th class="bg-dark p-0 border-dark white text-center" style="width: 7%;">Expanded uncertainty</th>
-					<th class="bg-dark p-0 border-dark white text-center" style="width: 7%;">Traceability</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr>
-					@foreach(['reference_device', 'serial_number', 'calibration_date', 'certificate_number','expanded_uncertainty', 'traceability'] as $inputName)
-						<td class="p-0 border-dark white text-center" style="height: 7em;">{{ isset($model->calibration_details['traceability'][$inputName]) ? $model->calibration_details['traceability'][$inputName] : 'NA'}}</td>
-					@endforeach
-				</tr>
-			</tbody>
-		</table>
-	</div>
-</div>
-<!----------------------------------->
-<div class="row" style="margin-top: 3px;">
-	<div class="col-12 bg-dark-2 p-0 d-flex align-items-center justify-content-center border-dark">
-		<h6 class="white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Test/Calibration Results
-		</h6>
-	</div>
-</div>
-<div class="row">
-	<div class="col-12 p-0 pl-1 border-dark black" style="min-height: 5em;">
-		{!! isset($model->calibration_details['calibration_result']) ? $model->calibration_details['calibration_result'] : '' !!}
-	</div>
-</div>
-<!----------------------------------->
-<div class="row" style="margin-top: 3px;">
-	<div class="col-12 bg-dark-2 p-0 d-flex align-items-center justify-content-center border-dark">
-		<h6 class="white text-bold-600 text-center mb-0 mt-auto mb-auto"
-			style="display: flex; align-items: center; justify-content: center;">
-			Statement
-		</h6>
-	</div>
-</div>
-<div class="row">
-	<div class="col-12 p-0 pl-1 border-dark black" style="min-height: 12em;">
-		{!! nl2br(e($model->statement)) !!}
-	</div>
+	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 </div>

@@ -252,6 +252,7 @@ class JobRequestController extends Controller
 						'App\Models\Inspection\Calibration\CalibrationTorque' => 'calibrationTorque',
 						'App\Models\Inspection\Calibration\CalibrationYoke' => 'calibrationYoke',
 						'App\Models\Inspection\Calibration\CalibrationVacuumGauge' => 'calibrationVacuumGauge',
+						'App\Models\Inspection\Calibration\CalibrationReliefValve' => 'calibrationReliefValve',
 				];
 
 				$routePrefix = $routePrefixes[$reportableType] ?? null;

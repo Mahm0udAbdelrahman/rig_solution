@@ -3,6 +3,7 @@
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationPressureGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationPressureTestController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationReliefValveController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationTorqueController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationVacuumGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationYokeController;
@@ -474,11 +475,19 @@ Route::group(
                     Route::resource('calibrationPressureTest', CalibrationPressureTestController::class);
                     Route::get('calibrationPressureTest/{calibrationPressureTest}/publish', [CalibrationPressureTestController::class, 'publish'])->name('publish.calibrationPressureTest');
                     Route::patch('calibrationPressureTest/{calibrationPressureTest}/publish', [CalibrationPressureTestController::class, 'publishSubmit'])->name('calibrationPressureTest.publishSubmit');
+                    Route::post('calibrationPressureTest/{calibrationPressureTest}/issue', [CalibrationPressureTestController::class, 'issue'])->name('calibrationPressureTest.issue');
+
+                    Route::get('calibrationReliefValve/getDataForDataTable', [CalibrationReliefValveController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationReliefValve');
+                    Route::resource('calibrationReliefValve', CalibrationReliefValveController::class);
+                    Route::get('calibrationReliefValve/{calibrationReliefValve}/publish', [CalibrationReliefValveController::class, 'publish'])->name('publish.calibrationReliefValve');
+                    Route::patch('calibrationReliefValve/{calibrationReliefValve}/publish', [CalibrationReliefValveController::class, 'publishSubmit'])->name('calibrationReliefValve.publishSubmit');
+                    Route::post('calibrationReliefValve/{calibrationReliefValve}/issue', [CalibrationReliefValveController::class, 'issue'])->name('calibrationReliefValve.issue');
 							
                     Route::get('calibrationYoke/getDataForDataTable', [CalibrationYokeController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationYoke');
                     Route::resource('calibrationYoke', CalibrationYokeController::class);
                     Route::get('calibrationYoke/{calibrationYoke}/publish', [CalibrationYokeController::class, 'publish'])->name('publish.calibrationYoke');
                     Route::patch('calibrationYoke/{calibrationYoke}/publish', [CalibrationYokeController::class, 'publishSubmit'])->name('calibrationYoke.publishSubmit');
+                    Route::post('calibrationYoke/{calibrationYoke}/issue', [CalibrationYokeController::class, 'issue'])->name('calibrationYoke.issue');
 								
                     Route::get('calibrationTorque/getDataForDataTable', [CalibrationTorqueController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationTorque');
                     Route::resource('calibrationTorque', CalibrationTorqueController::class);

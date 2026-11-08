@@ -1,6 +1,7 @@
 {{--
     Shared header of all calibration certificates (Excel rows 1-5): first logo (dynamic, EGAC by default) + second logo (dynamic, RIG by default) | title, certificate no, issue date.
     @include('layouts.inspection.calibration.partials.show.certificate.header', ['model' => $model, 'code' => $code])
+    Optional 'title' (default CALIBRATION CERTIFICATE), e.g. TEST CERTIFICATE.
 --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
@@ -17,7 +18,7 @@
 		<td colspan="6"></td>
 	</tr>
 	<tr style="height: {{ $cert::rowHeight(59.4) }}">
-		<td colspan="6" class="aptos b c" style="font-size: 32.6px; color: #e26714; white-space: nowrap;">CALIBRATION CERTIFICATE</td>
+		<td colspan="6" class="aptos b c" style="font-size: 32.6px; color: #e26714; white-space: nowrap;">{{ $title ?? 'CALIBRATION CERTIFICATE' }}</td>
 	</tr>
 	<tr style="height: {{ $cert::rowHeight(59.4) }}"><td colspan="6"></td></tr>
 	<tr style="height: {{ $cert::rowHeight(59.4) }}">

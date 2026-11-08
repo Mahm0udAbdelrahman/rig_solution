@@ -2,11 +2,13 @@
     Signature boxes of the calibration certificates (Excel rows 60-64), rendered in the certificate's scope
     (needs $model, $issuer and the show() view data).
     'withActions' => false leaves out the Approve / Issue (QA) buttons (a certificate page that repeats the signatures).
+    Optional 'signLabels' => [calibrated, issued, reviewed] replace the box captions (HTML, e.g. 'Tested By<br>(Technician)').
 --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
 	$pt = fn ($points) => $cert::rowHeight($points);
 	$withActions = $withActions ?? true;
+	[$calibratedLabel, $issuedLabel, $reviewedLabel] = $signLabels ?? ['Calibrated By<br>(Lab Technician)', 'Issued By<br>(QA)', 'Reviewed By<br>(Lab Technical Manager)'];
 
 	$approvedEmployee = null;
 	if (!empty($user_id_approved)) {
@@ -22,9 +24,9 @@
 <table class="blk">
 	{!! $cert::colgroup() !!}
 	<tr style="height: {{ $pt(57) }}">
-		<td colspan="2" class="tnr b c f20 pgx-dark g25">Calibrated By<br>(Lab Technician)</td>
-		<td colspan="2" class="tnr b c f20 pgx-dark g25">Issued By<br>(QA)</td>
-		<td colspan="2" class="tnr b c f20 pgx-dark g25">Reviewed By<br>(Lab Technical Manager)</td>
+		<td colspan="2" class="tnr b c f20 pgx-dark g25">{!! $calibratedLabel !!}</td>
+		<td colspan="2" class="tnr b c f20 pgx-dark g25">{!! $issuedLabel !!}</td>
+		<td colspan="2" class="tnr b c f20 pgx-dark g25">{!! $reviewedLabel !!}</td>
 		<td colspan="2" class="tnr b c f20 pgx-dark g25">Stamp</td>
 		<td colspan="3" class="tnr b c f20 pgx-dark g25">QR Code</td>
 	</tr>

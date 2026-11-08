@@ -192,9 +192,47 @@
 				</div>
 			</div>
 		</div>
+    <style>
+        .due-period-options { display: inline-flex; border: 1px solid #cacfe7; border-radius: .25rem; overflow: hidden; }
+        .due-period-options label { margin: 0; padding: .45rem .9rem; font-size: .85rem; font-weight: 600; color: #6b6f82; cursor: pointer; user-select: none; border-left: 1px solid #cacfe7; }
+        .due-period-options label:first-child { border-left: 0; }
+        .due-period-options input { display: none; }
+        .due-period-options label.active { background: #28d094; color: #fff; }
+    </style>
+    @php
+        $duePeriod = old('due_period', isset($model) && $model->due_period ? $model->due_period : 'annual');
+        $duePeriodOptions = ['semi_annual' => '6 months', 'annual' => '12 months', 'manual' => 'Manual / blank'];
+        if (!isset($duePeriodOptions[$duePeriod])) {
+            $duePeriod = 'manual';
+        }
+    @endphp
     <div class="card">
         <div class="card-content collapse show">
             <div class="card-body">
+                <div class="row">
+                    <div class="col-12 col-sm-6">
+                        <div class="form-group mb-1">
+                            <div class="controls">
+                                {{ Form::label('calibration_location', 'Calibration Location') }}
+                                {{ Form::text('calibration_location', null, ['class' => 'form-control', 'placeholder' => 'e.g. RSE, Lab']) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="form-group mb-1">
+                            <div class="controls">
+                                <label class="d-block">Calibration Interval (Due Date)</label>
+                                <div class="due-period-options mt-50">
+                                    @foreach($duePeriodOptions as $periodValue => $periodLabel)
+                                        <label class="{{ $duePeriod === $periodValue ? 'active' : '' }}">
+                                            <input type="radio" name="due_period" class="js-due-period" value="{{ $periodValue }}" {{ $duePeriod === $periodValue ? 'checked' : '' }}>{{ $periodLabel }}
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="row">
                     <div class="col-12 col-sm-3">
                         <div class="form-group mb-0">
@@ -202,9 +240,7 @@
                                 <label>Receipt Date</label>
                                 <div class="input-group">
                                     <div class="input-group-prepend">
-										<span class="input-group-text">
-											<i class="ft-calendar"></i>
-										</span>
+                                        <span class="input-group-text"><i class="ft-calendar"></i></span>
                                     </div>
                                     {{ Form::text('receipt_date', null, ['class' => 'form-control datepicker-default', 'placeholder' => 'Receipt Date', 'required']) }}
                                 </div>
@@ -218,11 +254,9 @@
                                 <label>Calibration Date</label>
                                 <div class="input-group">
                                     <div class="input-group-prepend">
-										<span class="input-group-text">
-											<i class="ft-calendar"></i>
-										</span>
+                                        <span class="input-group-text"><i class="ft-calendar"></i></span>
                                     </div>
-                                    {{ Form::text('calibration_date', null, ['class' => 'form-control datepicker-default', 'placeholder' => 'Calibration Date', 'required']) }}
+                                    {{ Form::text('calibration_date', null, ['class' => 'form-control datepicker-default', 'id' => 'calibration_date', 'placeholder' => 'Calibration Date', 'required']) }}
                                 </div>
                                 <div class="help-block"></div>
                             </div>
@@ -231,14 +265,12 @@
                     <div class="col-12 col-sm-3">
                         <div class="form-group mb-0">
                             <div class="controls">
-                                <label>Due Date</label>
+                                <label>Calibration Due Date <small class="text-muted" id="due_date_hint"></small></label>
                                 <div class="input-group">
                                     <div class="input-group-prepend">
-										<span class="input-group-text">
-											<i class="ft-calendar"></i>
-										</span>
+                                        <span class="input-group-text"><i class="ft-calendar"></i></span>
                                     </div>
-                                    {{ Form::text('due_date', null, ['class' => 'form-control datepicker-default', 'placeholder' => 'Due Date', 'required']) }}
+                                    {{ Form::text('due_date', null, ['class' => 'form-control datepicker-default', 'id' => 'due_date', 'placeholder' => 'Blank']) }}
                                 </div>
                                 <div class="help-block"></div>
                             </div>
@@ -247,50 +279,86 @@
                     <div class="col-12 col-sm-3">
                         <div class="form-group mb-0">
                             <div class="controls">
-                                <label>Issue Date</label>
+                                <label>Issue Date <small class="text-muted">(auto)</small></label>
                                 <div class="input-group">
                                     <div class="input-group-prepend">
-										<span class="input-group-text">
-											<i class="ft-calendar"></i>
-										</span>
+                                        <span class="input-group-text"><i class="ft-calendar"></i></span>
                                     </div>
-                                    {{ Form::text('issue_date', null, ['class' => 'form-control datepicker-default', 'placeholder' => 'Issue Date', 'required']) }}
+                                    {{-- set by the system on the day the certificate is created --}}
+                                    <input type="text" class="form-control" value="{{ isset($model) && $model->issue_date ? $model->issue_date : '' }}" placeholder="Set when the certificate is created" disabled>
                                 </div>
                                 <div class="help-block"></div>
                             </div>
                         </div>
                     </div>
-				</div>
-				<div class="row" style="margin-top: 40px;">
-                    <div class="col-12 col-sm-6">
-                        <div class="form-group mb-0">
+                </div>
+                <h5 class="mt-2 mb-1">Environmental Conditions During Calibration</h5>
+                <div class="row">
+                    <div class="col-12 col-sm-4">
+                        <div class="form-group mb-1">
                             <div class="controls">
                                 <label>Temperature</label>
                                 <div class="input-group">
-                                    <div class="input-group-prepend">
-										<span class="input-group-text">
-											<i class="ft-calendar"></i>
-										</span>
-                                    </div>
-                                    {{ Form::text('temperature', null, ['class' => 'form-control', 'placeholder' => 'Temperature', 'required']) }}
+                                    {{ Form::text('temperature', null, ['class' => 'form-control', 'placeholder' => '22.2', 'required']) }}
+                                    <div class="input-group-append"><span class="input-group-text">°C</span></div>
                                 </div>
                                 <div class="help-block"></div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-6">
+                    <div class="col-12 col-sm-4">
+                        <div class="form-group mb-1">
+                            <div class="controls">
+                                <label>Temperature Tolerance (±)</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend"><span class="input-group-text">±</span></div>
+                                    {{ Form::text('temperature_tolerance', isset($model) ? null : '1', ['class' => 'form-control', 'placeholder' => '1']) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="form-group mb-1">
+                            <div class="controls">
+                                <label>Temperature Variation</label>
+                                <div class="input-group">
+                                    {{ Form::text('temperature_uncertainty', null, ['class' => 'form-control', 'placeholder' => '0.7']) }}
+                                    <div class="input-group-append"><span class="input-group-text">°C</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
                         <div class="form-group mb-0">
                             <div class="controls">
                                 <label>Relative Humidity</label>
                                 <div class="input-group">
-                                    <div class="input-group-prepend">
-										<span class="input-group-text">
-											<i class="ft-calendar"></i>
-										</span>
-                                    </div>
-                                    {{ Form::text('relative_humidity', null, ['class' => 'form-control', 'placeholder' => 'Relative Humidity', 'required']) }}
+                                    {{ Form::text('relative_humidity', null, ['class' => 'form-control', 'placeholder' => '39.8', 'required']) }}
+                                    <div class="input-group-append"><span class="input-group-text">% RH</span></div>
                                 </div>
                                 <div class="help-block"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="form-group mb-0">
+                            <div class="controls">
+                                <label>Humidity Tolerance (±)</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend"><span class="input-group-text">±</span></div>
+                                    {{ Form::text('humidity_tolerance', isset($model) ? null : '5', ['class' => 'form-control', 'placeholder' => '5']) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="form-group mb-0">
+                            <div class="controls">
+                                <label>Humidity Variation</label>
+                                <div class="input-group">
+                                    {{ Form::text('humidity_uncertainty', null, ['class' => 'form-control', 'placeholder' => '0.3']) }}
+                                    <div class="input-group-append"><span class="input-group-text">% RH</span></div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -344,17 +412,36 @@
 </fieldset>
 <h6>Step 3</h6>
 <fieldset>
+	@php
+		$defaultStatement = implode("\n", [
+			'* The combined standard uncertainty is calculated based on which include at least the standard uncertainty reported refrence standard, the standard uncertainty for the measurements process, the standard uncertainty for any uncorrected errors.',
+			'* The combined standard uncertainty is multiplied by a coverage factor (k) of 2 to provide an expanded uncertainty, which defines a level of confidence of approximatly 95%.',
+			'* The expanded uncertainty presented this certificate/report is consistent with ISO/IEC Guide 98-3:2008 - Uncertainty Measurements - Part-3 (Guide to the Expression of the uncertainty in measurement. ( GUM:1995 )',
+			'* The Device was Tested in accordancewith the requirements of ISO/IESC 17025 and laboratory standards whose values are traceable to an accredited international standards and RSE Procesure No. RS-WP-404  AC Yoke/Magent Calibration Peocedure.',
+			'* This Test certificate refers only to the particular item submitted for test.',
+			'* This certificate shall not be reproduced except in full  without written permission has been obtained of the test / calibration laboratory. In this case, the certificate shall be reproduced in full.',
+			'* Traceability to international system of units (SI) Is assured by the national standard maintained.',
+			'* This certificate is valid only with signature and stamp or QR code.',
+		]);
+	@endphp
 	<div class="card-body">
-		<h4>Statement</h4>
 		<div class="card">
 			<div class="card-content collapse show">
 				<div class="card-body">
 					<div class="row">
 						<div class="col-12">
+							<div class="form-group mb-1">
+								<div class="controls">
+									{{ Form::label('remarks', 'Remarks') }}
+									{{ Form::text('remarks', isset($model) ? null : 'N/A', ['class' => 'form-control', 'placeholder' => 'N/A']) }}
+								</div>
+							</div>
+						</div>
+						<div class="col-12">
 							<div class="form-group">
 								<div class="controls">
-									{{ Form::label('statement', 'Statement') }}
-									{{ Form::textarea('statement', null, ['class' => 'form-control', 'style' => 'height: 24em;', 'rows' => 12, 'required' => '', 'placeholder' => 'Statement...', 'aria-invalid' => 'false', 'data-validation-required-message' => 'This field is required']) }}
+									{{ Form::label('statement', 'Statement (one line per point)') }}
+									{{ Form::textarea('statement', isset($model) ? null : $defaultStatement, ['class' => 'form-control', 'style' => 'height: 12em;', 'rows' => 6, 'required' => '', 'placeholder' => 'Statement...', 'aria-invalid' => 'false', 'data-validation-required-message' => 'This field is required']) }}
 								</div>
 							</div>
 						</div>
@@ -365,21 +452,67 @@
 	</div>
 </fieldset>
 
-<script src="{{asset('app-assets/vendors/js/forms/repeater/jquery.repeater.min.js')}}"></script>
-<!-- <script src="{{asset('app-assets/js/scripts/forms/form-repeater.js')}}"></script> -->
+@push('bottom-child-scripts')
 <script>
-	// 
+	(function () {
+		var MONTHS = { annual: 12, semi_annual: 6 };
 
-  $('.repeater').repeater({
-    show: function () {
-	  $(this).find('img').attr('src', '');
-      $(this).slideDown();
-	  $(this).slideUp(remove);
-    },
-    hide: function (remove) {
-      if (confirm('Are you sure you want to remove this item?')) {
-        $(this).slideUp(remove);
-      }
-    }
-  });
+		function pad(n) { return ('0' + n).slice(-2); }
+
+		function parseDmy(value) {
+			var m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec($.trim(value || ''));
+			return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+		}
+
+		// calibration date + period - 1 day, clamped to month end (31-08 + 6 months -> 27-02)
+		function computeDueDate(calibration, months) {
+			var target = new Date(calibration.getFullYear(), calibration.getMonth() + months, 1);
+			var lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+			target.setDate(Math.min(calibration.getDate(), lastDay));
+			target.setDate(target.getDate() - 1);
+			return pad(target.getDate()) + '-' + pad(target.getMonth() + 1) + '-' + target.getFullYear();
+		}
+
+		function currentPeriod() {
+			return $('.js-due-period:checked').val() || 'annual';
+		}
+
+		// 6 / 12 months: the due date follows the calibration date; manual: typed by hand or left blank
+		function refreshPeriod() {
+			var period = currentPeriod();
+			$('.js-due-period').each(function () {
+				$(this).closest('label').toggleClass('active', this.checked);
+			});
+			var manual = !MONTHS[period];
+			$('#due_date').prop('readonly', !manual);
+			$('#due_date_hint').text(manual ? '(manual, can be blank)' : '(auto)');
+		}
+
+		function refreshDueDate() {
+			var months = MONTHS[currentPeriod()];
+			var calibration = parseDmy($('#calibration_date').val());
+			if (months && calibration) {
+				$('#due_date').val(computeDueDate(calibration, months));
+			}
+		}
+
+		$(document).on('change', '.js-due-period', function () {
+			refreshPeriod();
+			refreshDueDate();
+		});
+		$(document).on('change', '#calibration_date', refreshDueDate);
+		// keep the calendar closed while the due date is automatic
+		$(document).on('focus click', '#due_date', function () {
+			var input = this;
+			if (input.readOnly && typeof $.fn.datepicker === 'function') {
+				setTimeout(function () { $(input).datepicker('hide'); }, 0);
+			}
+		});
+
+		refreshPeriod();
+		if (!$('#due_date').val()) {
+			refreshDueDate();
+		}
+	})();
 </script>
+@endpush

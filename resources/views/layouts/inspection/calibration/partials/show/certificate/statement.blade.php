@@ -3,7 +3,8 @@
 	$cert = \App\Support\CalibrationCertificate::class;
 	$pt = fn ($points) => $cert::rowHeight($points);
 	$inSpec = ($model->specification_status ?: 'in') !== 'out';
-	$statementLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $model->statement)), 'strlen'));
+	// older Pressure Test reports start their statement with a "Statement" title and end it with a "."
+	$statementLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $model->statement)), fn ($line) => !in_array(strtolower($line), ['', '.', 'statement'], true)));
 @endphp
 {{-- Rows 53-58: specification + statement --}}
 <table class="blk">
