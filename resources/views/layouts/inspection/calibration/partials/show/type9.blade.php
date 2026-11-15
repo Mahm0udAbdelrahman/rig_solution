@@ -48,4 +48,6 @@
 	@include('layouts.inspection.calibration.partials.show.certificate.text_block', ['text' => data_get($details, 'load_notes') ?: $model::LOAD_NOTES, 'class' => 'verdana l f14'])
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures', ['withActions' => false])
+
+	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 </div>

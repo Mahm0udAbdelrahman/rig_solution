@@ -102,4 +102,6 @@
 	</table>
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures')
+
+	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 </div>

@@ -91,4 +91,6 @@
 	@include('layouts.inspection.calibration.partials.show.certificate.text_block', ['title' => 'Statement', 'text' => $statementText, 'class' => 'abadi b l f16'])
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures')
+
+	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 </div>
