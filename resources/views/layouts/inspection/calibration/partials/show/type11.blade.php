@@ -100,6 +100,4 @@
 	<div class="tnr c f14" style="margin-top: 2px;">--------------------------------------------- End ---------------------------------------------</div>
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures')
-
-	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 </div>

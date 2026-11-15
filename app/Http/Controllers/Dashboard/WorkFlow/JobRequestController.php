@@ -259,6 +259,7 @@ class JobRequestController extends Controller
 						'App\Models\Inspection\Calibration\CalibrationCoil' => 'calibrationCoil',
 						'App\Models\Inspection\Calibration\CalibrationUtThickness' => 'calibrationUtThickness',
 						'App\Models\Inspection\Calibration\CalibrationWeightIndicator' => 'calibrationWeightIndicator',
+						'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector' => 'calibrationFlawDetector',
 				];
 
 				$routePrefix = $routePrefixes[$reportableType] ?? null;

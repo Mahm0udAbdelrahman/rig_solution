@@ -98,8 +98,4 @@
 	@include('layouts.inspection.calibration.partials.show.certificate.statement')
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures', ['signLabels' => ['Tested By<br>(Technician)', 'Issued By<br>(QA Officer)', 'Reviewed By<br>(Technical Manager)']])
-
-	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
-
-	@include('layouts.inspection.calibration.partials.show.certificate.validity')
 </div>

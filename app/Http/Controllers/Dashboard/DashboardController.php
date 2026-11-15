@@ -1423,6 +1423,14 @@ class DashboardController extends Controller
                 'show_route' => 'calibrationWeightIndicator.show',
                 'pdf_dir' => 'calibration/calibrationWeightIndicator',
             ],
+            'calibrationultrasonicflawdetector' => [
+                'type_key' => 'calibrationultrasonicflawdetector',
+                'label' => 'Calibration Ultrasonic Flaw Detector',
+                'module_key' => 'calibrationultrasonicflawdetector',
+                'reportable_type' => 'App\\Models\\Inspection\\Calibration\\CalibrationUltrasonicFlawDetector',
+                'show_route' => 'calibrationFlawDetector.show',
+                'pdf_dir' => 'calibration/calibrationFlawDetector',
+            ],
             'calibrationpressuretest' => [
                 'type_key' => 'calibrationpressuretest',
                 'label' => 'Calibration Pressure Test',

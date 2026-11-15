@@ -70,6 +70,4 @@
 	@include('layouts.inspection.calibration.partials.show.certificate.chart', ['maxHeight' => 150])
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures', ['withActions' => false])
-
-	@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 </div>

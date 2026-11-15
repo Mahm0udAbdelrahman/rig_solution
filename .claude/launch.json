@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rig-solution",
+      "runtimeExecutable": "php",
+      "runtimeArgs": ["-d", "error_reporting=E_ALL & ~E_DEPRECATED", "artisan", "serve", "--port=8123"],
+      "port": 8123
+    }
+  ]
+}

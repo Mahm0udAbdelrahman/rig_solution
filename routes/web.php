@@ -10,6 +10,7 @@ use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationSlewBendCon
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationCoilController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationUtThicknessController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationWeightIndicatorController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationUltrasonicFlawDetectorController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationTorqueController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationVacuumGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationYokeController;
@@ -524,6 +525,12 @@ Route::group(
                     Route::get('calibrationWeightIndicator/{calibrationWeightIndicator}/publish', [CalibrationWeightIndicatorController::class, 'publish'])->name('publish.calibrationWeightIndicator');
                     Route::patch('calibrationWeightIndicator/{calibrationWeightIndicator}/publish', [CalibrationWeightIndicatorController::class, 'publishSubmit'])->name('calibrationWeightIndicator.publishSubmit');
                     Route::post('calibrationWeightIndicator/{calibrationWeightIndicator}/issue', [CalibrationWeightIndicatorController::class, 'issue'])->name('calibrationWeightIndicator.issue');
+
+                    Route::get('calibrationFlawDetector/getDataForDataTable', [CalibrationUltrasonicFlawDetectorController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationFlawDetector');
+                    Route::resource('calibrationFlawDetector', CalibrationUltrasonicFlawDetectorController::class);
+                    Route::get('calibrationFlawDetector/{calibrationFlawDetector}/publish', [CalibrationUltrasonicFlawDetectorController::class, 'publish'])->name('publish.calibrationFlawDetector');
+                    Route::patch('calibrationFlawDetector/{calibrationFlawDetector}/publish', [CalibrationUltrasonicFlawDetectorController::class, 'publishSubmit'])->name('calibrationFlawDetector.publishSubmit');
+                    Route::post('calibrationFlawDetector/{calibrationFlawDetector}/issue', [CalibrationUltrasonicFlawDetectorController::class, 'issue'])->name('calibrationFlawDetector.issue');
 							
                     Route::get('calibrationYoke/getDataForDataTable', [CalibrationYokeController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationYoke');
                     Route::resource('calibrationYoke', CalibrationYokeController::class);

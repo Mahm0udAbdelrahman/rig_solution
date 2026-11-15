@@ -36,8 +36,6 @@
 				@include('layouts.inspection.calibration.partials.show.certificate.statement')
 
 				@include('layouts.inspection.calibration.partials.show.certificate.signatures')
-
-				@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 			</div>
 			<div class="row mt-1 text-center" style="font-size: 8.5px; font-weight: 700; color: #000; justify-content: center; width: 100%;">
 				<div class="col-12 text-center">

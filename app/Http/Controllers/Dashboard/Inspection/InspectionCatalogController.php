@@ -586,7 +586,7 @@ class InspectionCatalogController extends Controller
                 'key' => 'calibration',
                 'title' => 'Calibration',
                 'page_name' => 'Calibration Inspection Reports',
-                'description' => 'Pressure gauge, vacuum gauge, relief / breathing / control valve, torque, pressure test, yoke, slew bend, coil, UT thickness and weight indicator certificates.',
+                'description' => 'Pressure gauge, vacuum gauge, relief / breathing / control valve, torque, pressure test, yoke, slew bend, coil, UT thickness, weight indicator and ultrasonic flaw detector certificates.',
                 'route' => 'inspection.catalog.calibration',
                 'theme' => 'calibration',
                 'featured_order' => 1,
@@ -603,6 +603,7 @@ class InspectionCatalogController extends Controller
                     $this->item(10, 'Calibration Certificate (Coil Verification)', 'App\Models\Inspection\Calibration\CalibrationCoil', 'calibrationCoil.index', 'calibrationCoil.create', ['group' => 'Certificates', 'short_title' => 'Coil', 'icon_class' => 'la la-magnet', 'pinned' => true]),
                     $this->item(11, 'Calibration Certificate (UT Thickness Gauge)', 'App\Models\Inspection\Calibration\CalibrationUtThickness', 'calibrationUtThickness.index', 'calibrationUtThickness.create', ['group' => 'Certificates', 'short_title' => 'UT Thickness', 'icon_class' => 'la la-arrows-h', 'pinned' => true]),
                     $this->item(12, 'Calibration Certificate (Weight Indicator Gauge)', 'App\Models\Inspection\Calibration\CalibrationWeightIndicator', 'calibrationWeightIndicator.index', 'calibrationWeightIndicator.create', ['group' => 'Certificates', 'short_title' => 'Weight Indicator', 'icon_class' => 'la la-balance-scale', 'pinned' => true]),
+                    $this->item(13, 'Calibration Certificate (Ultrasonic Flaw Detector)', 'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector', 'calibrationFlawDetector.index', 'calibrationFlawDetector.create', ['group' => 'Certificates', 'short_title' => 'UT Flaw Detector', 'icon_class' => 'la la-signal', 'pinned' => true]),
                 ],
             ],
         ];

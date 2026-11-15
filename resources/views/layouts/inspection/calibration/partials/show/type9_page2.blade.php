@@ -63,8 +63,6 @@
 				@include('layouts.inspection.calibration.partials.show.certificate.text_block', ['text' => $model->statement, 'class' => 'verdana l f14'])
 
 				@include('layouts.inspection.calibration.partials.show.certificate.signatures')
-
-				@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 			</div>
 			@include('layouts.inspection.calibration.partials.show.certificate.page_end', ['page' => '2 of 2'])
 		</div>

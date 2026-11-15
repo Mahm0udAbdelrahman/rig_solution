@@ -164,6 +164,15 @@
                                                                 class="la la-plus-square"></i></a>
                                                 @endcan
                                             @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationFlawDetector.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">13 - Calibration Certificate (Ultrasonic Flaw Detector)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationFlawDetector.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
                                         </div>
                                     </li>
                                 </ul>
