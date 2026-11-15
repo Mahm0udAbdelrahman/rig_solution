@@ -4,6 +4,7 @@
         'title' => 'Calibration Results', 'results' => $model->calibration_results, 'rangeFrom' => ..., 'rangeTo' => ...,
         'permissibleError' => $model->max_permissible_error, 'uncertainty' => $model->uncertainty, 'unit' => $unit, 'remarks' => $model->remarks,
     ])
+    Optional 'weightUnit' (e.g. lbf) splits the UUC column into the pressure reading and the weight reading.
 --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
@@ -11,6 +12,8 @@
 	// numbers are shown exactly as typed (decimals kept)
 	$num = fn ($v) => trim((string) $v);
 	$resultRows = $results['rows'];
+	// Weight Indicator Gauge: the UUC column shows the reading in the pressure unit and in the weight unit (lbf)
+	$weightUnit = $weightUnit ?? null;
 	$rowCount = max(count($resultRows), 1);
 @endphp
 {{-- Rows 34-51: calibration results --}}
@@ -42,7 +45,12 @@
 		<td colspan="3" class="rh">Expanded Uncertainty</td>
 	</tr>
 	<tr style="height: {{ $pt(30) }}">
-		<td colspan="2" class="aptos b c f20 pgx-mid">{{ $unit }}</td>
+		@if($weightUnit)
+			<td class="aptos b c f20 pgx-mid">{{ $unit }}</td>
+			<td class="aptos b c f20 pgx-mid">{{ $weightUnit }}</td>
+		@else
+			<td colspan="2" class="aptos b c f20 pgx-mid">{{ $unit }}</td>
+		@endif
 		<td colspan="3" class="aptos b c f20 pgx-mid">{{ $unit }}</td>
 		<td colspan="3" class="aptos b c f20 pgx-mid">{{ $unit }}</td>
 		<td class="aptos b r f20 pgx-dark g15">±</td>
@@ -51,7 +59,12 @@
 	@foreach(range(0, $rowCount - 1) as $i)
 		@php $row = $resultRows[$i] ?? []; @endphp
 		<tr style="height: {{ $pt(36) }}">
-			<td colspan="2" class="val">{{ $num($row['instrument_reading'] ?? '') }}</td>
+			@if($weightUnit)
+				<td class="val">{{ $num($row['instrument_reading'] ?? '') }}</td>
+				<td class="val">{{ $num($row['weight_reading'] ?? '') }}</td>
+			@else
+				<td colspan="2" class="val">{{ $num($row['instrument_reading'] ?? '') }}</td>
+			@endif
 			<td class="val">{{ $num($row['pressure_rising'] ?? '') }}</td>
 			<td class="val">{{ $num($row['p_error_rising'] ?? '') }}</td>
 			@if($i === 0)

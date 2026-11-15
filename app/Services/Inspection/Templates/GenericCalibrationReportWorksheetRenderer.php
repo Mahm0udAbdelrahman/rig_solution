@@ -5,6 +5,12 @@ namespace App\Services\Inspection\Templates;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
 use App\Models\Inspection\Calibration\CalibrationReliefValve;
+use App\Models\Inspection\Calibration\CalibrationBreathingValve;
+use App\Models\Inspection\Calibration\CalibrationControlValve;
+use App\Models\Inspection\Calibration\CalibrationSlewBend;
+use App\Models\Inspection\Calibration\CalibrationCoil;
+use App\Models\Inspection\Calibration\CalibrationUtThickness;
+use App\Models\Inspection\Calibration\CalibrationWeightIndicator;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -49,6 +55,12 @@ class GenericCalibrationReportWorksheetRenderer extends AbstractGenericInspectio
             CalibrationYoke::class => $this->calibrationConfig('Calibration Certificate (Yoke)', 'calibrationYoke'),
             CalibrationVacuumGauge::class => $this->calibrationConfig('Calibration Certificate (Pressure - Vacuum Gauge)', 'calibrationVacuumGauge'),
             CalibrationReliefValve::class => $this->calibrationConfig('Calibration Certificate (Pressure Relief Valve)', 'calibrationReliefValve'),
+            CalibrationBreathingValve::class => $this->calibrationConfig('Calibration Certificate (Breathing Valve)', 'calibrationBreathingValve'),
+            CalibrationControlValve::class => $this->calibrationConfig('Calibration Certificate (Control Valve)', 'calibrationControlValve'),
+            CalibrationSlewBend::class => $this->calibrationConfig('Calibration Certificate (Slew Bend Machine)', 'calibrationSlewBend'),
+            CalibrationCoil::class => $this->calibrationConfig('Calibration Certificate (Coil Verification)', 'calibrationCoil'),
+            CalibrationUtThickness::class => $this->calibrationConfig('Calibration Certificate (UT Thickness Gauge)', 'calibrationUtThickness'),
+            CalibrationWeightIndicator::class => $this->calibrationConfig('Calibration Certificate (Weight Indicator Gauge)', 'calibrationWeightIndicator'),
             default => null,
         };
     }

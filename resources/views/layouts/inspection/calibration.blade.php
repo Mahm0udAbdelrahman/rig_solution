@@ -110,6 +110,60 @@
                                                                 class="la la-plus-square"></i></a>
                                                 @endcan
                                             @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationBreathingValve')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationBreathingValve.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">07 - Calibration Certificate (Breathing Valve)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationBreathingValve')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationBreathingValve.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationControlValve')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationControlValve.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">08 - Calibration Certificate (Control Valve)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationControlValve')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationControlValve.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationSlewBend')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationSlewBend.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">09 - Calibration Certificate (Slew Bend Machine)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationSlewBend')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationSlewBend.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationCoil')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationCoil.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">10 - Calibration Certificate (Coil Verification)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationCoil')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationCoil.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUtThickness')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationUtThickness.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">11 - Calibration Certificate (UT Thickness Gauge)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationUtThickness')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationUtThickness.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationWeightIndicator')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationWeightIndicator.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">12 - Calibration Certificate (Weight Indicator Gauge)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationWeightIndicator')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationWeightIndicator.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
                                         </div>
                                     </li>
                                 </ul>

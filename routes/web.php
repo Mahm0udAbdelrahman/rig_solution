@@ -4,6 +4,12 @@ use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationPressureGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationPressureTestController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationReliefValveController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationBreathingValveController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationControlValveController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationSlewBendController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationCoilController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationUtThicknessController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationWeightIndicatorController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationTorqueController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationVacuumGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationYokeController;
@@ -482,6 +488,42 @@ Route::group(
                     Route::get('calibrationReliefValve/{calibrationReliefValve}/publish', [CalibrationReliefValveController::class, 'publish'])->name('publish.calibrationReliefValve');
                     Route::patch('calibrationReliefValve/{calibrationReliefValve}/publish', [CalibrationReliefValveController::class, 'publishSubmit'])->name('calibrationReliefValve.publishSubmit');
                     Route::post('calibrationReliefValve/{calibrationReliefValve}/issue', [CalibrationReliefValveController::class, 'issue'])->name('calibrationReliefValve.issue');
+
+                    Route::get('calibrationBreathingValve/getDataForDataTable', [CalibrationBreathingValveController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationBreathingValve');
+                    Route::resource('calibrationBreathingValve', CalibrationBreathingValveController::class);
+                    Route::get('calibrationBreathingValve/{calibrationBreathingValve}/publish', [CalibrationBreathingValveController::class, 'publish'])->name('publish.calibrationBreathingValve');
+                    Route::patch('calibrationBreathingValve/{calibrationBreathingValve}/publish', [CalibrationBreathingValveController::class, 'publishSubmit'])->name('calibrationBreathingValve.publishSubmit');
+                    Route::post('calibrationBreathingValve/{calibrationBreathingValve}/issue', [CalibrationBreathingValveController::class, 'issue'])->name('calibrationBreathingValve.issue');
+
+                    Route::get('calibrationControlValve/getDataForDataTable', [CalibrationControlValveController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationControlValve');
+                    Route::resource('calibrationControlValve', CalibrationControlValveController::class);
+                    Route::get('calibrationControlValve/{calibrationControlValve}/publish', [CalibrationControlValveController::class, 'publish'])->name('publish.calibrationControlValve');
+                    Route::patch('calibrationControlValve/{calibrationControlValve}/publish', [CalibrationControlValveController::class, 'publishSubmit'])->name('calibrationControlValve.publishSubmit');
+                    Route::post('calibrationControlValve/{calibrationControlValve}/issue', [CalibrationControlValveController::class, 'issue'])->name('calibrationControlValve.issue');
+
+                    Route::get('calibrationSlewBend/getDataForDataTable', [CalibrationSlewBendController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationSlewBend');
+                    Route::resource('calibrationSlewBend', CalibrationSlewBendController::class);
+                    Route::get('calibrationSlewBend/{calibrationSlewBend}/publish', [CalibrationSlewBendController::class, 'publish'])->name('publish.calibrationSlewBend');
+                    Route::patch('calibrationSlewBend/{calibrationSlewBend}/publish', [CalibrationSlewBendController::class, 'publishSubmit'])->name('calibrationSlewBend.publishSubmit');
+                    Route::post('calibrationSlewBend/{calibrationSlewBend}/issue', [CalibrationSlewBendController::class, 'issue'])->name('calibrationSlewBend.issue');
+
+                    Route::get('calibrationCoil/getDataForDataTable', [CalibrationCoilController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationCoil');
+                    Route::resource('calibrationCoil', CalibrationCoilController::class);
+                    Route::get('calibrationCoil/{calibrationCoil}/publish', [CalibrationCoilController::class, 'publish'])->name('publish.calibrationCoil');
+                    Route::patch('calibrationCoil/{calibrationCoil}/publish', [CalibrationCoilController::class, 'publishSubmit'])->name('calibrationCoil.publishSubmit');
+                    Route::post('calibrationCoil/{calibrationCoil}/issue', [CalibrationCoilController::class, 'issue'])->name('calibrationCoil.issue');
+
+                    Route::get('calibrationUtThickness/getDataForDataTable', [CalibrationUtThicknessController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationUtThickness');
+                    Route::resource('calibrationUtThickness', CalibrationUtThicknessController::class);
+                    Route::get('calibrationUtThickness/{calibrationUtThickness}/publish', [CalibrationUtThicknessController::class, 'publish'])->name('publish.calibrationUtThickness');
+                    Route::patch('calibrationUtThickness/{calibrationUtThickness}/publish', [CalibrationUtThicknessController::class, 'publishSubmit'])->name('calibrationUtThickness.publishSubmit');
+                    Route::post('calibrationUtThickness/{calibrationUtThickness}/issue', [CalibrationUtThicknessController::class, 'issue'])->name('calibrationUtThickness.issue');
+
+                    Route::get('calibrationWeightIndicator/getDataForDataTable', [CalibrationWeightIndicatorController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationWeightIndicator');
+                    Route::resource('calibrationWeightIndicator', CalibrationWeightIndicatorController::class);
+                    Route::get('calibrationWeightIndicator/{calibrationWeightIndicator}/publish', [CalibrationWeightIndicatorController::class, 'publish'])->name('publish.calibrationWeightIndicator');
+                    Route::patch('calibrationWeightIndicator/{calibrationWeightIndicator}/publish', [CalibrationWeightIndicatorController::class, 'publishSubmit'])->name('calibrationWeightIndicator.publishSubmit');
+                    Route::post('calibrationWeightIndicator/{calibrationWeightIndicator}/issue', [CalibrationWeightIndicatorController::class, 'issue'])->name('calibrationWeightIndicator.issue');
 							
                     Route::get('calibrationYoke/getDataForDataTable', [CalibrationYokeController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationYoke');
                     Route::resource('calibrationYoke', CalibrationYokeController::class);

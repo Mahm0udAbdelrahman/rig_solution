@@ -624,6 +624,12 @@ class StaffPerformanceController extends Controller
             'CalibrationTorque' => 'calibrationTorque.show',
             'CalibrationVacuumGauge' => 'calibrationVacuumGauge.show',
             'CalibrationReliefValve' => 'calibrationReliefValve.show',
+            'CalibrationBreathingValve' => 'calibrationBreathingValve.show',
+            'CalibrationControlValve' => 'calibrationControlValve.show',
+            'CalibrationSlewBend' => 'calibrationSlewBend.show',
+            'CalibrationCoil' => 'calibrationCoil.show',
+            'CalibrationUtThickness' => 'calibrationUtThickness.show',
+            'CalibrationWeightIndicator' => 'calibrationWeightIndicator.show',
             default => null,
         };
 

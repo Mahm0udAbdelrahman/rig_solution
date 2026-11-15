@@ -93,7 +93,7 @@
 		@endforeach
 	</table>
 
-	@include('layouts.inspection.calibration.partials.show.certificate.chart')
+	@include('layouts.inspection.calibration.partials.show.certificate.chart', ['maxHeight' => 150])
 
 	@include('layouts.inspection.calibration.partials.show.certificate.statement')
 

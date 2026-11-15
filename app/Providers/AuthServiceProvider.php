@@ -7,6 +7,12 @@ namespace App\Providers;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
 use App\Models\Inspection\Calibration\CalibrationReliefValve;
+use App\Models\Inspection\Calibration\CalibrationBreathingValve;
+use App\Models\Inspection\Calibration\CalibrationControlValve;
+use App\Models\Inspection\Calibration\CalibrationSlewBend;
+use App\Models\Inspection\Calibration\CalibrationCoil;
+use App\Models\Inspection\Calibration\CalibrationUtThickness;
+use App\Models\Inspection\Calibration\CalibrationWeightIndicator;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -23,6 +29,12 @@ use App\Models\WorkFlow\Payment;
 use App\Policies\Inspection\Calibration\CalibrationPressureGaugePolicy;
 use App\Policies\Inspection\Calibration\CalibrationPressureTestPolicy;
 use App\Policies\Inspection\Calibration\CalibrationReliefValvePolicy;
+use App\Policies\Inspection\Calibration\CalibrationBreathingValvePolicy;
+use App\Policies\Inspection\Calibration\CalibrationControlValvePolicy;
+use App\Policies\Inspection\Calibration\CalibrationSlewBendPolicy;
+use App\Policies\Inspection\Calibration\CalibrationCoilPolicy;
+use App\Policies\Inspection\Calibration\CalibrationUtThicknessPolicy;
+use App\Policies\Inspection\Calibration\CalibrationWeightIndicatorPolicy;
 use App\Policies\Inspection\Calibration\CalibrationTorquePolicy;
 use App\Policies\Inspection\Calibration\CalibrationVacuumGaugePolicy;
 use App\Policies\Inspection\Calibration\CalibrationYokePolicy;
@@ -93,6 +105,12 @@ class AuthServiceProvider extends ServiceProvider
 		CalibrationTorque::class => CalibrationTorquePolicy::class,
 		CalibrationVacuumGauge::class => CalibrationVacuumGaugePolicy::class,
 		CalibrationReliefValve::class => CalibrationReliefValvePolicy::class,
+		CalibrationBreathingValve::class => CalibrationBreathingValvePolicy::class,
+		CalibrationControlValve::class => CalibrationControlValvePolicy::class,
+		CalibrationSlewBend::class => CalibrationSlewBendPolicy::class,
+		CalibrationCoil::class => CalibrationCoilPolicy::class,
+		CalibrationUtThickness::class => CalibrationUtThicknessPolicy::class,
+		CalibrationWeightIndicator::class => CalibrationWeightIndicatorPolicy::class,
 		CalibrationYoke::class => CalibrationYokePolicy::class,
 		//
         'App\Models\WorkFlow\JobRequest' => 'App\Policies\WorkFlow\JobRequestPolicy',

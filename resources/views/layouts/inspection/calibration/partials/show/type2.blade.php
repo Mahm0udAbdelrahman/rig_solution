@@ -6,6 +6,8 @@
 	$cert = \App\Support\CalibrationCertificate::class;
 	$unit = $model->read_out_unit ?: 'psi';
 	$pgVacuum = $pgVacuum ?? false;
+	// 'pgWeight' => true: Weight Indicator Gauge (RS-CAL-P11-F04): UUC also in the weight unit, client captions, no reference due date
+	$pgWeight = $pgWeight ?? false;
 	$results = $model->calibration_results;
 
 	$pt = fn ($points) => $cert::rowHeight($points);
@@ -22,7 +24,7 @@
 <div class="pgx page_in">
 	@include('layouts.inspection.calibration.partials.show.certificate.header', ['model' => $model, 'code' => $code])
 
-	@include('layouts.inspection.calibration.partials.show.certificate.client', ['model' => $model])
+	@include('layouts.inspection.calibration.partials.show.certificate.client', ['model' => $model, 'labels' => $pgWeight ? ['client' => 'Client Name:', 'address' => 'Address:'] : []])
 
 	{{-- Rows 13-18: equipment under calibration --}}
 	<table class="blk">
@@ -71,7 +73,7 @@
 
 	@include('layouts.inspection.calibration.partials.show.certificate.environment', ['model' => $model])
 
-	@include('layouts.inspection.calibration.partials.show.certificate.reference')
+	@include('layouts.inspection.calibration.partials.show.certificate.reference', ['withDueDate' => !$pgWeight])
 
 	{{-- Rows 30-32: calibration method --}}
 	<table class="blk">
@@ -89,6 +91,7 @@
 		'uncertainty' => $model->uncertainty,
 		'unit' => $unit,
 		'remarks' => $model->remarks,
+		'weightUnit' => $pgWeight ? (data_get($model, 'calibration_details.weight_unit') ?: 'lbf') : null,
 	])
 
 	@unless($pgVacuum)

@@ -13,6 +13,12 @@ use App\Models\Inspection\Lifting\ThroughExamination;
 use App\Models\Inspection\Calibration\CalibrationPressureGauge;
 use App\Models\Inspection\Calibration\CalibrationPressureTest;
 use App\Models\Inspection\Calibration\CalibrationReliefValve;
+use App\Models\Inspection\Calibration\CalibrationBreathingValve;
+use App\Models\Inspection\Calibration\CalibrationControlValve;
+use App\Models\Inspection\Calibration\CalibrationSlewBend;
+use App\Models\Inspection\Calibration\CalibrationCoil;
+use App\Models\Inspection\Calibration\CalibrationUtThickness;
+use App\Models\Inspection\Calibration\CalibrationWeightIndicator;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -368,6 +374,12 @@ class FileManagerInspectionWorkbookExportService
             'calibrationyoke' => CalibrationYoke::class,
             'calibrationvacuumgauge' => CalibrationVacuumGauge::class,
             'calibrationreliefvalve' => CalibrationReliefValve::class,
+            'calibrationbreathingvalve' => CalibrationBreathingValve::class,
+            'calibrationcontrolvalve' => CalibrationControlValve::class,
+            'calibrationslewbend' => CalibrationSlewBend::class,
+            'calibrationcoil' => CalibrationCoil::class,
+            'calibrationutthickness' => CalibrationUtThickness::class,
+            'calibrationweightindicator' => CalibrationWeightIndicator::class,
             default => null,
         };
     }
@@ -558,6 +570,12 @@ class FileManagerInspectionWorkbookExportService
             CalibrationTorque::class,
             CalibrationVacuumGauge::class,
             CalibrationReliefValve::class,
+            CalibrationBreathingValve::class,
+            CalibrationControlValve::class,
+            CalibrationSlewBend::class,
+            CalibrationCoil::class,
+            CalibrationUtThickness::class,
+            CalibrationWeightIndicator::class,
             CalibrationYoke::class => null,
             default => null,
         };

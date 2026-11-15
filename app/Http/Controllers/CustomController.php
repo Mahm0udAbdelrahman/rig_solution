@@ -48,7 +48,7 @@ class CustomController extends Controller
     ];
 
     /** Calibration certificates with an "Issued By (QA)" sign-off (role permission "issue") */
-    private const QA_ISSUE_MODULES = ['calibrationpressuregauge', 'calibrationtorque', 'calibrationvacuumgauge', 'calibrationreliefvalve', 'calibrationpressuretest', 'calibrationyoke'];
+    private const QA_ISSUE_MODULES = ['calibrationpressuregauge', 'calibrationtorque', 'calibrationvacuumgauge', 'calibrationreliefvalve', 'calibrationpressuretest', 'calibrationyoke', 'calibrationbreathingvalve', 'calibrationcontrolvalve', 'calibrationslewbend', 'calibrationcoil', 'calibrationutthickness', 'calibrationweightindicator'];
 
     private const APPROVABLE_TABLES = [
         'inspection_reports',

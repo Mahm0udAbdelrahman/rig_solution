@@ -253,6 +253,12 @@ class JobRequestController extends Controller
 						'App\Models\Inspection\Calibration\CalibrationYoke' => 'calibrationYoke',
 						'App\Models\Inspection\Calibration\CalibrationVacuumGauge' => 'calibrationVacuumGauge',
 						'App\Models\Inspection\Calibration\CalibrationReliefValve' => 'calibrationReliefValve',
+						'App\Models\Inspection\Calibration\CalibrationBreathingValve' => 'calibrationBreathingValve',
+						'App\Models\Inspection\Calibration\CalibrationControlValve' => 'calibrationControlValve',
+						'App\Models\Inspection\Calibration\CalibrationSlewBend' => 'calibrationSlewBend',
+						'App\Models\Inspection\Calibration\CalibrationCoil' => 'calibrationCoil',
+						'App\Models\Inspection\Calibration\CalibrationUtThickness' => 'calibrationUtThickness',
+						'App\Models\Inspection\Calibration\CalibrationWeightIndicator' => 'calibrationWeightIndicator',
 				];
 
 				$routePrefix = $routePrefixes[$reportableType] ?? null;

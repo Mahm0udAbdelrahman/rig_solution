@@ -1,7 +1,9 @@
-<!-- type 2 Gauge (also the Pressure - Vacuum Gauge form: include with 'pgVacuum' => true) -->
+<!-- type 2 Gauge (also the Pressure - Vacuum Gauge form: 'pgVacuum' => true, and the Weight Indicator Gauge form: 'pgWeight' => true) -->
 @php
 	$isNew = !isset($model);
 	$pgVacuum = $pgVacuum ?? false;
+	$pgWeight = $pgWeight ?? false;
+	$weightUnit = $isNew ? 'lbf' : (data_get($model, 'calibration_details.weight_unit') ?: 'lbf');
 	$PG = \App\Models\Inspection\Calibration\CalibrationPressureGauge::class;
 	$currentUnit = $isNew ? 'psi' : $model->read_out_unit;
 	$currentDigital = $isNew ? 'Analog' : $model->digital_analog;
@@ -63,7 +65,7 @@
 				<div class="col-12 col-sm-4">
 					<div class="form-group mb-1">
 						{{ Form::label('equipment_description', 'Description') }}
-						{{ Form::text('equipment_description', $isNew ? 'Pressure Gauge' : null, ['class' => 'form-control', 'placeholder' => 'Pressure Gauge']) }}
+						{{ Form::text('equipment_description', $isNew ? ($pgWeight ? 'Weight Indicator Gauge' : 'Pressure Gauge') : null, ['class' => 'form-control', 'placeholder' => $pgWeight ? 'Weight Indicator Gauge' : 'Pressure Gauge']) }}
 					</div>
 				</div>
 				<div class="col-12 col-sm-4">
@@ -187,11 +189,22 @@
 				<div class="col-12 col-sm-4 pg-summary pt-2">
 					Max correction &mdash; Rising: <span class="js-pg-max-rising">-</span> | Falling: <span class="js-pg-max-falling">-</span>
 				</div>
+				@if($pgWeight)
+					<div class="col-12 col-sm-4">
+						<div class="form-group mb-1">
+							{{ Form::label('calibration_details[weight_unit]', 'UUC weight unit') }}
+							{{ Form::text('calibration_details[weight_unit]', $weightUnit, ['class' => 'form-control', 'id' => 'pg_weight_unit', 'placeholder' => 'lbf']) }}
+						</div>
+					</div>
+				@endif
 				<div class="col-12">
 					<table class="table table-bordered pg-results text-center mb-0">
 						<thead>
 							<tr>
 								<th>Measured Current Value<br>UUC</th>
+								@if($pgWeight)
+									<th>Measured Current Value<br>UUC (weight)</th>
+								@endif
 								<th>Raising Value<br>REF</th>
 								<th>Correction<br><small>(auto)</small></th>
 								<th>Falling Value<br>REF</th>
@@ -199,6 +212,9 @@
 							</tr>
 							<tr class="unit-row">
 								<th class="js-pg-unit">Bar</th>
+								@if($pgWeight)
+									<th class="js-pg-weight-unit">{{ $weightUnit }}</th>
+								@endif
 								<th colspan="2" class="js-pg-unit">Bar</th>
 								<th colspan="2" class="js-pg-unit">Bar</th>
 							</tr>
@@ -206,7 +222,7 @@
 						<tbody>
 							@foreach(range(1, $resultRows) as $index)
 								<tr class="js-pg-row">
-									@foreach(['instrument_reading' => 'uuc', 'pressure_rising' => 'rising', 'p_error_rising' => 'rising-corr', 'pressure_falling' => 'falling', 'p_error_failing' => 'falling-corr'] as $inputName => $role)
+									@foreach(['instrument_reading' => 'uuc'] + ($pgWeight ? ['weight_reading' => 'weight'] : []) + ['pressure_rising' => 'rising', 'p_error_rising' => 'rising-corr', 'pressure_falling' => 'falling', 'p_error_failing' => 'falling-corr'] as $inputName => $role)
 										<td>{{ Form::text("calibration_details[{$table['key']}][$index][$inputName]", null, ['class' => 'form-control cell-input' . (str_ends_with($role, 'corr') ? ' calc' : ''), 'data-role' => $role, 'placeholder' => '...'] + (str_ends_with($role, 'corr') ? ['readonly' => 'readonly', 'tabindex' => '-1'] : [])) }}</td>
 									@endforeach
 								</tr>
@@ -303,6 +319,7 @@
 		}
 
 		$(document).on('input change', '#pg_unit', refreshUnit);
+		$(document).on('input', '#pg_weight_unit', function () { $('.js-pg-weight-unit').text($.trim(this.value) || 'lbf'); });
 		$(document).on('input change', '#pg_accuracy_class, #pg_range_from, #pg_range_to', function () { refreshPermissibleError(false); refreshCorrections(); });
 		$(document).on('input', '.js-pg-error', function () { $(this).data('auto', false); refreshCorrections(); });
 		$(document).on('input change', '.js-pg-row [data-role="uuc"], .js-pg-row [data-role="rising"], .js-pg-row [data-role="falling"]', refreshCorrections);
