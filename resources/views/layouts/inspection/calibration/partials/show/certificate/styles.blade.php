@@ -26,9 +26,12 @@
 	.pgx .hd { background: var(--g15); color: var(--mid); font-family: Abadi, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 13.6px; text-align: center; }
 	.pgx .rh { background: var(--g15); color: var(--dark); font-family: 'Aptos Display', Aptos, 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: 13.6px; text-align: center; line-height: 1.2; }
 	.pgx .val { font-family: Verdana, Geneva, sans-serif; font-size: 13.6px; text-align: center; }
-	.pgx .logos { display: flex; align-items: flex-start; gap: 10px; height: 100%; }
-	.pgx .logos img.first { height: 196px; width: auto; }
-	.pgx .logos img.rig { height: 140px; width: auto; margin-top: 6px; }
+	/* header logos: always from the top left; bigger when only one is shown */
+	.pgx .logos { display: flex; justify-content: flex-start; align-items: flex-start; gap: 12px; height: 100%; text-align: left; }
+	.pgx .logos img { width: auto; max-width: 62%; object-fit: contain; object-position: left top; }
+	.pgx .logos img.first { height: 212px; }
+	.pgx .logos img.rig { height: 158px; margin-top: 6px; }
+	.pgx .logos.single img { max-width: 100%; height: 212px; margin-top: 0; }
 	/* stamp + QR wait for the PDF upload: hidden on screen, revealed in the captured PDF (see paper-v2 take_snap_shot) */
 	.pgx .stamp-on-upload { visibility: hidden; }
 	.pgx .stamp-pending-note { position: absolute; left: 6px; right: 6px; top: 50%; transform: translateY(-50%); font-family: Verdana, Geneva, sans-serif; font-size: 11px; color: #6b6f82; font-style: italic; }

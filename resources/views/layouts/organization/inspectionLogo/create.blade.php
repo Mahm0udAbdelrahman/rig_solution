@@ -25,7 +25,7 @@
 						<div class="form-group">
 							{!! Form::label('logo', 'Logo') !!}
 							<p class="mb-50">Calibration certificates: shown in place of the EGAC logo. Other reports: the whole header logo.</p>
-							{!! Form::file('logo', ['class' => 'form-control', 'required' => true, 'onchange' => 'previewImage(this)', 'accept' => 'image/*']) !!}
+							{!! Form::file('logo', ['class' => 'form-control', 'onchange' => 'previewImage(this)', 'accept' => 'image/*']) !!}
 							<img src=""  class="photo_preview logo-top" />
 							<script>
 								function previewImage(input) {
@@ -44,6 +44,12 @@
 							<p class="mb-50">Calibration certificates: shown in place of the Rig Solution logo. Leave empty to keep the Rig Solution logo.</p>
 							{!! Form::file('second_logo', ['class' => 'form-control', 'onchange' => 'previewImage(this)', 'accept' => 'image/*']) !!}
 							<img src="" class="photo_preview logo-top" />
+						</div>
+
+						<div class="form-group">
+							{!! Form::label('certificate_logos', 'Logos on calibration certificates') !!}
+							<p class="mb-50">Which logos the calibration certificates show at the top left, and in which order. "Logo" = theirs (EGAC when empty), "Second Logo" = ours (Rig Solution when empty).</p>
+							{!! Form::select('certificate_logos', \App\Models\GeneralInfo\InspectionLogo::CERTIFICATE_LOGOS, 'both', ['class' => 'form-control']) !!}
 						</div>
 
 						<div class="form-group">

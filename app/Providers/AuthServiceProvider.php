@@ -14,6 +14,7 @@ use App\Models\Inspection\Calibration\CalibrationCoil;
 use App\Models\Inspection\Calibration\CalibrationUtThickness;
 use App\Models\Inspection\Calibration\CalibrationWeightIndicator;
 use App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector;
+use App\Models\Inspection\Calibration\CalibrationUvLamp;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -37,6 +38,7 @@ use App\Policies\Inspection\Calibration\CalibrationCoilPolicy;
 use App\Policies\Inspection\Calibration\CalibrationUtThicknessPolicy;
 use App\Policies\Inspection\Calibration\CalibrationWeightIndicatorPolicy;
 use App\Policies\Inspection\Calibration\CalibrationUltrasonicFlawDetectorPolicy;
+use App\Policies\Inspection\Calibration\CalibrationUvLampPolicy;
 use App\Policies\Inspection\Calibration\CalibrationTorquePolicy;
 use App\Policies\Inspection\Calibration\CalibrationVacuumGaugePolicy;
 use App\Policies\Inspection\Calibration\CalibrationYokePolicy;
@@ -114,6 +116,7 @@ class AuthServiceProvider extends ServiceProvider
 		CalibrationUtThickness::class => CalibrationUtThicknessPolicy::class,
 		CalibrationWeightIndicator::class => CalibrationWeightIndicatorPolicy::class,
 		CalibrationUltrasonicFlawDetector::class => CalibrationUltrasonicFlawDetectorPolicy::class,
+		CalibrationUvLamp::class => CalibrationUvLampPolicy::class,
 		CalibrationYoke::class => CalibrationYokePolicy::class,
 		//
         'App\Models\WorkFlow\JobRequest' => 'App\Policies\WorkFlow\JobRequestPolicy',

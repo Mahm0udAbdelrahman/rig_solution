@@ -49,10 +49,12 @@ class InspectionLogoController extends Controller
     public function store(Request $request)
     {
         $data = $request->all(['name']);
-        if (!$request->hasFile('logo')) {
+        $data['certificate_logos'] = $this->certificateLogos($request);
+        // the first logo can be left out when the certificates show the second logo only
+        if (!$request->hasFile('logo') && $data['certificate_logos'] !== 'second') {
             return response()->json(['error' => 'Logo file is required'], 422);
         }
-		$data['logo'] = $request->file('logo')->store('images/inspection-logos', 'public');
+		$data['logo'] = $request->hasFile('logo') ? $request->file('logo')->store('images/inspection-logos', 'public') : '';
 		if ($request->hasFile('second_logo')) {
 			$data['second_logo'] = $request->file('second_logo')->store('images/inspection-logos', 'public');
 		}
@@ -100,6 +102,7 @@ class InspectionLogoController extends Controller
     public function update(Request $request, InspectionLogo $inspectionLogo)
     {
         $data = $request->all(['name']);
+        $data['certificate_logos'] = $this->certificateLogos($request);
 		if ($request->hasFile('logo')) {
 			$data['logo'] = $request->file('logo')->store('images/inspection-logos', 'public');
         }
@@ -125,5 +128,15 @@ class InspectionLogoController extends Controller
     {
         $inspectionLogo->delete();
         return redirect()->route('inspectionLogo.index');
+    }
+
+    /**
+     * "Logos on calibration certificates" choice of the form (InspectionLogo::CERTIFICATE_LOGOS), "both" by default.
+     */
+    private function certificateLogos(Request $request): string
+    {
+        $mode = (string) $request->input('certificate_logos', 'both');
+
+        return isset(InspectionLogo::CERTIFICATE_LOGOS[$mode]) ? $mode : 'both';
     }
 }

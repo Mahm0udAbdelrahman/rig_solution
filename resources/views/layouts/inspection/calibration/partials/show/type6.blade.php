@@ -28,19 +28,8 @@
 
 	@include('layouts.inspection.calibration.partials.show.certificate.client', ['model' => $model, 'labels' => ['location' => 'Test Location:', 'date' => 'Test Date:', 'due' => 'Due Date']])
 
-	{{-- Rows 12-17: equipment under test --}}
-	<table class="blk">
-		{!! $colgroup !!}
-		<tr style="height: {{ $pt(30.75) }}"><td colspan="11" class="sec">Equipment Under Test</td></tr>
-		@foreach($equipment as [$leftLabel, $leftValue, $rightLabel, $rightValue])
-			<tr style="height: {{ $pt(39) }}">
-				<td colspan="2" class="labt">{{ $leftLabel }}</td>
-				<td colspan="3" class="val">{{ $leftValue }}</td>
-				<td colspan="3" class="labt">{{ $rightLabel }}</td>
-				<td colspan="3" class="val">{{ $rightValue }}</td>
-			</tr>
-		@endforeach
-	</table>
+	{{-- Rows 12-17: equipment under test, on the same columns as the client block --}}
+	@include('layouts.inspection.calibration.partials.show.certificate.equipment', ['title' => 'Equipment Under Test', 'rows' => $equipment])
 
 	@include('layouts.inspection.calibration.partials.show.certificate.reference')
 

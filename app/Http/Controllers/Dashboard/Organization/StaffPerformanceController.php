@@ -631,6 +631,7 @@ class StaffPerformanceController extends Controller
             'CalibrationUtThickness' => 'calibrationUtThickness.show',
             'CalibrationWeightIndicator' => 'calibrationWeightIndicator.show',
             'CalibrationUltrasonicFlawDetector' => 'calibrationFlawDetector.show',
+            'CalibrationUvLamp' => 'calibrationUvLamp.show',
             default => null,
         };
 

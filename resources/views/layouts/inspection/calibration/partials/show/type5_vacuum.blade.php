@@ -6,7 +6,6 @@
 	$unit = $model->read_out_unit ?: 'psi';
 	$vacuum = $model->vacuum_results;
 	$pt = fn ($points) => $cert::rowHeight($points);
-	$footerAddress = \App\Models\GeneralInfo\FooterAddress::getFooterAddress();
 @endphp
 <div class="card donw">
 	<div class="card-content">
@@ -39,14 +38,7 @@
 
 				@include('layouts.inspection.calibration.partials.show.certificate.form_footer')
 			</div>
-			<div class="row mt-1 text-center" style="font-size: 8.5px; font-weight: 700; color: #000; justify-content: center; width: 100%;">
-				<div class="col-12 text-center">
-					<p class="mb-0" style="white-space: nowrap; font-size: 8.5px; font-weight: 700;">
-						{!! $footerAddress->getPartsHtml() !!}
-					</p>
-					<p class="mb-0" style="font-size: 11px; font-weight: 600;">Page 2 of 2</p>
-				</div>
-			</div>
+			@include('layouts.inspection.calibration.partials.show.certificate.page_end', ['page' => '2 of 2'])
 		</div>
 	</div>
 </div>

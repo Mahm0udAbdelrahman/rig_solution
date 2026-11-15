@@ -144,9 +144,11 @@
 									@endif
 										<div class="row mt-1 text-center" style="font-size: 8.5px; font-weight: 700; color: #000; justify-content: center; width: 100%;">
 												<div class="col-12 text-center">
+														@if(empty($custom_certificate_layout))
 														<p class="mb-0" style="white-space: nowrap; font-size: 8.5px; font-weight: 700;">
 																{!! $footerAddress->getPartsHtml() !!}
 														</p>
+														@endif
 														@if(!empty($custom_certificate_layout))
 															<p class="mb-0" style="font-size: 11px; font-weight: 600;">Page {{ $page_number }}</p>
 														@endif

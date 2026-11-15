@@ -1431,6 +1431,14 @@ class DashboardController extends Controller
                 'show_route' => 'calibrationFlawDetector.show',
                 'pdf_dir' => 'calibration/calibrationFlawDetector',
             ],
+            'calibrationuvlamp' => [
+                'type_key' => 'calibrationuvlamp',
+                'label' => 'Calibration UV Lamp',
+                'module_key' => 'calibrationuvlamp',
+                'reportable_type' => 'App\\Models\\Inspection\\Calibration\\CalibrationUvLamp',
+                'show_route' => 'calibrationUvLamp.show',
+                'pdf_dir' => 'calibration/calibrationUvLamp',
+            ],
             'calibrationpressuretest' => [
                 'type_key' => 'calibrationpressuretest',
                 'label' => 'Calibration Pressure Test',

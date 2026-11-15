@@ -12,6 +12,7 @@ use App\Models\Inspection\Calibration\CalibrationCoil;
 use App\Models\Inspection\Calibration\CalibrationUtThickness;
 use App\Models\Inspection\Calibration\CalibrationWeightIndicator;
 use App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector;
+use App\Models\Inspection\Calibration\CalibrationUvLamp;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -63,6 +64,7 @@ class GenericCalibrationReportWorksheetRenderer extends AbstractGenericInspectio
             CalibrationUtThickness::class => $this->calibrationConfig('Calibration Certificate (UT Thickness Gauge)', 'calibrationUtThickness'),
             CalibrationWeightIndicator::class => $this->calibrationConfig('Calibration Certificate (Weight Indicator Gauge)', 'calibrationWeightIndicator'),
             CalibrationUltrasonicFlawDetector::class => $this->calibrationConfig('Calibration Certificate (Ultrasonic Flaw Detector)', 'calibrationFlawDetector'),
+            CalibrationUvLamp::class => $this->calibrationConfig('Calibration Certificate (UV Lamp)', 'calibrationUvLamp'),
             default => null,
         };
     }

@@ -20,6 +20,7 @@ use App\Models\Inspection\Calibration\CalibrationCoil;
 use App\Models\Inspection\Calibration\CalibrationUtThickness;
 use App\Models\Inspection\Calibration\CalibrationWeightIndicator;
 use App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector;
+use App\Models\Inspection\Calibration\CalibrationUvLamp;
 use App\Models\Inspection\Calibration\CalibrationTorque;
 use App\Models\Inspection\Calibration\CalibrationVacuumGauge;
 use App\Models\Inspection\Calibration\CalibrationYoke;
@@ -382,6 +383,7 @@ class FileManagerInspectionWorkbookExportService
             'calibrationutthickness' => CalibrationUtThickness::class,
             'calibrationweightindicator' => CalibrationWeightIndicator::class,
             'calibrationultrasonicflawdetector' => CalibrationUltrasonicFlawDetector::class,
+            'calibrationuvlamp' => CalibrationUvLamp::class,
             default => null,
         };
     }
@@ -579,6 +581,7 @@ class FileManagerInspectionWorkbookExportService
             CalibrationUtThickness::class,
             CalibrationWeightIndicator::class,
             CalibrationUltrasonicFlawDetector::class,
+            CalibrationUvLamp::class,
             CalibrationYoke::class => null,
             default => null,
         };

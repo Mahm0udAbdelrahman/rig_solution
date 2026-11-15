@@ -125,6 +125,23 @@ class CalibrationCertificate
     }
 
     /**
+     * Header logos in the order chosen in General Info > Inspection Logos ("Logos on calibration certificates"):
+     * [['url' => ..., 'kind' => 'first'|'rig'], ...], one or two of them.
+     */
+    public static function headerLogos($model): array
+    {
+        $first = ['url' => self::firstLogoUrl($model), 'kind' => 'first'];
+        $second = ['url' => self::secondLogoUrl($model), 'kind' => 'rig'];
+
+        return match (data_get($model, 'inspection_certificate_logos') ?: 'both') {
+            'both_reversed' => [$second, $first],
+            'first' => [$first],
+            'second' => [$second],
+            default => [$first, $second],
+        };
+    }
+
+    /**
      * Calibration location entered on the report, or the job request location for older reports.
      */
     public static function location($model): string

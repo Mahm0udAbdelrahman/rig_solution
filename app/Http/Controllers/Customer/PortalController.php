@@ -844,6 +844,7 @@ class PortalController extends Controller
             \App\Models\Inspection\Calibration\CalibrationUtThickness::class => 'inspection/calibration/calibrationUtThickness',
             \App\Models\Inspection\Calibration\CalibrationWeightIndicator::class => 'inspection/calibration/calibrationWeightIndicator',
             \App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector::class => 'inspection/calibration/calibrationFlawDetector',
+            \App\Models\Inspection\Calibration\CalibrationUvLamp::class => 'inspection/calibration/calibrationUvLamp',
             \App\Models\Inspection\Tubular\PipesSummaryReport::class => 'inspection/tubular/summary',
             default => strtolower(str_replace('\\', '/', str_replace('App\\Models\\', '', $reportableType))),
         };

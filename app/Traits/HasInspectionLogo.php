@@ -35,4 +35,20 @@ trait HasInspectionLogo
 
         return $inspectionLogo && $inspectionLogo->second_logo ? $inspectionLogo->second_logo : false;
     }
+
+    /**
+     * Which header logos the calibration certificates show (InspectionLogo::CERTIFICATE_LOGOS), "both" when not set.
+     *
+     * @return string
+     */
+    public function getInspectionCertificateLogosAttribute(): string
+    {
+        $inspectionLogo = InspectionLogo::query()
+            ->whereJsonContains('related_inspections', get_class($this))
+            ->first();
+
+        $mode = $inspectionLogo ? $inspectionLogo->certificate_logos : null;
+
+        return isset(InspectionLogo::CERTIFICATE_LOGOS[$mode]) ? $mode : 'both';
+    }
 }

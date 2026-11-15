@@ -21,7 +21,7 @@
 		'due' => 'Due Date (as Required)',
 	]])
 
-	@include('layouts.inspection.calibration.partials.show.certificate.equipment', ['title' => 'Equipment Under Test', 'spans' => [2, 3, 3, 3], 'rows' => [
+	@include('layouts.inspection.calibration.partials.show.certificate.equipment', ['title' => 'Equipment Under Test', 'rows' => [
 		['Description:', $model->equipment_description, 'Set Pressure:', trim(data_get($details, 'set_pressure') . ' ' . $unit)],
 		['Serial No:', $model->serial_number, 'Medium:', data_get($details, 'medium')],
 		['Asset Number:', $model->code_number, 'Type:', data_get($details, 'valve_type')],

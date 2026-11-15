@@ -173,6 +173,15 @@
                                                                 class="la la-plus-square"></i></a>
                                                 @endcan
                                             @endcan
+                                            @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUvLamp')
+                                                <a class="col-10 pt-1 pb-1" class="col-10" href="{{route('calibrationUvLamp.index')}}"
+                                                class="text-bold-500 blue-grey darken-4">14 - Calibration Certificate (UV Lamp)</a>
+                                                @can('create', 'App\Models\Inspection\Calibration\CalibrationUvLamp')
+                                                    <a class="col-2 btn btn-icon btn-pure success waves-effect waves-light pt-1 pb-1"
+                                                    href="{{route('calibrationUvLamp.create')}}"><i
+                                                                class="la la-plus-square"></i></a>
+                                                @endcan
+                                            @endcan
                                         </div>
                                     </li>
                                 </ul>

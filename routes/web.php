@@ -11,6 +11,7 @@ use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationCoilControl
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationUtThicknessController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationWeightIndicatorController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationUltrasonicFlawDetectorController;
+use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationUvLampController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationTorqueController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationVacuumGaugeController;
 use App\Http\Controllers\Dashboard\Inspection\Calibration\CalibrationYokeController;
@@ -531,6 +532,12 @@ Route::group(
                     Route::get('calibrationFlawDetector/{calibrationFlawDetector}/publish', [CalibrationUltrasonicFlawDetectorController::class, 'publish'])->name('publish.calibrationFlawDetector');
                     Route::patch('calibrationFlawDetector/{calibrationFlawDetector}/publish', [CalibrationUltrasonicFlawDetectorController::class, 'publishSubmit'])->name('calibrationFlawDetector.publishSubmit');
                     Route::post('calibrationFlawDetector/{calibrationFlawDetector}/issue', [CalibrationUltrasonicFlawDetectorController::class, 'issue'])->name('calibrationFlawDetector.issue');
+
+                    Route::get('calibrationUvLamp/getDataForDataTable', [CalibrationUvLampController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationUvLamp');
+                    Route::resource('calibrationUvLamp', CalibrationUvLampController::class);
+                    Route::get('calibrationUvLamp/{calibrationUvLamp}/publish', [CalibrationUvLampController::class, 'publish'])->name('publish.calibrationUvLamp');
+                    Route::patch('calibrationUvLamp/{calibrationUvLamp}/publish', [CalibrationUvLampController::class, 'publishSubmit'])->name('calibrationUvLamp.publishSubmit');
+                    Route::post('calibrationUvLamp/{calibrationUvLamp}/issue', [CalibrationUvLampController::class, 'issue'])->name('calibrationUvLamp.issue');
 							
                     Route::get('calibrationYoke/getDataForDataTable', [CalibrationYokeController::class, 'getDataForDataTable'])->name('getDataForDataTable.calibrationYoke');
                     Route::resource('calibrationYoke', CalibrationYokeController::class);

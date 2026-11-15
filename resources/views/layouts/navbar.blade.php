@@ -169,6 +169,7 @@
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationUtThickness::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationWeightIndicator::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector::class)
+                      || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationUvLamp::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationTorque::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationPressureTest::class)
                       || auth()->user()->canany(['create', 'viewAny'], \App\Models\Inspection\Calibration\CalibrationYoke::class);
@@ -226,6 +227,9 @@
                      @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationFlawDetector' ? 'active' : '' }}" href="{{ route('calibrationFlawDetector.index') }}"><i class="la la-signal"></i><span data-i18n="All Items">Ultrasonic Flaw Detector</span></a></li>
+                     @endcan
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUvLamp')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationUvLamp' ? 'active' : '' }}" href="{{ route('calibrationUvLamp.index') }}"><i class="la la-lightbulb-o"></i><span data-i18n="All Items">UV Lamp</span></a></li>
                      @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationTorque')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationTorque' ? 'active' : '' }}" href="{{ route('calibrationTorque.index') }}"><i class="la la-rotate-right"></i><span data-i18n="All Items">Torque</span></a></li>

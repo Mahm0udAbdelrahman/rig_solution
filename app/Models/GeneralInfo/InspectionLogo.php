@@ -13,7 +13,16 @@ class InspectionLogo extends Model
 		'name',
         'logo',
         'second_logo',
+		'certificate_logos',
 		'related_inspections',
+    ];
+
+    /** Logos shown in the header of the calibration certificates: "Logo" = theirs (EGAC by default), "Second Logo" = ours (Rig Solution by default) */
+    public const CERTIFICATE_LOGOS = [
+        'both' => 'Logo + Second Logo (theirs, then ours)',
+        'both_reversed' => 'Second Logo + Logo (ours, then theirs)',
+        'first' => 'Logo only (theirs)',
+        'second' => 'Second Logo only (ours)',
     ];
 
     /**

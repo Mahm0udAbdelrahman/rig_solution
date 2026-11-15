@@ -1,10 +1,14 @@
 {{-- Reference standards block of the calibration / test certificates (Excel rows 24-28), from the device_* fields.
-     Optional 'accuracyLabel' (default Accuracy), e.g. Resolution; 'withDueDate' => false leaves out the Due Date column. --}}
+     Optional 'accuracyLabel' (default Accuracy), e.g. Resolution; 'withDueDate' => false leaves out the Due Date column;
+     'accuracyAsTyped' => true prints that last column as typed (no % added), e.g. an expanded uncertainty. --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
 	$pt = fn ($points) => $cert::rowHeight($points);
 	$pct = fn ($v) => is_numeric(trim((string) $v)) ? trim((string) $v) . '%' : $v;
 	$withDueDate = $withDueDate ?? true;
+	if (!empty($accuracyAsTyped)) {
+		$pct = fn ($v) => $v;
+	}
 @endphp
 {{-- Rows 24-28: reference standards --}}
 <table class="blk">
