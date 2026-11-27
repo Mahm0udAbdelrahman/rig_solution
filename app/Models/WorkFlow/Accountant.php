@@ -93,99 +93,26 @@ class Accountant extends Model
         ?string $postingDate = null,
         array $entryLines = []
     ): string {
-        $primaryAccountId = self::resolvePrimaryAccountId($entryLines, $debitAccountId, $creditAccountId);
-        $rootCode = self::resolveRootAccountCode($primaryAccountId);
-        $yearToken = self::resolveYearToken($postingDate);
+        // Format: ACC-{year}-{month}-{serial}, e.g. ACC-26-11-0001 (serial restarts every month).
+        $date = self::resolvePostingDate($postingDate);
 
-        $prefix = 'ACC-'.$rootCode.'-'.$yearToken.'-';
+        $prefix = 'ACC-'.$date->format('y').'-'.$date->format('m').'-';
         $next = self::resolveNextSequenceForPrefix($prefix);
 
         return $prefix.str_pad((string)$next, 4, '0', STR_PAD_LEFT);
     }
 
-    private static function resolvePrimaryAccountId(array $entryLines, ?int $debitAccountId, ?int $creditAccountId): int
-    {
-        foreach ($entryLines as $line) {
-            if (!is_array($line)) {
-                continue;
-            }
-
-            $lineType = strtolower(trim((string)($line['line_type'] ?? '')));
-            $accountId = (int)($line['chart_account_id'] ?? 0);
-            if ($lineType === 'debit' && $accountId > 0) {
-                return $accountId;
-            }
-        }
-
-        foreach ($entryLines as $line) {
-            if (!is_array($line)) {
-                continue;
-            }
-
-            $accountId = (int)($line['chart_account_id'] ?? 0);
-            if ($accountId > 0) {
-                return $accountId;
-            }
-        }
-
-        if ((int)$debitAccountId > 0) {
-            return (int)$debitAccountId;
-        }
-
-        if ((int)$creditAccountId > 0) {
-            return (int)$creditAccountId;
-        }
-
-        return 0;
-    }
-
-    private static function resolveRootAccountCode(int $accountId): string
-    {
-        if ($accountId <= 0) {
-            return 'GEN';
-        }
-
-        $account = ChartAccount::query()
-            ->select(['id', 'parent_id', 'code'])
-            ->find($accountId);
-        if (!$account) {
-            return 'GEN';
-        }
-
-        $rootCode = trim((string)$account->code);
-        $guard = 0;
-        while (!empty($account->parent_id) && $guard < 20) {
-            $parent = ChartAccount::query()
-                ->select(['id', 'parent_id', 'code'])
-                ->find((int)$account->parent_id);
-            if (!$parent) {
-                break;
-            }
-
-            $account = $parent;
-            $rootCode = trim((string)$account->code);
-            $guard++;
-        }
-
-        $normalized = strtoupper((string)preg_replace('/[^A-Za-z0-9]/', '', $rootCode));
-        if ($normalized === '') {
-            return 'GEN';
-        }
-
-        return substr($normalized, 0, 10);
-    }
-
-    private static function resolveYearToken(?string $postingDate): string
+    private static function resolvePostingDate(?string $postingDate): Carbon
     {
         try {
             if ($postingDate !== null && trim((string)$postingDate) !== '') {
-                return Carbon::parse($postingDate)->format('y');
+                return Carbon::parse($postingDate);
             }
         } catch (\Throwable $e) {
-            // fallback to current year
+            // fallback to today
         }
 
-        return now()->format('y');
+        return Carbon::now();
     }
 
     private static function resolveNextSequenceForPrefix(string $prefix): int

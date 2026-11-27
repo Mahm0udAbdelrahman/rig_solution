@@ -20,6 +20,7 @@ class Expense extends Model
         'accountant_id',
         'payment_id',
         'expense_account_id',
+        'entry_lines',
         'expense_date',
         'category',
         'amount',
@@ -40,6 +41,7 @@ class Expense extends Model
         'approved_at' => 'datetime',
         'amount' => 'decimal:2',
         'is_posted' => 'integer',
+        'entry_lines' => 'array',
     ];
 
     public function employee()

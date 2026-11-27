@@ -137,6 +137,15 @@ Route::group(
                     Route::post('bank/{bank}/transactions/{transaction}/unpost', [App\Http\Controllers\Dashboard\WorkFlow\BankController::class, 'unpostTransaction'])->name('bank.transactions.unpost');
                     Route::delete('bank/{bank}/transactions/{transaction}', [App\Http\Controllers\Dashboard\WorkFlow\BankController::class, 'destroyTransaction'])->name('bank.transactions.destroy');
                     Route::resource('bank', App\Http\Controllers\Dashboard\WorkFlow\BankController::class);
+                    // *********** Safes ***********  //
+                    Route::get('safe/getDataForDataTable', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'getDataForDataTable'])->name('getDataForDataTable.safe');
+                    Route::post('safe/{safe}/transactions', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'storeTransaction'])->name('safe.transactions.store');
+                    Route::post('safe/{safe}/transactions/{transaction}/submit-for-approval', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'submitForApproval'])->name('safe.transactions.submitForApproval');
+                    Route::post('safe/{safe}/transactions/{transaction}/approve', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'approveTransaction'])->name('safe.transactions.approve');
+                    Route::post('safe/{safe}/transactions/{transaction}/reject', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'rejectTransaction'])->name('safe.transactions.reject');
+                    Route::post('safe/{safe}/transactions/{transaction}/unpost', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'unpostTransaction'])->name('safe.transactions.unpost');
+                    Route::delete('safe/{safe}/transactions/{transaction}', [App\Http\Controllers\Dashboard\WorkFlow\SafeController::class, 'destroyTransaction'])->name('safe.transactions.destroy');
+                    Route::resource('safe', App\Http\Controllers\Dashboard\WorkFlow\SafeController::class);
                     // *********** Expenses ***********  //
                     Route::get('expense/getDataForDataTable', [App\Http\Controllers\Dashboard\WorkFlow\ExpenseController::class, 'getDataForDataTable'])->name('getDataForDataTable.expense');
                     Route::post('expense/{expense}/submit-for-approval', [App\Http\Controllers\Dashboard\WorkFlow\ExpenseController::class, 'submitForApproval'])->name('expense.submitForApproval');

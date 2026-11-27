@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@include('layouts.work-flow._searchable-select-assets')
+
 @section('content')
 <section class="users-list-wrapper">
     <div class="card">
@@ -66,8 +68,8 @@
                         </div>
                         <div class="col-md-3 col-12">
                             <div class="form-group">
-                                <label>Amount</label>
-                                <input type="text" name="amount" class="form-control {{ $errors->has('amount') ? 'is-invalid' : '' }}" value="{{ old('amount', number_format((float)$expense->amount, 2, '.', '')) }}" required>
+                                <label>Amount (auto from lines)</label>
+                                <input type="text" name="amount" class="form-control {{ $errors->has('amount') ? 'is-invalid' : '' }}" value="{{ old('amount', number_format((float)$expense->amount, 2, '.', '')) }}" readonly>
                                 @error('amount')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
@@ -103,22 +105,6 @@
                     <div class="row">
                         <div class="col-md-6 col-12">
                             <div class="form-group">
-                                <label>Expense Account</label>
-                                <select class="form-control {{ $errors->has('expense_account_id') ? 'is-invalid' : '' }}" name="expense_account_id">
-                                    <option value="">Auto (default expense account)</option>
-                                    @foreach(($expense_account_options ?? []) as $accountId => $accountLabel)
-                                        <option value="{{ $accountId }}" {{ (string)old('expense_account_id', $expense->expense_account_id) === (string)$accountId ? 'selected' : '' }}>
-                                            {{ $accountLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('expense_account_id')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-12">
-                            <div class="form-group">
                                 <label>Bank Account (Optional)</label>
                                 <select class="form-control {{ $errors->has('bank_account_id') ? 'is-invalid' : '' }}" id="expense-bank-account" name="bank_account_id">
                                     <option value="">No bank</option>
@@ -138,6 +124,8 @@
                             </div>
                         </div>
                     </div>
+
+                    @include('layouts.work-flow.expense._journal-lines')
 
                     <div class="row">
                         <div class="col-md-4 col-12">

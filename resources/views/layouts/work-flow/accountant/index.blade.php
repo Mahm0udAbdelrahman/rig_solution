@@ -531,7 +531,13 @@
 														</div>
 
 														<div class="card border">
-																<div class="card-header"><h4 class="card-title mb-0">Trial Balance</h4></div>
+																<div class="card-header d-flex justify-content-between align-items-center">
+																		<h4 class="card-title mb-0">Trial Balance</h4>
+																		<div>
+																				<button type="button" class="btn btn-sm btn-outline-primary" id="trial-tree-expand-all">+ Expand All</button>
+																				<button type="button" class="btn btn-sm btn-outline-secondary" id="trial-tree-collapse-all">&minus; Collapse All</button>
+																		</div>
+																</div>
 																<div class="card-body">
 																		<div class="table-responsive">
 																				<table class="table table-bordered table-sm">
@@ -547,18 +553,26 @@
 																						</tr>
 																						</thead>
 																						<tbody>
-																						@forelse($trial_balance_rows as $row)
-																								<tr>
-																										<td>{{ $row['code'] }}</td>
-																										<td>{{ $row['name'] }}</td>
+																						@forelse(($trial_balance_tree ?? []) as $row)
+																								<tr data-tree-row="{{ $row['row_id'] }}" data-tree-parent="{{ $row['parent_row_id'] }}" class="{{ $row['level'] > 0 ? 'd-none' : '' }} {{ $row['is_direct'] ? 'text-muted font-italic' : '' }} {{ (abs($row['debit']) + abs($row['credit'])) < 0.005 && !$row['is_direct'] ? 'trial-tree-zero' : '' }}">
+																										<td style="white-space: nowrap;">
+																												<span style="display: inline-block; width: {{ $row['level'] * 20 }}px;"></span>
+																												@if($row['has_children'])
+																														<button type="button" class="trial-tree-toggle" data-tree-toggle="{{ $row['row_id'] }}" aria-expanded="false">+</button>
+																												@else
+																														<span class="trial-tree-toggle-spacer"></span>
+																												@endif
+																												{{ $row['is_direct'] ? '' : $row['code'] }}
+																										</td>
+																										<td class="{{ $row['has_children'] ? 'font-weight-bold' : '' }}">{{ $row['name'] }}</td>
 																										<td>{{ ucfirst($row['type']) }}</td>
-																										<td>{{ $row['currency'] ?? '-' }}</td>
+																										<td>{{ $row['currency'] }}</td>
 																										<td class="text-right">{{ number_format((float)$row['debit'], 2, '.', ',') }}</td>
 																										<td class="text-right">{{ number_format((float)$row['credit'], 2, '.', ',') }}</td>
 																										<td class="text-right">{{ number_format((float)$row['net'], 2, '.', ',') }}</td>
 																								</tr>
 																						@empty
-																								<tr><td colspan="7" class="text-center text-muted">No posted entries for selected filters.</td></tr>
+																								<tr><td colspan="7" class="text-center text-muted">No accounts in the accounting tree.</td></tr>
 																						@endforelse
 																						</tbody>
 																						<tfoot>
@@ -570,6 +584,65 @@
 																						</tr>
 																						</tfoot>
 																				</table>
+																				<style>
+																						.trial-tree-toggle {
+																								width: 20px; height: 20px; line-height: 16px; padding: 0; margin-right: 6px;
+																								border: 1px solid #b8c2d6; border-radius: 4px; background: #fff;
+																								font-weight: 700; font-size: 14px; cursor: pointer; color: #5e50ee;
+																						}
+																						.trial-tree-toggle-spacer { display: inline-block; width: 26px; }
+																						.trial-tree-zero td { color: #a0a6b4; }
+																				</style>
+																				<script>
+																				(function () {
+																						var expandAll = document.getElementById('trial-tree-expand-all');
+																						var table = expandAll ? expandAll.closest('.card').querySelector('table') : null;
+																						if (!table) {
+																								return;
+																						}
+																						var rows = Array.prototype.slice.call(table.querySelectorAll('tr[data-tree-row]'));
+																						var childrenOf = function (id) {
+																								return rows.filter(function (row) { return row.getAttribute('data-tree-parent') === id; });
+																						};
+																						var setOpen = function (id, open) {
+																								var button = table.querySelector('[data-tree-toggle="' + id + '"]');
+																								if (button) {
+																										button.textContent = open ? '\u2212' : '+';
+																										button.setAttribute('aria-expanded', open ? 'true' : 'false');
+																								}
+																								childrenOf(id).forEach(function (child) {
+																										child.classList.toggle('d-none', !open);
+																										if (!open) {
+																												setOpen(child.getAttribute('data-tree-row'), false); // closing a branch closes everything under it
+																										}
+																								});
+																						};
+																						table.addEventListener('click', function (event) {
+																								var button = event.target.closest('[data-tree-toggle]');
+																								if (button) {
+																										setOpen(button.getAttribute('data-tree-toggle'), button.getAttribute('aria-expanded') !== 'true');
+																								}
+																						});
+																						expandAll.addEventListener('click', function () {
+																								rows.forEach(function (row) { row.classList.remove('d-none'); });
+																								table.querySelectorAll('[data-tree-toggle]').forEach(function (button) {
+																										button.textContent = '\u2212';
+																										button.setAttribute('aria-expanded', 'true');
+																								});
+																						});
+																						document.getElementById('trial-tree-collapse-all').addEventListener('click', function () {
+																								rows.forEach(function (row) {
+																										if (row.getAttribute('data-tree-parent')) {
+																												row.classList.add('d-none');
+																										}
+																								});
+																								table.querySelectorAll('[data-tree-toggle]').forEach(function (button) {
+																										button.textContent = '+';
+																										button.setAttribute('aria-expanded', 'false');
+																								});
+																						});
+																				})();
+																				</script>
 																		</div>
 																</div>
 														</div>

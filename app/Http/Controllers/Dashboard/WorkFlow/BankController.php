@@ -535,8 +535,8 @@ class BankController extends Controller
         DB::transaction(function () use ($bank, $payload) {
             [$resolvedStatus, $resolvedIsPosted, $approvedBy, $approvedAt] = $this->resolveStatusAndPosting(
                 null,
-                $payload['status'],
-                (int)($payload['is_posted'] ?? 0)
+                'draft',
+                0
             );
 
             $transaction = BankTransaction::create([

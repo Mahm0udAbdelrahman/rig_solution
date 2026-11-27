@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@include('layouts.work-flow._searchable-select-assets')
+
 @section('content')
 <section class="users-list-wrapper">
 		<div class="card">
@@ -55,7 +57,7 @@
 												<div class="col-md-3 col-12">
 														<div class="form-group">
 																<label>Bank Chart Account</label>
-																<select class="form-control" name="chart_account_id">
+																<select class="form-control searchable-select" name="chart_account_id">
 																		<option value="">Select account</option>
 																		@foreach(($chart_account_options ?? []) as $accountId => $accountLabel)
 																				<option value="{{ $accountId }}" {{ (string)old('chart_account_id') === (string)$accountId ? 'selected' : '' }}>

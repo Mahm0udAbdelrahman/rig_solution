@@ -645,6 +645,8 @@
     }
 
     window.initializeDuplicateSubmitGuard = primeForms;
+    // Lets a page's own validation unlock the Save button after it blocks a submit.
+    window.releaseDuplicateSubmitGuard = unlockTransientForm;
   }(window, document, window.jQuery));
   </script>
 

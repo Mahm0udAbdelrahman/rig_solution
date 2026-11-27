@@ -95,6 +95,37 @@
                             <th>Expense Account</th>
                             <td>{{ optional($expense->expenseAccount)->code ? (optional($expense->expenseAccount)->code.' - '.optional($expense->expenseAccount)->display_name) : '-' }}</td>
                         </tr>
+                        @if(is_array($expense->entry_lines) && count($expense->entry_lines) > 0)
+                            @php
+                                $lineAccounts = \App\Models\WorkFlow\ChartAccount::query()
+                                    ->whereIn('id', collect($expense->entry_lines)->pluck('chart_account_id')->all())
+                                    ->get()
+                                    ->keyBy('id');
+                            @endphp
+                            <tr>
+                                <th>Journal Lines</th>
+                                <td>
+                                    <table class="table table-sm table-bordered mb-0">
+                                        <thead>
+                                            <tr><th>Account</th><th>Debit</th><th>Credit</th><th>Note</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($expense->entry_lines as $line)
+                                                @php
+                                                    $lineAccount = $lineAccounts->get((int)($line['chart_account_id'] ?? 0));
+                                                @endphp
+                                                <tr>
+                                                    <td>{{ $lineAccount ? $lineAccount->code.' - '.$lineAccount->display_name : '-' }}</td>
+                                                    <td>{{ ($line['line_type'] ?? '') === 'debit' ? number_format((float)$line['amount'], 2, '.', '') : '' }}</td>
+                                                    <td>{{ ($line['line_type'] ?? '') === 'credit' ? number_format((float)$line['amount'], 2, '.', '') : '' }}</td>
+                                                    <td>{{ $line['note'] ?? '' }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        @endif
                         <tr>
                             <th>Bank</th>
                             <td>

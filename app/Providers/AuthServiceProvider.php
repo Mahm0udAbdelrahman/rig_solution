@@ -44,6 +44,7 @@ use App\Policies\Inspection\Calibration\CalibrationVacuumGaugePolicy;
 use App\Policies\Inspection\Calibration\CalibrationYokePolicy;
 use App\Policies\WorkFlow\AccountantPolicy;
 use App\Policies\WorkFlow\BankPolicy;
+use App\Policies\WorkFlow\SafePolicy;
 use App\Policies\WorkFlow\ExpensePolicy;
 use App\Policies\WorkFlow\FileManagerPolicy;
 use App\Policies\WorkFlow\InventoryPolicy;
@@ -128,6 +129,7 @@ class AuthServiceProvider extends ServiceProvider
         Inventory::class => InventoryPolicy::class,
         Accountant::class => AccountantPolicy::class,
         Bank::class => BankPolicy::class,
+        \App\Models\WorkFlow\Safe::class => SafePolicy::class,
         Expense::class => ExpensePolicy::class,
         FileManager::class => FileManagerPolicy::class,
         MailCenter::class => MailCenterPolicy::class,

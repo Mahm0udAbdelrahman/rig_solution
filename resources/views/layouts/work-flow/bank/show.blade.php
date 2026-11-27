@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@include('layouts.work-flow._searchable-select-assets')
+
 @section('content')
 <section class="users-list-wrapper">
     <div class="card">
@@ -141,12 +143,8 @@
                             <div class="col-md-2 col-12">
                                 <div class="form-group">
                                     <label>Status</label>
-                                    <select class="form-control" name="status">
-                                        <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
-                                        <option value="pending_approval" {{ old('status') === 'pending_approval' ? 'selected' : '' }}>Pending Approval</option>
-                                        <option value="approved" {{ old('status') === 'approved' ? 'selected' : '' }}>Approved</option>
-                                        <option value="rejected" {{ old('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                    </select>
+                                    <input type="text" class="form-control" value="Draft" readonly>
+                                    <input type="hidden" name="status" value="draft">
                                 </div>
                             </div>
                             <div class="col-md-2 col-12">
@@ -160,7 +158,7 @@
                             <div class="col-md-6 col-12">
                                 <div class="form-group">
                                     <label>Counter Account</label>
-                                    <select class="form-control" name="counter_account_id">
+                                    <select class="form-control searchable-select" name="counter_account_id">
                                         <option value="">Auto by direction</option>
                                         @foreach(($chart_account_options ?? []) as $accountId => $accountLabel)
                                             <option value="{{ $accountId }}" {{ (string)old('counter_account_id') === (string)$accountId ? 'selected' : '' }}>{{ $accountLabel }}</option>

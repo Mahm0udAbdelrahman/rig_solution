@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@include('layouts.work-flow._searchable-select-assets')
+
 @section('content')
 <section class="users-list-wrapper">
     <div class="card">
@@ -65,8 +67,8 @@
                         </div>
                         <div class="col-md-3 col-12">
                             <div class="form-group">
-                                <label>Amount</label>
-                                <input type="text" name="amount" class="form-control {{ $errors->has('amount') ? 'is-invalid' : '' }}" value="{{ old('amount') }}" placeholder="0.00" required>
+                                <label>Amount (auto from lines)</label>
+                                <input type="text" name="amount" class="form-control {{ $errors->has('amount') ? 'is-invalid' : '' }}" value="{{ old('amount') }}" placeholder="0.00" readonly>
                                 @error('amount')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
@@ -75,8 +77,11 @@
                         <div class="col-md-3 col-12">
                             <div class="form-group">
                                 <label>Currency</label>
-                                <input type="text" id="expense-currency" name="currency" class="form-control {{ $errors->has('currency') ? 'is-invalid' : '' }}" value="{{ old('currency', 'USD') }}">
-                                <small id="expense-currency-hint" class="text-muted d-block mt-50">No bank selected: you can set currency manually.</small>
+                                @php($currencyValue = strtoupper((string)old('currency', 'USD')))
+                                <select id="expense-currency" name="currency" class="form-control {{ $errors->has('currency') ? 'is-invalid' : '' }}">
+                                    <option value="EGP" {{ $currencyValue === 'EGP' ? 'selected' : '' }}>EGP - Egyptian Pound</option>
+                                    <option value="USD" {{ $currencyValue !== 'EGP' ? 'selected' : '' }}>USD - US Dollar</option>
+                                </select>
                                 @error('currency')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
@@ -85,13 +90,8 @@
                         <div class="col-md-3 col-12">
                             <div class="form-group">
                                 <label>Status</label>
-                                @php($statusValue = old('status', 'draft'))
-                                <select class="form-control {{ $errors->has('status') ? 'is-invalid' : '' }}" name="status">
-                                    <option value="draft" {{ $statusValue === 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="pending_approval" {{ $statusValue === 'pending_approval' ? 'selected' : '' }}>Pending Approval</option>
-                                    <option value="approved" {{ $statusValue === 'approved' ? 'selected' : '' }}>Approved</option>
-                                    <option value="rejected" {{ $statusValue === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                </select>
+                                <input type="text" class="form-control" value="Draft" readonly>
+                                <input type="hidden" name="status" value="draft">
                                 @error('status')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
@@ -99,44 +99,7 @@
                         </div>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6 col-12">
-                            <div class="form-group">
-                                <label>Expense Account</label>
-                                <select class="form-control {{ $errors->has('expense_account_id') ? 'is-invalid' : '' }}" name="expense_account_id">
-                                    <option value="">Auto (default expense account)</option>
-                                    @foreach(($expense_account_options ?? []) as $accountId => $accountLabel)
-                                        <option value="{{ $accountId }}" {{ (string)old('expense_account_id') === (string)$accountId ? 'selected' : '' }}>
-                                            {{ $accountLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('expense_account_id')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-12">
-                            <div class="form-group">
-                                <label>Bank Account (Optional)</label>
-                                <select class="form-control {{ $errors->has('bank_account_id') ? 'is-invalid' : '' }}" id="expense-bank-account" name="bank_account_id">
-                                    <option value="">No bank</option>
-                                    @foreach(($bank_options ?? []) as $bankId => $bankLabel)
-                                        <option
-                                            value="{{ $bankId }}"
-                                            data-currency="{{ $bank_currency_map[$bankId] ?? '' }}"
-                                            {{ (string)old('bank_account_id') === (string)$bankId ? 'selected' : '' }}
-                                        >
-                                            {{ $bankLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('bank_account_id')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
+                    @include('layouts.work-flow.expense._journal-lines')
 
                     <div class="row">
                         <div class="col-md-4 col-12">
@@ -153,18 +116,7 @@
                         </div>
                     </div>
 
-                    @include('layouts.work-flow.expense._already-paid-fields')
 
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="form-group mb-0">
-                                <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" class="custom-control-input" id="is-posted" name="is_posted" value="1" {{ old('is_posted', '0') ? 'checked' : '' }}>
-                                    <label class="custom-control-label" for="is-posted">Post this expense immediately</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
                     <div class="d-flex">
                         <button type="submit" class="btn btn-primary mr-1">Save Expense</button>
@@ -214,8 +166,16 @@
             var selectedCurrency = selectedOption ? String(selectedOption.getAttribute('data-currency') || '').trim().toUpperCase() : '';
 
             if (bankSelect.value && selectedCurrency !== '') {
+                if (!currencyInput.querySelector('option[value="' + selectedCurrency + '"]')) {
+                    var extraOption = document.createElement('option');
+                    extraOption.value = selectedCurrency;
+                    extraOption.textContent = selectedCurrency;
+                    extraOption.setAttribute('data-bank-only', '1');
+                    currencyInput.appendChild(extraOption);
+                }
                 currencyInput.value = selectedCurrency;
-                currencyInput.readOnly = true;
+                currencyInput.style.pointerEvents = 'none';
+                currencyInput.setAttribute('tabindex', '-1');
                 currencyInput.classList.add('bg-light');
                 if (currencyHint) {
                     currencyHint.textContent = 'Currency locked to selected bank account: ' + selectedCurrency;
@@ -223,13 +183,17 @@
                 return;
             }
 
-            currencyInput.readOnly = false;
+            currencyInput.querySelectorAll('option[data-bank-only]').forEach(function (option) {
+                option.remove();
+            });
+            currencyInput.style.pointerEvents = '';
+            currencyInput.removeAttribute('tabindex');
             currencyInput.classList.remove('bg-light');
-            if (String(currencyInput.value || '').trim() === '') {
+            if (['EGP', 'USD'].indexOf(String(currencyInput.value || '').trim().toUpperCase()) === -1) {
                 currencyInput.value = 'USD';
             }
             if (currencyHint) {
-                currencyHint.textContent = 'No bank selected: you can set currency manually.';
+                currencyHint.textContent = 'No bank selected: choose EGP or USD.';
             }
         };
 

@@ -80,6 +80,7 @@ class AccountantController extends Controller
             'report_currency' => $reportCurrency,
             'report_currency_options' => $this->getPostedCurrencyOptions(),
             'trial_balance_rows' => $reportData['trial_balance_rows'],
+            'trial_balance_tree' => $this->buildTrialBalanceTree($reportData['trial_balance_rows']),
             'trial_balance_totals' => $reportData['trial_balance_totals'],
             'currency_totals' => $reportData['currency_totals'],
             'is_mixed_currency' => $reportData['is_mixed_currency'],
@@ -1906,6 +1907,109 @@ class AccountantController extends Controller
         $walk('', 0);
 
         return $options;
+    }
+
+    /**
+     * Trial balance laid out as the accounting tree: every account in tree order, with its
+     * debit/credit rolled up from its sub-accounts. Amounts posted directly on a parent account
+     * get their own "posted directly" child row so the children always add up to the parent.
+     */
+    private function buildTrialBalanceTree($trialRows): array
+    {
+        $own = [];
+        foreach ($trialRows as $row) {
+            $id = (int)$row['account_id'];
+            if (!isset($own[$id])) {
+                $own[$id] = ['debit' => 0.0, 'credit' => 0.0, 'currencies' => []];
+            }
+            $own[$id]['debit'] += (float)$row['debit'];
+            $own[$id]['credit'] += (float)$row['credit'];
+            $own[$id]['currencies'][(string)($row['currency'] ?? '')] = true;
+        }
+
+        $accounts = ChartAccount::query()
+            ->orderBy('code')
+            ->get(['id', 'parent_id', 'code', 'name', 'name_en', 'name_ar', 'type']);
+        $knownIds = $accounts->pluck('id')->flip();
+
+        $children = [];
+        foreach ($accounts as $account) {
+            $parentKey = (!empty($account->parent_id) && isset($knownIds[$account->parent_id])) ? (int)$account->parent_id : 0;
+            $children[$parentKey][] = $account;
+        }
+
+        // Roll the amounts up from the leaves.
+        $totals = [];
+        $sumUp = function (ChartAccount $account) use (&$sumUp, &$totals, $children, $own) {
+            $id = (int)$account->id;
+            $total = $own[$id] ?? ['debit' => 0.0, 'credit' => 0.0, 'currencies' => []];
+            foreach (($children[$id] ?? []) as $child) {
+                $childTotal = $sumUp($child);
+                $total['debit'] += $childTotal['debit'];
+                $total['credit'] += $childTotal['credit'];
+                $total['currencies'] += $childTotal['currencies'];
+            }
+
+            return $totals[$id] = $total;
+        };
+        foreach (($children[0] ?? []) as $root) {
+            $sumUp($root);
+        }
+
+        $formatCurrencies = function (array $currencies): string {
+            $list = array_values(array_filter(array_keys($currencies), fn ($value) => $value !== ''));
+            sort($list);
+            return count($list) > 0 ? implode(', ', $list) : '-';
+        };
+
+        $rows = [];
+        $walk = function (ChartAccount $account, int $level, ?int $parentId) use (&$walk, &$rows, $children, $totals, $own, $formatCurrencies) {
+            $id = (int)$account->id;
+            $total = $totals[$id];
+            $kids = $children[$id] ?? [];
+            $hasDirect = count($kids) > 0 && isset($own[$id]);
+
+            $rows[] = [
+                'row_id' => 'acc-'.$id,
+                'parent_row_id' => $parentId ? 'acc-'.$parentId : null,
+                'level' => $level,
+                'has_children' => count($kids) > 0,
+                'is_direct' => false,
+                'code' => (string)$account->code,
+                'name' => (string)$account->display_name,
+                'type' => (string)$account->type,
+                'currency' => $formatCurrencies($total['currencies']),
+                'debit' => $total['debit'],
+                'credit' => $total['credit'],
+                'net' => $total['debit'] - $total['credit'],
+            ];
+
+            if ($hasDirect) {
+                $rows[] = [
+                    'row_id' => 'acc-'.$id.'-direct',
+                    'parent_row_id' => 'acc-'.$id,
+                    'level' => $level + 1,
+                    'has_children' => false,
+                    'is_direct' => true,
+                    'code' => (string)$account->code,
+                    'name' => 'Posted directly to this account',
+                    'type' => (string)$account->type,
+                    'currency' => $formatCurrencies($own[$id]['currencies']),
+                    'debit' => $own[$id]['debit'],
+                    'credit' => $own[$id]['credit'],
+                    'net' => $own[$id]['debit'] - $own[$id]['credit'],
+                ];
+            }
+
+            foreach ($kids as $child) {
+                $walk($child, $level + 1, $id);
+            }
+        };
+        foreach (($children[0] ?? []) as $root) {
+            $walk($root, 0, null);
+        }
+
+        return $rows;
     }
 
     private function buildAccountingReports(?string $dateFrom, ?string $dateTo, ?int $ledgerAccountId, ?string $reportCurrency = null): array

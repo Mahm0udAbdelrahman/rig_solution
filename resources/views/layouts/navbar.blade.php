@@ -11,7 +11,7 @@
                   auth()->user()->canany('viewAny', App\Models\WorkFlow\Invoice::class) ||
                   auth()->user()->canany('viewAny', App\Models\WorkFlow\FileManager::class) ||
                   auth()->user()->canany('viewAny', App\Models\WorkFlow\Inquiry::class))
-              <li class=" nav-item {{Request::segment(2) === 'work-flow' && !request()->routeIs('mailCenter.*') && !request()->routeIs('payment.*') && !request()->routeIs('inventory.*') && !request()->routeIs('accountant.*') && !request()->routeIs('bank.*') && !request()->routeIs('expense.*') ? 'active' : ''}}"><a href=""><i class="la la-cogs"></i><span class="menu-title" data-i18n="Dashboard">Work Flow</span></a>
+              <li class=" nav-item {{Request::segment(2) === 'work-flow' && !request()->routeIs('mailCenter.*') && !request()->routeIs('payment.*') && !request()->routeIs('inventory.*') && !request()->routeIs('accountant.*') && !request()->routeIs('bank.*') && !request()->routeIs('safe.*') && !request()->routeIs('expense.*') ? 'active' : ''}}"><a href=""><i class="la la-cogs"></i><span class="menu-title" data-i18n="Dashboard">Work Flow</span></a>
                 <ul class="menu-content">
                   @canany(['create', 'viewAny'], \App\Models\WorkFlow\JobRequest::class)
                   <li><a class="menu-item {{request()->routeIs('jobRequest.*') ? 'active' : ''}}" href="#"><i class="mbri-edit"></i><span data-i18n="All Items">Job Control Form (JCF)</span></a>
@@ -81,15 +81,19 @@
                   auth()->user()->can('viewAny', App\Models\WorkFlow\Inventory::class) ||
                   auth()->user()->can('viewAny', App\Models\WorkFlow\Accountant::class) ||
                   auth()->user()->can('viewAny', App\Models\WorkFlow\Bank::class) ||
+                  auth()->user()->can('viewAny', App\Models\WorkFlow\Safe::class) ||
                   auth()->user()->can('viewAny', App\Models\WorkFlow\Expense::class)
                 )
               )
-              <li class=" nav-item {{ request()->routeIs('payment.*') || request()->routeIs('inventory.*') || request()->routeIs('accountant.*') || request()->routeIs('bank.*') || request()->routeIs('expense.*') ? 'active' : '' }}">
+              <li class=" nav-item {{ request()->routeIs('payment.*') || request()->routeIs('inventory.*') || request()->routeIs('accountant.*') || request()->routeIs('bank.*') || request()->routeIs('safe.*') || request()->routeIs('expense.*') ? 'active' : '' }}">
                 <a href=""><i class="la la-line-chart"></i><span class="menu-title" data-i18n="Dashboard">Financial</span></a>
                 <ul class="menu-content">
                     @can('viewAny', App\Models\WorkFlow\Bank::class)
                     <li><a class="menu-item {{request()->routeIs('bank.dashboard') ? 'active' : ''}}" href="{{route('bank.dashboard')}}"><i class="la la-area-chart"></i><span data-i18n="All Items">Dashboard</span></a></li>
                     <li><a class="menu-item {{request()->routeIs('bank.index') || request()->routeIs('bank.show') || request()->routeIs('bank.create') || request()->routeIs('bank.edit') || request()->routeIs('bank.transactions.*') ? 'active' : ''}}" href="{{route('bank.index')}}"><i class="la la-university"></i><span data-i18n="All Items">Banks</span></a></li>
+                    @endcan
+                    @can('viewAny', App\Models\WorkFlow\Safe::class)
+                    <li><a class="menu-item {{request()->routeIs('safe.*') ? 'active' : ''}}" href="{{route('safe.index')}}"><i class="la la-archive"></i><span data-i18n="All Items">Safes</span></a></li>
                     @endcan
                     @can('viewAny', App\Models\WorkFlow\Payment::class)
                     <li><a class="menu-item {{request()->routeIs('payment.*') ? 'active' : ''}}" href="#"><i class="la la-credit-card"></i><span data-i18n="All Items">Payments</span></a>

@@ -973,7 +973,7 @@ class CustomController extends Controller
                     $key === 'Inspection' ||
                     $after == 'qutation' ||
                     $after == 'mailcenter' ||
-                    in_array($after, ['financial', 'payment', 'inventory', 'accountant', 'bank', 'expense'], true)
+                    in_array($after, ['financial', 'payment', 'inventory', 'accountant', 'bank', 'safe', 'expense'], true)
                 ) {
                     echo '<td>
 																<div class="skin skin-square"><input type="checkbox" id="'.$after.'-approve" '.$req.' name="all" class="emad custom-control-input"';

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard\WorkFlow;
 use App\Http\Controllers\Controller;
 use App\Models\Organization\Employee;
 use App\Models\WorkFlow\Accountant;
+use App\Models\WorkFlow\AccountantEntryLine;
 use App\Models\WorkFlow\Bank;
 use App\Models\WorkFlow\BankTransaction;
 use App\Models\WorkFlow\ChartAccount;
@@ -16,6 +17,7 @@ use DataTables;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class ExpenseController extends Controller
@@ -291,6 +293,10 @@ class ExpenseController extends Controller
             'bank_options' => $this->getBankOptions(),
             'bank_currency_map' => $this->getBankCurrencyMap(),
             'expense_account_options' => $this->getExpenseAccountOptions(),
+            'line_account_options' => $this->getLineAccountOptions(),
+            'bank_chart_account_map' => $this->getBankChartAccountMap(),
+            'default_payable_account_id' => $this->defaultPayableAccountId(),
+            'initial_entry_lines' => $this->buildInitialEntryLines(null),
             'expense_date' => now()->format('Y-m-d'),
             'existing_payment' => null,
         ]);
@@ -303,8 +309,8 @@ class ExpenseController extends Controller
         $expense = DB::transaction(function () use ($payload, $request) {
             [$resolvedStatus, $resolvedIsPosted, $approvedBy, $approvedAt] = $this->resolveStatusAndPosting(
                 null,
-                $payload['status'],
-                $payload['is_posted']
+                'draft',
+                0
             );
 
             $expense = Expense::create([
@@ -315,6 +321,7 @@ class ExpenseController extends Controller
                 'bank_transaction_id' => null,
                 'accountant_id' => null,
                 'expense_account_id' => $payload['expense_account_id'],
+                'entry_lines' => $payload['entry_lines'],
                 'expense_date' => $payload['expense_date'],
                 'category' => $payload['category'],
                 'amount' => $payload['amount'],
@@ -404,6 +411,10 @@ class ExpenseController extends Controller
             'bank_options' => $this->getBankOptions(),
             'bank_currency_map' => $this->getBankCurrencyMap(),
             'expense_account_options' => $this->getExpenseAccountOptions(),
+            'line_account_options' => $this->getLineAccountOptions(),
+            'bank_chart_account_map' => $this->getBankChartAccountMap(),
+            'default_payable_account_id' => $this->defaultPayableAccountId(),
+            'initial_entry_lines' => $this->buildInitialEntryLines($expense),
             'expense_date' => $expense->expense_date ? Carbon::parse($expense->expense_date)->format('Y-m-d') : now()->format('Y-m-d'),
             'existing_payment' => $expense->payment,
         ]);
@@ -431,6 +442,7 @@ class ExpenseController extends Controller
                 'job_request_id' => $payload['job_request_id'],
                 'bank_account_id' => $payload['bank_account_id'],
                 'expense_account_id' => $payload['expense_account_id'],
+                'entry_lines' => $payload['entry_lines'],
                 'expense_date' => $payload['expense_date'],
                 'category' => $payload['category'],
                 'amount' => $payload['amount'],
@@ -596,7 +608,13 @@ class ExpenseController extends Controller
             'status' => ['nullable', 'in:draft,pending_approval,approved,rejected'],
             'is_posted' => ['nullable'],
             'note' => ['nullable', 'string'],
+            'entry_lines' => ['nullable', 'array'],
         ]);
+
+        // No bank field on the form: if a credit line uses a bank's chart account, link that bank.
+        if (empty($payload['bank_account_id']) && $request->has('entry_lines')) {
+            $payload['bank_account_id'] = $this->detectBankFromEntryLines((array)$request->input('entry_lines', []));
+        }
 
         $bank = null;
         if (!empty($payload['bank_account_id'])) {
@@ -606,6 +624,18 @@ class ExpenseController extends Controller
                     'bank_account_id' => 'Selected bank account is not active.',
                 ]);
             }
+        }
+
+        // Journal lines (when the form sends them) decide the expense account and the amount.
+        $payload['entry_lines'] = $expense ? $expense->entry_lines : null;
+        if ($request->has('entry_lines')) {
+            $lines = $this->normalizeExpenseEntryLines((array)$request->input('entry_lines', []));
+            $this->assertExpenseEntryLinesAreValid($lines, $bank);
+
+            $firstDebit = collect($lines)->firstWhere('line_type', 'debit');
+            $payload['expense_account_id'] = (int)$firstDebit['chart_account_id'];
+            $payload['amount'] = round((float)collect($lines)->where('line_type', 'debit')->sum('amount'), 2);
+            $payload['entry_lines'] = $lines;
         }
 
         if (empty($payload['expense_account_id'])) {
@@ -979,6 +1009,11 @@ class ExpenseController extends Controller
     {
         $expense->loadMissing(['bank']);
 
+        $entryLines = is_array($expense->entry_lines) ? $expense->entry_lines : [];
+        if (count($entryLines) > 0) {
+            return $this->syncAccountantEntryFromLines($expense, $entryLines);
+        }
+
         $expenseAccountId = (int)($expense->expense_account_id ?? 0);
         if ($expenseAccountId <= 0) {
             $expenseAccountId = (int)($this->defaultExpenseAccountId() ?? 0);
@@ -1112,7 +1147,7 @@ class ExpenseController extends Controller
             'category' => 'withdraw',
             'source_type' => 'expense_auto',
             'transaction_date' => $expense->expense_date ?: Carbon::today()->format('Y-m-d'),
-            'amount' => round((float)$expense->amount, 2),
+            'amount' => $this->bankAmountForExpense($expense, $bank),
             'reference_no' => $expense->reference_no ?: $expense->code,
             'status' => 'approved',
             'note' => 'Auto-generated from Expense '.$expense->code,
@@ -1438,6 +1473,302 @@ class ExpenseController extends Controller
 
                 return [$bank->id => $currency];
             })
+            ->toArray();
+    }
+
+    /**
+     * Builds the accountant entry (with its journal lines) from the lines entered on the expense.
+     */
+    private function syncAccountantEntryFromLines(Expense $expense, array $entryLines): Accountant
+    {
+        $lines = $this->normalizeExpenseEntryLines($entryLines);
+        $this->assertExpenseEntryLinesAreValid($lines, $expense->bank_account_id ? $expense->bank : null);
+
+        $firstDebit = collect($lines)->firstWhere('line_type', 'debit');
+        $firstCredit = collect($lines)->firstWhere('line_type', 'credit');
+        $total = round((float)collect($lines)->where('line_type', 'debit')->sum('amount'), 2);
+        $currency = $expense->currency ?: 'USD';
+
+        $accountant = !empty($expense->accountant_id) ? Accountant::find($expense->accountant_id) : null;
+
+        $payload = [
+            'job_request_id' => $expense->job_request_id,
+            'invoice_id' => null,
+            'payment_id' => $expense->payment_id,
+            'posting_date' => $expense->expense_date ?: Carbon::today()->format('Y-m-d'),
+            'entry_type' => 'expense',
+            'debit_account_id' => (int)$firstDebit['chart_account_id'],
+            'credit_account_id' => (int)$firstCredit['chart_account_id'],
+            'amount' => $total,
+            'currency' => $currency,
+            'reference_no' => $expense->reference_no ?: $expense->code,
+            'status' => 'approved',
+            'is_posted' => 1,
+            'note' => 'Auto-generated from Expense '.$expense->code,
+            'approved_by' => Auth::id(),
+            'approved_at' => now(),
+            'updated' => 1,
+        ];
+
+        if ($accountant) {
+            $accountant->update($payload);
+        } else {
+            $accountant = Accountant::create(array_merge($payload, [
+                'code' => Accountant::nextTreeSequentialCode(null, null, (string)$payload['posting_date']),
+                'user_id' => Auth::id(),
+                'sync' => 0,
+                'updated' => null,
+            ]));
+        }
+
+        if (Schema::hasTable('accountant_entry_lines')) {
+            AccountantEntryLine::query()->where('accountant_id', $accountant->id)->delete();
+            $now = now();
+            $rows = [];
+            foreach ($lines as $index => $line) {
+                $rows[] = [
+                    'accountant_id' => $accountant->id,
+                    'chart_account_id' => (int)$line['chart_account_id'],
+                    'line_type' => $line['line_type'],
+                    'amount' => $line['amount'],
+                    'currency' => strtoupper($currency),
+                    'line_order' => $index + 1,
+                    'note' => $line['note'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            AccountantEntryLine::query()->insert($rows);
+        }
+
+        if ((int)$expense->accountant_id !== (int)$accountant->id) {
+            $expense->update([
+                'accountant_id' => $accountant->id,
+                'updated' => 1,
+            ]);
+        }
+
+        return $accountant;
+    }
+
+    private function normalizeExpenseEntryLines(array $lines): array
+    {
+        $normalized = [];
+        foreach ($lines as $line) {
+            if (!is_array($line)) {
+                continue;
+            }
+
+            $accountId = (int)($line['chart_account_id'] ?? 0);
+            $lineType = strtolower(trim((string)($line['line_type'] ?? '')));
+            $amount = round((float)$this->normalizeAmount($line['amount'] ?? null), 2);
+            $note = trim((string)($line['note'] ?? ''));
+
+            if ($accountId <= 0 && $amount <= 0 && $note === '') {
+                continue; // empty row
+            }
+            if (!in_array($lineType, ['debit', 'credit'], true)) {
+                throw ValidationException::withMessages(['entry_lines' => 'Each line must have a valid type: debit or credit.']);
+            }
+            if ($accountId <= 0) {
+                throw ValidationException::withMessages(['entry_lines' => 'Each journal line must include an account.']);
+            }
+            if ($amount <= 0) {
+                throw ValidationException::withMessages(['entry_lines' => 'Each journal line amount must be greater than zero.']);
+            }
+
+            $normalized[] = [
+                'chart_account_id' => $accountId,
+                'line_type' => $lineType,
+                'amount' => $amount,
+                'note' => $note !== '' ? $note : null,
+            ];
+        }
+
+        return $normalized;
+    }
+
+    private function assertExpenseEntryLinesAreValid(array $lines, ?Bank $bank): void
+    {
+        $debit = round((float)collect($lines)->where('line_type', 'debit')->sum('amount'), 2);
+        $credit = round((float)collect($lines)->where('line_type', 'credit')->sum('amount'), 2);
+
+        if ($debit <= 0 || $credit <= 0) {
+            throw ValidationException::withMessages(['entry_lines' => 'Journal lines must contain both debit and credit amounts.']);
+        }
+        if (abs($debit - $credit) > 0.0001) {
+            throw ValidationException::withMessages([
+                'entry_lines' => sprintf('Journal lines are not balanced. Debit %.2f must equal credit %.2f.', $debit, $credit),
+            ]);
+        }
+
+        $accountIds = array_values(array_unique(array_map(fn ($line) => (int)$line['chart_account_id'], $lines)));
+        $activeCount = ChartAccount::query()->whereIn('id', $accountIds)->where('is_active', 1)->count();
+        if ($activeCount !== count($accountIds)) {
+            throw ValidationException::withMessages(['entry_lines' => 'One or more selected accounts are inactive.']);
+        }
+
+        if ($bank) {
+            $bankAccountId = (int)($bank->chart_account_id ?? 0);
+            $paidFromBank = collect($lines)
+                ->where('line_type', 'credit')
+                ->filter(fn ($line) => (int)$line['chart_account_id'] === $bankAccountId)
+                ->sum('amount');
+            if ($bankAccountId <= 0 || $paidFromBank <= 0) {
+                throw ValidationException::withMessages([
+                    'entry_lines' => 'A bank is selected, so one credit line must use the bank chart account.',
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Amount that leaves the bank: the credit lines on the bank's chart account (full amount for older expenses).
+     */
+    private function bankAmountForExpense(Expense $expense, Bank $bank): float
+    {
+        $lines = is_array($expense->entry_lines) ? $expense->entry_lines : [];
+        if (count($lines) > 0 && !empty($bank->chart_account_id)) {
+            $fromBank = collect($lines)
+                ->where('line_type', 'credit')
+                ->filter(fn ($line) => (int)($line['chart_account_id'] ?? 0) === (int)$bank->chart_account_id)
+                ->sum('amount');
+            if ($fromBank > 0) {
+                return round((float)$fromBank, 2);
+            }
+        }
+
+        return round((float)$expense->amount, 2);
+    }
+
+    private function buildInitialEntryLines(?Expense $expense): array
+    {
+        $oldLines = old('entry_lines');
+        if (is_array($oldLines) && count($oldLines) > 0) {
+            return array_values($oldLines);
+        }
+
+        if ($expense && is_array($expense->entry_lines) && count($expense->entry_lines) > 0) {
+            return array_map(fn ($line) => [
+                'chart_account_id' => $line['chart_account_id'] ?? '',
+                'line_type' => $line['line_type'] ?? 'debit',
+                'amount' => number_format((float)($line['amount'] ?? 0), 2, '.', ''),
+                'note' => $line['note'] ?? '',
+            ], $expense->entry_lines);
+        }
+
+        // Starting point: debit the expense account, credit the bank (or accounts payable).
+        $amount = $expense ? number_format((float)$expense->amount, 2, '.', '') : '';
+        $creditAccountId = $this->defaultPayableAccountId();
+        if ($expense && $expense->bank_account_id && $expense->bank && !empty($expense->bank->chart_account_id)) {
+            $creditAccountId = (int)$expense->bank->chart_account_id;
+        }
+
+        return [
+            [
+                'chart_account_id' => $expense->expense_account_id ?? $this->defaultExpenseAccountId(),
+                'line_type' => 'debit',
+                'amount' => $amount,
+                'note' => '',
+            ],
+            [
+                'chart_account_id' => $creditAccountId,
+                'line_type' => 'credit',
+                'amount' => $amount,
+                'note' => '',
+            ],
+        ];
+    }
+
+    /**
+     * The whole accounting tree in tree order (parent, then its children), with each account's level.
+     * Returned as a list so the order survives JSON (objects with numeric keys get re-sorted in JS).
+     */
+    private function getLineAccountOptions(): array
+    {
+        $accounts = ChartAccount::query()
+            ->where('is_active', 1)
+            ->orderBy('code')
+            ->get(['id', 'code', 'name', 'name_en', 'name_ar', 'parent_id']);
+
+        $children = [];
+        foreach ($accounts as $account) {
+            $children[(string)($account->parent_id ?? '')][] = $account;
+        }
+
+        $knownIds = $accounts->pluck('id')->map(fn ($id) => (string)$id)->flip();
+        $options = [];
+        $walk = function (string $parentKey, int $level) use (&$walk, &$options, &$children) {
+            foreach (($children[$parentKey] ?? []) as $account) {
+                $englishName = trim((string)($account->name_en ?: $account->name ?: ''));
+                $arabicName = trim((string)($account->name_ar ?: ''));
+                $name = $englishName;
+                if ($englishName !== '' && $arabicName !== '' && $englishName !== $arabicName) {
+                    $name = $englishName.' / '.$arabicName;
+                } elseif ($name === '' && $arabicName !== '') {
+                    $name = $arabicName;
+                }
+
+                $options[] = [
+                    'id' => (int)$account->id,
+                    'label' => trim($account->code.' - '.$name),
+                    'level' => $level,
+                    'is_parent' => !empty($children[(string)$account->id]),
+                ];
+                $walk((string)$account->id, $level + 1);
+            }
+        };
+
+        // Roots, plus accounts whose parent is missing or inactive (so nothing is left out).
+        $roots = [];
+        foreach ($children as $parentKey => $items) {
+            if ($parentKey === '' || !isset($knownIds[(string)$parentKey])) {
+                foreach ($items as $item) {
+                    $roots[] = $item;
+                }
+            }
+        }
+        usort($roots, fn ($x, $y) => strcmp((string)$x->code, (string)$y->code));
+        $children['__roots__'] = $roots;
+        $walk('__roots__', 0);
+
+        return $options;
+    }
+
+    private function detectBankFromEntryLines(array $lines): ?int
+    {
+        $creditAccountIds = collect($lines)
+            ->filter(fn ($line) => is_array($line) && strtolower((string)($line['line_type'] ?? '')) === 'credit')
+            ->map(fn ($line) => (int)($line['chart_account_id'] ?? 0))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+        if (count($creditAccountIds) === 0) {
+            return null;
+        }
+
+        $bankIds = Bank::query()
+            ->where('is_active', 1)
+            ->whereIn('chart_account_id', $creditAccountIds)
+            ->pluck('id');
+
+        if ($bankIds->count() > 1) {
+            throw ValidationException::withMessages([
+                'entry_lines' => 'An expense can be paid from one bank only. Use one bank account in the credit lines.',
+            ]);
+        }
+
+        return $bankIds->count() === 1 ? (int)$bankIds->first() : null;
+    }
+
+    private function getBankChartAccountMap(): array
+    {
+        return Bank::query()
+            ->where('is_active', 1)
+            ->whereNotNull('chart_account_id')
+            ->pluck('chart_account_id', 'id')
+            ->map(fn ($value) => (int)$value)
             ->toArray();
     }
 
