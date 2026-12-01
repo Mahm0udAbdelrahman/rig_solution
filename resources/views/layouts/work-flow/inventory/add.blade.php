@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@include('layouts.work-flow._searchable-select-assets')
+
 @section('content')
 <section class="users-list-wrapper">
 		<div class="card">
@@ -12,7 +14,7 @@
 												<div class="col-md-4 col-12">
 														<div class="form-group">
 																<label>JCF Number</label>
-																<select class="form-control" name="job_request_id" required>
+																<select class="form-control searchable-select" name="job_request_id" required>
 																		<option value="">Select JCF</option>
 																		@foreach(($job_request_options ?? []) as $jobRequestId => $jobRequestLabel)
 																				<option value="{{ $jobRequestId }}" {{ (string)old('job_request_id', optional($job_request)->id) === (string)$jobRequestId ? 'selected' : '' }}>

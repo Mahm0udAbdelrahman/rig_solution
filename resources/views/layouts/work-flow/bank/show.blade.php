@@ -207,7 +207,12 @@
                         @endphp
                         @forelse($transactions as $transaction)
                             <tr>
-                                <td>{{ $transaction->code }}</td>
+                                <td>
+                                    {{ $transaction->code }}
+                                    @if(\App\Services\WorkFlow\CashLinkService::isAutoBankTransaction($transaction) || (string)$transaction->source_type === 'expense_auto')
+                                        <small class="d-block text-muted" title="{{ $transaction->note }}">Auto: {{ str_replace('_', ' ', $transaction->source_type) }}</small>
+                                    @endif
+                                </td>
                                 <td>{{ $transaction->transaction_date ? \Carbon\Carbon::parse($transaction->transaction_date)->format('d-m-Y') : '-' }}</td>
                                 <td>{{ strtoupper($transaction->direction) }}</td>
                                 <td>{{ ucfirst($transaction->category) }}</td>
@@ -268,7 +273,7 @@
                                             </form>
                                         @endif
 
-                                        @if((int)$transaction->is_posted === 1 && $canApproveBankTx)
+                                        @if((int)$transaction->is_posted === 1 && $canApproveBankTx && !\App\Services\WorkFlow\CashLinkService::isAutoBankTransaction($transaction))
                                             <form method="POST" action="{{ route('bank.transactions.unpost', [$bank->id, $transaction->id]) }}" class="d-inline js-confirm-action" data-confirm-title="Unpost Transaction" data-confirm-text="Unpost this transaction and move it back to Draft?" data-confirm-icon="warning" data-confirm-confirm="Unpost" data-confirm-class="btn btn-dark">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-dark">Unpost</button>

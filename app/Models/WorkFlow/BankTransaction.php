@@ -16,6 +16,7 @@ class BankTransaction extends Model
         'job_request_id',
         'payment_id',
         'accountant_id',
+        'safe_transaction_id',
         'counter_account_id',
         'direction',
         'category',

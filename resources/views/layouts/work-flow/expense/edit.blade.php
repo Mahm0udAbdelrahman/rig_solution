@@ -25,7 +25,7 @@
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Employee</label>
-                                <select class="form-control {{ $errors->has('employee_id') ? 'is-invalid' : '' }}" name="employee_id" required>
+                                <select class="form-control searchable-select {{ $errors->has('employee_id') ? 'is-invalid' : '' }}" name="employee_id" required>
                                     <option value="">Select employee</option>
                                     @foreach(($employee_options ?? []) as $employeeId => $employeeLabel)
                                         <option value="{{ $employeeId }}" {{ (string)old('employee_id', $expense->employee_id) === (string)$employeeId ? 'selected' : '' }}>
@@ -41,7 +41,7 @@
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>JCF (Optional)</label>
-                                <select class="form-control" name="job_request_id">
+                                <select class="form-control searchable-select" name="job_request_id">
                                     <option value="">No JCF</option>
                                     @foreach(($job_request_options ?? []) as $jobRequestId => $jobRequestLabel)
                                         <option value="{{ $jobRequestId }}" {{ (string)old('job_request_id', $expense->job_request_id) === (string)$jobRequestId ? 'selected' : '' }}>

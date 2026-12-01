@@ -355,10 +355,11 @@ class AccountantController extends Controller
     {
         $payload = $this->validatePayload($request);
         $this->assertAccountingPeriodOpen($payload['posting_date'], 'create');
+        // New entries always start as Draft; they are approved through the approval flow.
         [$resolvedStatus, $resolvedIsPosted, $approvedBy, $approvedAt] = $this->resolveStatusAndPosting(
             null,
-            $payload['status'],
-            $payload['is_posted']
+            'draft',
+            0
         );
 
         $accountant = DB::transaction(function () use ($payload, $resolvedStatus, $resolvedIsPosted, $approvedBy, $approvedAt) {

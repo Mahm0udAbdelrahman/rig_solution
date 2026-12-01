@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@include('layouts.work-flow._searchable-select-assets')
+
 @section('content')
 <section class="users-list-wrapper">
     <div class="card">
@@ -22,7 +24,7 @@
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>JCF Number (Optional)</label>
-                                <select class="form-control" name="job_request_id">
+                                <select class="form-control searchable-select" name="job_request_id">
                                     <option value="">No JCF</option>
                                     @foreach(($job_request_options ?? []) as $jobRequestId => $jobRequestLabel)
                                         <option value="{{ $jobRequestId }}" {{ (string)old('job_request_id', $prefill_job_request_id ?? optional($job_request)->id) === (string)$jobRequestId ? 'selected' : '' }}>
@@ -94,7 +96,15 @@
                         <div class="col-md-3 col-12">
                             <div class="form-group">
                                 <label>Currency</label>
-                                <input type="text" name="currency" class="form-control" value="{{ old('currency', $prefill_currency ?? 'USD') }}">
+                                @php($currencyValue = strtoupper(trim((string)old('currency', $prefill_currency ?? 'USD'))) ?: 'USD')
+                                <select name="currency" class="form-control">
+                                    <option value="EGP" {{ $currencyValue === 'EGP' ? 'selected' : '' }}>EGP - Egyptian Pound</option>
+                                    <option value="USD" {{ $currencyValue === 'USD' ? 'selected' : '' }}>USD - US Dollar</option>
+                                    @if(!in_array($currencyValue, ['EGP', 'USD'], true))
+                                        {{-- currency carried over from the JCF / invoice --}}
+                                        <option value="{{ $currencyValue }}" selected>{{ $currencyValue }}</option>
+                                    @endif
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -121,13 +131,8 @@
                         <div class="col-md-3 col-12">
                             <div class="form-group">
                                 <label>Status</label>
-                                @php($statusValue = old('status', 'draft'))
-                                <select class="form-control" name="status">
-                                    <option value="draft" {{ $statusValue === 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="pending_approval" {{ $statusValue === 'pending_approval' ? 'selected' : '' }}>Pending Approval</option>
-                                    <option value="approved" {{ $statusValue === 'approved' ? 'selected' : '' }}>Approved</option>
-                                    <option value="rejected" {{ $statusValue === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                </select>
+                                <input type="text" class="form-control" value="Draft" readonly>
+                                <input type="hidden" name="status" value="draft">
                             </div>
                         </div>
                     </div>
@@ -190,17 +195,6 @@
                             <div class="form-group">
                                 <label>Note</label>
                                 <textarea class="form-control" name="note" rows="4">{{ old('note', $prefill_note ?? '') }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="form-group mb-0">
-                                <div class="custom-control custom-checkbox">
-                                    <input type="checkbox" class="custom-control-input" id="is-posted" name="is_posted" value="1" {{ old('is_posted', '0') ? 'checked' : '' }}>
-                                    <label class="custom-control-label" for="is-posted">Post this journal entry immediately</label>
-                                </div>
                             </div>
                         </div>
                     </div>

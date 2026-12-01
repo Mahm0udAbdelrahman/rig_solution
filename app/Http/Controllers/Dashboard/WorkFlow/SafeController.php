@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard\WorkFlow;
 
 use App\Http\Controllers\Controller;
+use App\Services\WorkFlow\CashLinkService;
 use App\Models\WorkFlow\Accountant;
 use App\Models\WorkFlow\Safe;
 use App\Models\WorkFlow\SafeTransaction;
@@ -318,6 +319,7 @@ class SafeController extends Controller
 
             $this->syncAccountantEntryForApprovedTransaction($transaction);
             $this->recalculateBalance($safe);
+            app(CashLinkService::class)->syncBankFromSafeTransaction($transaction->refresh());
         });
 
         return redirect()->route('safe.show', $safe->id)->with('success', 'Transaction approved and posted.');
@@ -357,6 +359,11 @@ class SafeController extends Controller
                 'is_posted' => 'Transaction is not posted.',
             ]);
         }
+        if (CashLinkService::isAutoSafeTransaction($transaction)) {
+            throw ValidationException::withMessages([
+                'transaction' => CashLinkService::autoSourceLabel((string)$transaction->source_type),
+            ]);
+        }
 
         DB::transaction(function () use ($transaction, $safe) {
             $transaction->update([
@@ -369,6 +376,7 @@ class SafeController extends Controller
 
             $this->unpostLinkedAccountantEntry($transaction);
             $this->recalculateBalance($safe);
+            app(CashLinkService::class)->removeBankFromSafeTransaction($transaction);
         });
 
         return redirect()->route('safe.show', $safe->id)->with('success', 'Transaction was unposted and moved to draft.');
@@ -707,11 +715,13 @@ class SafeController extends Controller
 
     private function getChartAccountOptions(): array
     {
+        $cashSuffixes = CashLinkService::cashAccountSuffixes();
+
         return ChartAccount::query()
             ->where('is_active', 1)
             ->orderBy('code')
             ->get(['id', 'code', 'name', 'name_en', 'name_ar'])
-            ->mapWithKeys(function (ChartAccount $account) {
+            ->mapWithKeys(function (ChartAccount $account) use ($cashSuffixes) {
                 $englishName = trim((string)($account->name_en ?: $account->name ?: ''));
                 $arabicName = trim((string)($account->name_ar ?: ''));
                 $name = $englishName;
@@ -722,7 +732,7 @@ class SafeController extends Controller
                     $name = $arabicName;
                 }
 
-                return [$account->id => trim($account->code.' - '.$name)];
+                return [$account->id => trim($account->code.' - '.$name).($cashSuffixes[(int)$account->id] ?? '')];
             })
             ->toArray();
     }

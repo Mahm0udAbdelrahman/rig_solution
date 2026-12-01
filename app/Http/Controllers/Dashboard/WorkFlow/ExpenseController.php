@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard\WorkFlow;
 
 use App\Http\Controllers\Controller;
 use App\Models\Organization\Employee;
+use App\Services\WorkFlow\CashLinkService;
 use App\Models\WorkFlow\Accountant;
 use App\Models\WorkFlow\AccountantEntryLine;
 use App\Models\WorkFlow\Bank;
@@ -666,8 +667,19 @@ class ExpenseController extends Controller
             ]);
         }
 
+        $paidFromSafe = !empty($payload['entry_lines'])
+            ? app(CashLinkService::class)->detectSafeFromEntryLines($payload['entry_lines'])
+            : null;
+        if ($bank && $paidFromSafe && strtoupper(trim((string)$bank->currency)) !== strtoupper(trim((string)$paidFromSafe->currency))) {
+            throw ValidationException::withMessages([
+                'entry_lines' => 'The bank and the safe in the credit lines use different currencies.',
+            ]);
+        }
+
         if ($bank && trim((string)$bank->currency) !== '') {
             $payload['currency'] = trim((string)$bank->currency);
+        } elseif ($paidFromSafe && trim((string)$paidFromSafe->currency) !== '') {
+            $payload['currency'] = trim((string)$paidFromSafe->currency);
         } else {
             $payload['currency'] = $payload['currency'] ?: 'USD';
         }
@@ -983,6 +995,7 @@ class ExpenseController extends Controller
         $this->syncCurrencyWithSelectedBank($expense);
         $accountant = $this->syncAccountantEntryForExpense($expense);
         $this->syncBankTransactionForExpense($expense, $accountant);
+        app(CashLinkService::class)->syncSafeFromExpense($expense, $accountant);
     }
 
     private function syncCurrencyWithSelectedBank(Expense $expense): void
@@ -1184,6 +1197,8 @@ class ExpenseController extends Controller
 
     private function unpostLinkedFinancialLinks(Expense $expense): void
     {
+        app(CashLinkService::class)->removeSafeFromExpense($expense);
+
         if (!empty($expense->payment_id)) {
             $payment = Payment::find($expense->payment_id);
             if ($payment && in_array((string)$payment->status, ['approved', 'received'], true)) {
