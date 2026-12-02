@@ -265,7 +265,7 @@ class CalibrationControlValveController extends Controller
             'imageurl' => $calibrationControlValve->job_request->code . '/' . $calibrationControlValve->code,
             'folder' => 'pdf/inspection/calibration/calibrationControlValve',
             'iso_number' => 'Form # RSE-RF-07 - ISSUE 07 / Jul 2023',
-            'page_number' => '1 of 2',
+            'page_number' => '1 of ' . count($calibrationControlValve->certificateTables()),
             'have_edit' => $have_edit->edited,
             'user_id_approved' => data_get($model, 'report.user_id_approved'),
             'for_approve_url' => data_get($model, 'report.id'),
@@ -363,7 +363,7 @@ class CalibrationControlValveController extends Controller
     }
 
     /**
-     * Charts of the certificate pages (test_chart: pressure tests, test_chart_2: valve travel): the uploaded image,
+     * Charts of the certificate pages (test_chart: linear valve table, test_chart_2: rotary valve table): the uploaded image,
      * removed when asked, otherwise the current one is kept.
      */
     private function withTestCharts(Request $request, array $data, ?Calibration $current = null): array

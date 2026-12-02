@@ -18,7 +18,9 @@
     @include('layouts.scripts.approve', ['table' => 'inspection_reports', 'id' => $model->report->id, 'issueUrl' => route('calibrationControlValve.issue', $model->id)])
 @endpush
 
-{{-- page 2 --}}
-@section('second_paper')
-	@include('layouts.inspection.calibration.partials.show.type8_page2')
-@endsection
+{{-- page 2: only when both the linear and the rotary valve tables are written in --}}
+@if(count($model->certificateTables()) > 1)
+	@section('second_paper')
+		@include('layouts.inspection.calibration.partials.show.type8_page2')
+	@endsection
+@endif

@@ -1,12 +1,11 @@
-<!-- type 8 Control Valve (RS-CAL-P11-F08, 2 pages) -->
+<!-- type 8 Control Valve (RS-CAL-P11-F08): linear and / or rotary valve table, one certificate page each -->
 @php
 	$isNew = !isset($model);
 	$CV = \App\Models\Inspection\Calibration\CalibrationControlValve::class;
 	$currentUnit = $isNew ? 'psi' : ($model->read_out_unit ?: 'psi');
 	$currentMedium = $isNew ? 'Air' : data_get($model, 'calibration_details.medium');
-	$currentResult = $isNew ? 'Passed' : (data_get($model, 'calibration_details.pressure_result') ?: 'Passed');
 	$currentFailSafe = $isNew ? $CV::FAIL_SAFE_ACTIONS[0] : data_get($model, 'calibration_details.fail_safe');
-	$charts = ['test_chart' => 'Pressure test chart (page 1)', 'test_chart_2' => 'Valve travel chart (page 2)'];
+	$charts = ['test_chart' => 'Linear valve chart', 'test_chart_2' => 'Rotary valve chart'];
 @endphp
 <style>
 	.cal-results th { background-color: #d9d9d9; color: #000; vertical-align: middle !important; font-size: .85rem; }
@@ -93,56 +92,12 @@
 
 	<div class="card">
 		<div class="card-body">
-			<h3>Page 1 — Hydrostatic &amp; Pneumatic Test</h3>
+			<h3>Test Methods &amp; Results</h3>
 			<div class="row mt-2">
 				<div class="col-12">
 					<div class="form-group mb-1">
-						{{ Form::label('calibration_method', 'Hydrostatic & Pneumatic Test Method') }}
+						{{ Form::label('calibration_method', 'Test Methods') }}
 						{{ Form::textarea('calibration_method', $isNew ? $CV::TEST_METHOD : null, ['class' => 'form-control', 'rows' => 2]) }}
-					</div>
-				</div>
-				<div class="col-12">
-					<table class="table table-bordered cal-results text-center mb-1">
-						<thead>
-							<tr>
-								<th>Test</th><th>Note</th><th>Test Pressure</th><th>Unit</th><th>Holding Time</th><th>Unit</th><th>Medium</th><th>Test Temp. (˚C)</th>
-							</tr>
-						</thead>
-						<tbody>
-							@foreach($CV::PRESSURE_TESTS as $i => [$label, $pressure, $unit, $holding, $holdingUnit, $medium])
-								@php [$name, $note] = array_pad(explode("\n", $label, 2), 2, ''); @endphp
-								<tr>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][name]", $isNew ? $name : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][note]", $isNew ? $note : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][pressure]", $isNew ? $pressure : null, ['class' => 'form-control cell-input', 'placeholder' => '...']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][unit]", $isNew ? $unit : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][holding]", $isNew ? $holding : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][holding_unit]", $isNew ? $holdingUnit : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][medium]", $isNew ? $medium : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[pressure_tests][$i][temperature]", null, ['class' => 'form-control cell-input', 'placeholder' => '...']) }}</td>
-								</tr>
-							@endforeach
-						</tbody>
-					</table>
-				</div>
-				<div class="col-12 col-sm-4">
-					<div class="form-group mb-1">
-						{{ Form::label('calibration_details[pressure_result]', 'Result') }}
-						{{ Form::select('calibration_details[pressure_result]', $CV::selectOptions($CV::RESULTS, $currentResult), $currentResult, ['class' => 'form-control cal-excel-list']) }}
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<div class="card">
-		<div class="card-body">
-			<h3>Page 2 — Functional &amp; Calibration Test</h3>
-			<div class="row mt-2">
-				<div class="col-12">
-					<div class="form-group mb-1">
-						{{ Form::label('calibration_details[functional_method]', 'Functional & Calibration Test Method') }}
-						{{ Form::textarea('calibration_details[functional_method]', $isNew ? $CV::FUNCTIONAL_METHOD : null, ['class' => 'form-control', 'rows' => 3]) }}
 					</div>
 				</div>
 				<div class="col-12 col-sm-4">
@@ -152,25 +107,56 @@
 					</div>
 				</div>
 				<div class="col-12">
-					<table class="table table-bordered cal-results text-center mb-1">
-						<thead>
-							<tr><th>Input Signal (PSI)</th><th>Position</th><th>Target Travel (%)</th><th>Open / Closed</th><th>Actual Travel (%)</th><th>Hysteresis (%)</th></tr>
-						</thead>
-						<tbody>
-							@foreach($CV::TRAVEL_POINTS as $i => [$signal, $position, $target, $state])
-								<tr>
-									<td>{{ Form::text("calibration_details[travel][$i][signal]", $isNew ? $signal : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[travel][$i][position]", $isNew ? $position : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[travel][$i][target]", $isNew ? $target : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[travel][$i][state]", $isNew ? $state : null, ['class' => 'form-control cell-input']) }}</td>
-									<td>{{ Form::text("calibration_details[travel][$i][actual]", null, ['class' => 'form-control cell-input', 'placeholder' => '...']) }}</td>
-									<td>{{ Form::text("calibration_details[travel][$i][hysteresis]", null, ['class' => 'form-control cell-input', 'placeholder' => '0.1']) }}</td>
-								</tr>
-							@endforeach
-						</tbody>
-					</table>
+					<p class="text-muted mb-0"><i class="la la-info-circle"></i> Fill the linear table, the rotary table or both. A table left without actual / hysteresis readings is hidden: one table gives a one-page certificate, both give two pages.</p>
 				</div>
 			</div>
+		</div>
+	</div>
+
+	<div class="card">
+		<div class="card-body">
+			<h3>Linear Valve Table (Target / Actual Travel %)</h3>
+			<table class="table table-bordered cal-results text-center mb-1 mt-1">
+				<thead>
+					<tr><th>Input Signal (PSI)</th><th>Position</th><th>Target Travel (%)</th><th>Fully Open / Close</th><th>Actual Travel (%)</th><th>Hysteresis (%)</th></tr>
+				</thead>
+				<tbody>
+					@foreach($CV::TRAVEL_POINTS as $i => [$signal, $position, $target, $state])
+						<tr>
+							<td>{{ Form::text("calibration_details[travel][$i][signal]", $isNew ? $signal : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[travel][$i][position]", $isNew ? $position : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[travel][$i][target]", $isNew ? $target : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[travel][$i][state]", $isNew ? $state : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[travel][$i][actual]", null, ['class' => 'form-control cell-input', 'placeholder' => '...']) }}</td>
+							<td>{{ Form::text("calibration_details[travel][$i][hysteresis]", null, ['class' => 'form-control cell-input', 'placeholder' => '0.1']) }}</td>
+						</tr>
+					@endforeach
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="card">
+		<div class="card-body">
+			<h3>Rotary Valve Table (Level / Actual Level °)</h3>
+			<table class="table table-bordered cal-results text-center mb-1 mt-1">
+				<thead>
+					<tr><th>Input Signal (PSI)</th><th>Duration Valve (%)</th><th>Level (°)</th><th>Fully Open / Close</th><th>Actual Level (°)</th><th>Hysteresis (%)</th></tr>
+				</thead>
+				<tbody>
+					@foreach($CV::ROTARY_POINTS as $i => [$signal, $duration, $level, $state])
+						@php $rotaryDefaults = $isNew || empty(data_get($model, 'calibration_details.rotary')); @endphp
+						<tr>
+							<td>{{ Form::text("calibration_details[rotary][$i][signal]", $rotaryDefaults ? $signal : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[rotary][$i][duration]", $rotaryDefaults ? $duration : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[rotary][$i][level]", $rotaryDefaults ? $level : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[rotary][$i][state]", $rotaryDefaults ? $state : null, ['class' => 'form-control cell-input']) }}</td>
+							<td>{{ Form::text("calibration_details[rotary][$i][actual]", null, ['class' => 'form-control cell-input', 'placeholder' => '...']) }}</td>
+							<td>{{ Form::text("calibration_details[rotary][$i][hysteresis]", null, ['class' => 'form-control cell-input', 'placeholder' => '0.1']) }}</td>
+						</tr>
+					@endforeach
+				</tbody>
+			</table>
 		</div>
 	</div>
 
