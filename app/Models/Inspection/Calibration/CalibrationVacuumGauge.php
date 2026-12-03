@@ -4,8 +4,8 @@ namespace App\Models\Inspection\Calibration;
 
 //		'TYPE_5' => 'Calibration Certificate (Pressure - Vacuum Gauge)',
 /**
- * Pressure - Vacuum Gauge certificate (RS-CAL-P11-F03): the Pressure Gauge certificate (page 1, pressure results)
- * plus a vacuum results page with its own calibration method, permissible error and expanded uncertainty.
+ * Pressure - Vacuum Gauge certificate (RS-CAL-P11-F03): the Pressure Gauge certificate with the pressure results and / or
+ * the vacuum results (own calibration method, permissible error and expanded uncertainty), one page per table written in.
  */
 class CalibrationVacuumGauge extends CalibrationPressureGauge
 {
@@ -30,6 +30,17 @@ class CalibrationVacuumGauge extends CalibrationPressureGauge
     public function getVacuumResultsAttribute(): array
     {
         return $this->resultsTable('vacuum_results');
+    }
+
+    /**
+     * Result tables printed on the certificate, in page order: 'results' (pressure) and / or 'vacuum_results'.
+     * A table nobody wrote in is hidden: one table -> one page, both -> two pages (none yet -> the pressure table).
+     */
+    public function certificateTables(): array
+    {
+        $tables = array_values(array_filter(self::RESULT_TABLES, fn ($key) => !empty($this->resultsTable($key)['rows'])));
+
+        return $tables ?: ['results'];
     }
 
 	public function setVacuumCalibrationMethodAttribute($value)

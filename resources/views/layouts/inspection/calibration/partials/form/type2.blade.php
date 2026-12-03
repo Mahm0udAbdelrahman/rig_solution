@@ -152,6 +152,9 @@
 			</div>
 		</div>
 	</div>
+	@if($pgVacuum)
+		<p class="text-muted mb-1"><i class="la la-info-circle"></i> Fill the pressure results, the vacuum results or both. A results table left empty is hidden: one table gives a one-page certificate, both give two pages.</p>
+	@endif
 	@foreach($resultTables as $table)
 	<div class="card js-pg-results" data-error-base="{{ $table['base'] }}" data-label="{{ $table['label'] }}">
 		<div class="card-body">

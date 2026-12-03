@@ -265,7 +265,7 @@ class CalibrationVacuumGaugeController extends Controller
             'imageurl' => $calibrationVacuumGauge->job_request->code . '/' . $calibrationVacuumGauge->code,
             'folder' => 'pdf/inspection/calibration/calibrationVacuumGauge',
             'iso_number' => 'Form # RSE-RF-07 - ISSUE 07 / Jul 2023',
-            'page_number' => '1 of 2',
+            'page_number' => '1 of ' . count($calibrationVacuumGauge->certificateTables()),
             'have_edit' => $have_edit->edited,
             'user_id_approved' => data_get($model, 'report.user_id_approved'),
             'for_approve_url' => data_get($model, 'report.id'),
