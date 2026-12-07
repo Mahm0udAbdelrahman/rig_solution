@@ -53,17 +53,7 @@ class JobRequestController extends Controller
 	      $done = [];
 	      foreach ($request->localbody as $key => $value)
 				{
-		        $last = JobRequest::orderBy('code', 'desc')->latest()->first();
-		        $last_id = "";
-		        if (!$last || !str_contains($last, substr(date('Y'), 1)))
-						{
-		          	$last_id = substr(date('Y'), 1).'-001';
-		        }
-						else
-						{
-								$last_id = (int)substr($last->code,4);
-								$last_id = substr(date('Y'), 1).'-'.str_pad($last_id+1, 3,'0',STR_PAD_LEFT);
-		        }
+		        $last_id = JobRequest::nextCode();
 		        $value['jcf']['code'] = $last_id;
 		        $value['jcf']['sync'] = 1;
 		        $store_job_request = JobRequest::create($value['jcf']);

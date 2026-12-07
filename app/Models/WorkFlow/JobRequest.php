@@ -202,4 +202,20 @@ class JobRequest extends Model
     //   	return $this->hasMany(ThroughExamination::class);
     // }
 
+    /**
+     * Next JCF code for the current year, e.g. "026-001", "026-999", "026-1000".
+     * Uses the numeric part of the code (not a text sort, where "026-999" > "026-1000").
+     */
+    public static function nextCode(): string
+    {
+        $prefix = substr(date('Y'), 1) . '-';
+
+        $max = (int) \DB::table((new static)->getTable())
+            ->where('code', 'like', $prefix . '%')
+            ->selectRaw('MAX(CAST(SUBSTRING(code, ?) AS UNSIGNED)) as max_no', [strlen($prefix) + 1])
+            ->value('max_no');
+
+        return $prefix . str_pad($max + 1, 3, '0', STR_PAD_LEFT);
+    }
+
 }

@@ -693,18 +693,7 @@ class JobRequestController extends Controller
 	        	$jcf_ref = 'cl'.$jcf_ref;
 	      }
 
-				$last = JobRequest::orderBy('code', 'desc')->latest()->first();
-				$last_id = "";
-				if (!$last || !str_contains($last, substr(date('Y'), 1)))
-				{
-						$last_id = substr(date('Y'), 1).'-001';
-				}
-				else
-				{
-						$last_id = (int)substr($last->code,4);
-						$new_id = $last_id+1;
-						$last_id = substr(date('Y'), 1).'-'.($new_id > 999 ? $new_id : str_pad($new_id, 3,'0',STR_PAD_LEFT));
-				}
+				$last_id = JobRequest::nextCode();
 
 	      $store_job_request = JobRequest::create([
 		        'code' => $last_id,
