@@ -20,7 +20,44 @@ class InspectionReportLifecycleService
             return false;
         }
 
+        $attributes = $this->followOwnerJobRequest($reportOwner, $report, $attributes);
+
         return $this->persistReport($report, $attributes);
+    }
+
+    /**
+     * When an edit moved the report's owner to another JCF, move its inspection
+     * report too and give it the next number of the new JCF; otherwise the owner
+     * lists under one JCF while the JCF overview shows it under the old one.
+     */
+    private function followOwnerJobRequest($reportOwner, InspectionReport $report, array $attributes): array
+    {
+        if (array_key_exists('job_request_id', $attributes)) {
+            return $attributes;
+        }
+
+        $ownerJobRequestId = (int) ($reportOwner->job_request_id ?? 0);
+        if ($ownerJobRequestId <= 0 || $ownerJobRequestId === (int) $report->job_request_id) {
+            return $attributes;
+        }
+
+        $attributes['job_request_id'] = $ownerJobRequestId;
+
+        // The caller already numbered the report for its new JCF (e.g. publishSubmit).
+        if (array_key_exists('code', $attributes)) {
+            return $attributes;
+        }
+
+        $isDuplicatedClone = stripos((string) $report->code, 'duplicated') !== false;
+        $nextCode = $this->resolveNextNaturalCode($ownerJobRequestId, (int) $report->id);
+        if ($nextCode === '') {
+            return $attributes;
+        }
+
+        $attributes['code'] = $isDuplicatedClone ? $nextCode . ' - Duplicated' : $nextCode;
+        $this->syncReportableCode((string) $report->reportable_type, (int) $report->reportable_id, $attributes['code']);
+
+        return $attributes;
     }
 
     public function persistReport(InspectionReport $report, array $attributes): bool
