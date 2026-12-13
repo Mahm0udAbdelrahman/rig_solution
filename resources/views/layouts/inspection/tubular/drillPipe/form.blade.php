@@ -71,7 +71,7 @@
                         <div class="form-group mb-0">
                             <div class="controls">
                                 {{ Form::label('job_request_id', 'JCF Number') }}
-                                @if(isset($model) && request()->routeIs('*.edit'))
+                                @if(isset($model) && request()->routeIs('*.edit', 'publish.*'))
                                     {{ Form::select('job_request_id', ['' => 'Select Value'] + $jobrequests->pluck('code', 'id')->toArray(), null, ['class' => 'form-control', 'id' => 'lcr_1', 'disabled']) }}
                                     {{ Form::hidden('job_request_id', $model->job_request_id) }}
                                 @else

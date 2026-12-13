@@ -18,7 +18,7 @@
                     <div class="form-group mb-0">
                         <div class="controls">
                             <label>JCF Number</label>
-                            <select class="form-control" id="lcr_1" name="lcr_1" required="" >
+                            <input type="hidden" name="lcr_1" value="{{$ultrasonic->job_request_id}}"><select class="form-control" id="lcr_1" name="lcr_1" required="" disabled>
                               @foreach($jobrequests as $jobrequest)
                                   <option value="{{$jobrequest->id}}"  @if($jobrequest->id === $ultrasonic->job_request_id) selected @endif>{{$jobrequest->code}}</option>
                               @endforeach																										</select>
