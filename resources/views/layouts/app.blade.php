@@ -292,6 +292,14 @@
   @yield('footer')
 
   <script src="{{asset('app-assets/vendors/js/extensions/toastr.min.js')}}"></script>
+  @if(session('error') && is_string(session('error')))
+  <script>
+    // an action that went back with an error (e.g. an Excel export that failed) says why
+    if (window.toastr) {
+      toastr.error(@json(session('error')), '', { positionClass: 'toast-top-right', timeOut: 8000 });
+    }
+  </script>
+  @endif
 
 
   <!-- BEGIN: Theme JS-->

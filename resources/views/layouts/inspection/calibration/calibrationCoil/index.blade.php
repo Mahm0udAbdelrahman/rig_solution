@@ -20,10 +20,13 @@
                                        class="table table-striped table-bordered dataex-fixh-responsive row-grouping">
                                     <thead>
                                     <tr>
-                                        <th>Code</th>
+                                        <th>Report No</th>
+                                        <th>Serial No</th>
+                                        <th>Description</th>
                                         <th>Client</th>
                                         <th>Department</th>
                                         <th>Work Location</th>
+                                        <th>Purchase Order</th>
                                         <th>Actions</th>
                                     </tr>
                                     </thead>
@@ -37,7 +40,7 @@
     </section>
 @endsection
 @if ($reports != 0)
-    @include('layouts.scripts.datatables', ['route' => 'calibrationCoil', 'columns' => ['code', 'client', 'client_department','deploc', 'action'],
+    @include('layouts.scripts.datatables', ['route' => 'calibrationCoil', 'columns' => ['code', 'serial_number', 'equipment_description', 'client', 'client_department', 'deploc', 'purchase_order', 'action'],
     'select_fields' => ['action' => ['' => 'ALL', 'upload' => 'Upload PDF', 'download' => 'Download PDF', 'publish' => 'Need to Publish']]])
 @endif
 

@@ -19,6 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class SafeController extends Controller
 {
+    use \App\Http\Controllers\Dashboard\WorkFlow\Concerns\FiltersCashTransactions;
+
     public $page_name = 'Safe';
 
     private const SAFE_STATUSES = ['draft', 'pending_approval', 'approved', 'rejected'];
@@ -151,12 +153,16 @@ class SafeController extends Controller
         return redirect()->route('safe.show', $safe->id)->with('success', $this->action_message(0, $this->page_name));
     }
 
-    public function show(Safe $safe)
+    public function show(Request $request, Safe $safe)
     {
         $this->recalculateBalance($safe);
         $safe->refresh();
 
-        $transactions = $safe->transactions()
+        $transactionFilters = $this->transactionFilters($request);
+        $transactionsQuery = $safe->transactions();
+        $this->applyTransactionFilters($transactionsQuery, $transactionFilters);
+
+        $transactions = $transactionsQuery
             ->with([
                 'jobRequest:id,code',
                 'payment:id,code',
@@ -174,6 +180,7 @@ class SafeController extends Controller
             'page_name' => $this->page_name,
             'safe' => $safe->load(['chartAccount']),
             'transactions' => $transactions,
+            'transaction_filters' => $transactionFilters,
             'posted_in_total' => $safe->transactions()->where('is_posted', 1)->where('direction', 'in')->sum('amount'),
             'posted_out_total' => $safe->transactions()->where('is_posted', 1)->where('direction', 'out')->sum('amount'),
             'pending_count' => $safe->transactions()->where('status', 'pending_approval')->count(),

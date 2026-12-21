@@ -284,7 +284,7 @@ class InspectionReportLifecycleServiceTest extends TestCase
         $this->assertNull($duplicateReport->user_id_approved);
     }
 
-    public function test_update_resets_approval_on_all_family_revisions(): void
+    public function test_update_resets_approval_of_the_edited_revision_only(): void
     {
         $service = app(InspectionReportLifecycleService::class);
 
@@ -317,9 +317,10 @@ class InspectionReportLifecycleServiceTest extends TestCase
         $report1->refresh();
         $report2->refresh();
 
-        $this->assertNull($report1->user_id_approved);
+        // the earlier approved REV stays approved (Approved filter); the edited REV waits for approval (Need Approve)
+        $this->assertSame(10, (int) $report1->user_id_approved);
+        $this->assertSame(1, (int) $report1->publish);
         $this->assertNull($report2->user_id_approved);
-        $this->assertNull($report1->publish);
         $this->assertNull($report2->publish);
     }
 }

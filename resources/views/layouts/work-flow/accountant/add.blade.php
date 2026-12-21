@@ -158,7 +158,7 @@
                                         @foreach(($initial_entry_lines ?? []) as $lineIndex => $entryLine)
                                             <tr data-line-row>
                                                 <td>
-                                                    <select class="form-control" name="entry_lines[{{ $lineIndex }}][chart_account_id]">
+                                                    <select class="form-control searchable-select" name="entry_lines[{{ $lineIndex }}][chart_account_id]">
                                                         <option value="">Select account</option>
                                                         @foreach(($chart_account_options ?? []) as $accountId => $accountLabel)
                                                             <option value="{{ $accountId }}" {{ (string)($entryLine['chart_account_id'] ?? '') === (string)$accountId ? 'selected' : '' }}>{{ $accountLabel }}</option>
@@ -298,12 +298,16 @@
         var row = document.createElement('tr');
         row.setAttribute('data-line-row', '1');
         row.innerHTML = '' +
-            '<td><select class="form-control" name="entry_lines[0][chart_account_id]">' + buildAccountOptionsHtml() + '</select></td>' +
+            '<td><select class="form-control searchable-select" name="entry_lines[0][chart_account_id]">' + buildAccountOptionsHtml() + '</select></td>' +
             '<td><select class="form-control" name="entry_lines[0][line_type]"><option value="debit">Debit</option><option value="credit">Credit</option></select></td>' +
             '<td><input type="text" class="form-control js-line-amount" name="entry_lines[0][amount]" placeholder="0.00"></td>' +
             '<td><input type="text" class="form-control" name="entry_lines[0][note]" placeholder="Optional"></td>' +
             '<td class="text-center align-middle"><button type="button" class="btn btn-sm btn-outline-danger js-remove-line">&times;</button></td>';
         body.appendChild(row);
+        // the account list of a new line gets the search box too
+        if (typeof window.enhanceSearchableSelect === 'function') {
+            window.enhanceSearchableSelect(row.querySelector('select[name*="[chart_account_id]"]'));
+        }
         renumberRows();
         recalcTotals();
     };

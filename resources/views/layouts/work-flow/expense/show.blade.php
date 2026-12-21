@@ -3,7 +3,8 @@
 @section('content')
 <section class="users-list-wrapper">
     @php
-        $canManageExpensePayment = auth()->user()->can('update', $expense) && auth()->user()->can('create', App\Models\WorkFlow\Payment::class);
+        // payments are not added from the expense page (Financial report 026-06-03: Bank, Bank Transaction and Payment removed)
+        $canManageExpensePayment = false;
         $existingPayment = $expense->payment;
         $quickPaymentDate = old(
             'payment_date',
@@ -45,11 +46,6 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <h4 class="card-title mb-0">Expense {{ $expense->code }}</h4>
             <div>
-                @if($canManageExpensePayment)
-                    <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#expense-quick-payment-modal">
-                        {{ $existingPayment ? 'Update Payment' : 'Add Payment' }}
-                    </button>
-                @endif
                 @can('update', $expense)
                     <a href="{{ route('expense.edit', $expense->id) }}" class="btn btn-sm btn-info">Edit</a>
                 @endcan
@@ -126,36 +122,6 @@
                                 </td>
                             </tr>
                         @endif
-                        <tr>
-                            <th>Bank</th>
-                            <td>
-                                @if($expense->bank)
-                                    <a href="{{ route('bank.show', $expense->bank->id) }}">{{ $expense->bank->code }} - {{ $expense->bank->bank_name }}</a>
-                                @else
-                                    -
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <th>Bank Transaction</th>
-                            <td>{{ optional($expense->bankTransaction)->code ?: '-' }}</td>
-                        </tr>
-                        <tr>
-                            <th>Payment</th>
-                            <td>
-                                @if($expense->payment)
-                                    <a href="{{ route('payment.show', $expense->payment->id) }}">{{ $expense->payment->code }}</a>
-                                    @if($canManageExpensePayment)
-                                        <button type="button" class="btn btn-sm btn-outline-primary ml-1" data-toggle="modal" data-target="#expense-quick-payment-modal">Update Here</button>
-                                    @endif
-                                @else
-                                    <span class="text-muted">No linked payment</span>
-                                    @if($canManageExpensePayment)
-                                        <button type="button" class="btn btn-sm btn-outline-primary ml-1" data-toggle="modal" data-target="#expense-quick-payment-modal">Add Now</button>
-                                    @endif
-                                @endif
-                            </td>
-                        </tr>
                         <tr>
                             <th>Accountant Entry</th>
                             <td>

@@ -53,9 +53,10 @@
 			<td colspan="2" rowspan="3" class="rh">Applied Pressure</td>
 			<td colspan="3" class="rh">Values of Reference Standard</td>
 			<td rowspan="2" class="rh">Mean Value<br>UUC</td>
-			<td rowspan="2" class="rh">Deviation (C - S)<br>Deviation (R - S)</td>
+			{{-- deviation gets two columns so each formula stays on one line; status needs one --}}
+			<td colspan="2" rowspan="2" class="rh" style="white-space: nowrap;">Deviation (C - S)<br>Deviation (R - S)</td>
 			<td colspan="2" rowspan="2" class="rh">Expanded Uncertainty</td>
-			<td colspan="2" rowspan="3" class="rh">Status</td>
+			<td rowspan="3" class="rh">Status</td>
 		</tr>
 		<tr style="height: {{ $pt(25.5) }}"><td colspan="3" class="val b pgx-mid">{{ $unit }}</td></tr>
 		<tr style="height: {{ $pt(25.5) }}">
@@ -63,7 +64,7 @@
 			<td class="val g15">2</td>
 			<td class="val g15">3</td>
 			<td class="aptos b c f20 pgx-mid g15">{{ $unit }}</td>
-			<td class="aptos b c f20 pgx-mid g15">{{ $unit }}</td>
+			<td colspan="2" class="aptos b c f20 pgx-mid g15">{{ $unit }}</td>
 			<td class="aptos b r f20 pgx-dark g15">±</td>
 			<td class="aptos b l f20 pgx-mid g15">{{ $unit }}</td>
 		</tr>
@@ -75,9 +76,9 @@
 					<td class="val">{{ trim((string) ($row['readings'][$i] ?? '')) }}</td>
 				@endforeach
 				<td class="val">{{ $calc::format($row['mean'], 1) }}</td>
-				<td class="val">{{ $key === 'set' ? '' : $calc::format($row['deviation'], 3) }}</td>
+				<td colspan="2" class="val">{{ $key === 'set' ? '' : $calc::format($row['deviation'], 3) }}</td>
 				<td colspan="2" class="val">{{ $key === 'set' ? '' : $calc::format($row['U'], 3) }}</td>
-				<td colspan="2" class="tnr c f18 b" style="{{ ($row['status'] ?? null) === 'Failed' ? 'color: #c00000;' : '' }}">{{ $row['status'] ?? '' }}</td>
+				<td class="tnr c f18 b" style="{{ ($row['status'] ?? null) === 'Failed' ? 'color: #c00000;' : '' }}">{{ $row['status'] ?? '' }}</td>
 			</tr>
 		@endforeach
 	</table>

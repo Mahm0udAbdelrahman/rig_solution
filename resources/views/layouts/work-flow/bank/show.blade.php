@@ -178,7 +178,9 @@
                 @endcan
 
                 <hr>
-                <h5 class="mb-1">Transactions (Latest 100)</h5>
+                <h5 class="mb-1">Transactions (Latest 100{{ !empty($transaction_filters) ? ' matching the filters' : '' }})</h5>
+                {{-- the filter boxes in the table header belong to this form --}}
+                <form id="tx-filter-form" method="GET" action="{{ url()->current() }}" class="d-none"></form>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered">
                         <thead>
@@ -196,6 +198,7 @@
                             <th>By</th>
                             <th>Action</th>
                         </tr>
+                        @include('layouts.work-flow._transaction-filters', ['filters' => $transaction_filters ?? []])
                         </thead>
                         <tbody>
                         @php
@@ -292,7 +295,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="text-center text-muted">No transactions.</td>
+                                <td colspan="12" class="text-center text-muted">{{ !empty($transaction_filters) ? 'No transactions match the filters.' : 'No transactions.' }}</td>
                             </tr>
                         @endforelse
                         </tbody>

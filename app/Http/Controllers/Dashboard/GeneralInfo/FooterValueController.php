@@ -85,6 +85,8 @@ class FooterValueController extends Controller
             'revision_no',
             'revision_date',
         ]);
+        // a field left empty is saved empty (the columns do not take NULL), e.g. no revision on a flow work footer
+        $data = array_map(fn ($value) => $value ?? '', $data);
         $footerValue->update($data);
         return response()->redirectToRoute('footer-values.index');
     }

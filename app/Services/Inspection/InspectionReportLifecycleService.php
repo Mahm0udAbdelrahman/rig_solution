@@ -77,7 +77,11 @@ class InspectionReportLifecycleService
             $attributes['user_id_approved'] = null;
             $attributes['publish'] = null;
 
-            $this->resetApprovalForReportFamily($report);
+            // With revisions an edit makes (or changes) a pending REV: the REVs approved before keep their approval, so the
+            // approved one stays in the Approved filter and only the new REV waits in Need Approve.
+            if (!$supportsRevisionWorkflow) {
+                $this->resetApprovalForReportFamily($report);
+            }
         }
 
         if ($isDuplicatedClone && ($reportableChanged || $editorStateChanged) && !$isPublishTransition) {

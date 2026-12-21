@@ -38,7 +38,7 @@
 		<tr style="height: {{ $pt(24) }}"><td colspan="11" class="sec">Test Method</td></tr>
 		<tr style="height: {{ $pt(36) }}">
 			<td colspan="2" class="labt">Based on Standard:</td>
-			<td colspan="9" class="verdana l f18">{{ $model->calibration_method ?: $model::TEST_METHOD }}</td>
+			<td colspan="9" class="verdana l f18">{!! nl2br(e(trim((string) ($model->calibration_method ?: $model::TEST_METHOD)))) !!}</td>
 		</tr>
 	</table>
 

@@ -97,7 +97,6 @@
 	</table>
 
 	@include('layouts.inspection.calibration.partials.show.certificate.text_block', ['title' => 'Uncertainity of  Measurement', 'text' => $model->statement, 'class' => 'abadi b l f16'])
-	<div class="tnr c f14" style="margin-top: 2px;">--------------------------------------------- End ---------------------------------------------</div>
 
 	@include('layouts.inspection.calibration.partials.show.certificate.signatures')
 

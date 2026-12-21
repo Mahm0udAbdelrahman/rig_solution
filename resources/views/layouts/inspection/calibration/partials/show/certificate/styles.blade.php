@@ -26,11 +26,11 @@
 	.pgx .hd { background: var(--g15); color: var(--mid); font-family: Abadi, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 13.6px; text-align: center; }
 	.pgx .rh { background: var(--g15); color: var(--dark); font-family: 'Aptos Display', Aptos, 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: 13.6px; text-align: center; line-height: 1.2; }
 	.pgx .val { font-family: Verdana, Geneva, sans-serif; font-size: 13.6px; text-align: center; }
-	/* header logos: always from the top left; bigger when only one is shown */
-	.pgx .logos { display: flex; justify-content: flex-start; align-items: flex-start; gap: 12px; height: 100%; text-align: left; }
-	.pgx .logos img { width: auto; max-width: 62%; object-fit: contain; object-position: left top; }
+	/* header logos: from the top left, centred on one line with each other; bigger when only one is shown */
+	.pgx .logos { display: flex; justify-content: flex-start; align-items: center; gap: 12px; text-align: left; }
+	.pgx .logos img { width: auto; max-width: 62%; object-fit: contain; object-position: left center; }
 	.pgx .logos img.first { height: 212px; }
-	.pgx .logos img.rig { height: 158px; margin-top: 6px; }
+	.pgx .logos img.rig { height: 158px; }
 	.pgx .logos.single img { max-width: 100%; height: 212px; margin-top: 0; }
 	/* stamp + QR wait for the PDF upload: hidden on screen, revealed in the captured PDF (see paper-v2 take_snap_shot) */
 	.pgx .stamp-on-upload { visibility: hidden; }

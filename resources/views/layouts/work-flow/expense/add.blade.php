@@ -59,13 +59,13 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-3 col-12">
+                        <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Category</label>
                                 <input type="text" name="category" class="form-control" value="{{ old('category', 'general') }}" placeholder="Travel, Accommodation, ...">
                             </div>
                         </div>
-                        <div class="col-md-3 col-12">
+                        <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Amount (auto from lines)</label>
                                 <input type="text" name="amount" class="form-control {{ $errors->has('amount') ? 'is-invalid' : '' }}" value="{{ old('amount') }}" placeholder="0.00" readonly>
@@ -74,7 +74,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-3 col-12">
+                        <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Currency</label>
                                 @php($currencyValue = strtoupper((string)old('currency', 'USD')))
@@ -83,16 +83,6 @@
                                     <option value="USD" {{ $currencyValue !== 'EGP' ? 'selected' : '' }}>USD - US Dollar</option>
                                 </select>
                                 @error('currency')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-12">
-                            <div class="form-group">
-                                <label>Status</label>
-                                <input type="text" class="form-control" value="Draft" readonly>
-                                <input type="hidden" name="status" value="draft">
-                                @error('status')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>

@@ -109,7 +109,7 @@
 				<div class="col-12 col-sm-8">
 					<div class="form-group mb-1">
 						{{ Form::label('calibration_method', 'Based on Standard') }}
-						{{ Form::text('calibration_method', $isNew ? $PT::TEST_METHOD : null, ['class' => 'form-control', 'placeholder' => $PT::TEST_METHOD]) }}
+						{{ Form::textarea('calibration_method', $isNew ? $PT::TEST_METHOD : null, ['class' => 'form-control', 'rows' => 2, 'placeholder' => $PT::TEST_METHOD]) }}
 					</div>
 				</div>
 				<div class="col-12 col-sm-4">

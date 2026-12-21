@@ -131,7 +131,7 @@
 						<div class="form-group mb-1">
 							@if($key === 'load')
 								{{ Form::label('calibration_method', 'Calibration Method') }}
-								{{ Form::text('calibration_method', $isNew ? $SB::LOAD_METHOD : null, ['class' => 'form-control']) }}
+								{{ Form::textarea('calibration_method', $isNew ? $SB::LOAD_METHOD : null, ['class' => 'form-control', 'rows' => 2]) }}
 							@else
 								{{ Form::label('calibration_details[displacement_method]', 'Calibration Method') }}
 								{{ Form::text('calibration_details[displacement_method]', $isNew ? $SB::DISPLACEMENT_METHOD : null, ['class' => 'form-control']) }}

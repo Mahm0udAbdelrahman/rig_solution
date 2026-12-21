@@ -7,6 +7,16 @@ use App\Models\GeneralInfo\InspectionLogo;
 trait HasInspectionLogo
 {
     /**
+     * Calibration certificates choose their own header logos (column certificate_logos, null = the Header Logos setting).
+     */
+    public function initializeHasInspectionLogo(): void
+    {
+        if (str_starts_with(static::class, 'App\\Models\\Inspection\\Calibration\\')) {
+            $this->mergeFillable(['certificate_logos']);
+        }
+    }
+
+    /**
      * Get the related Inspection Logo based on the current model.
      * 
      * @return string|bool
@@ -43,6 +53,12 @@ trait HasInspectionLogo
      */
     public function getInspectionCertificateLogosAttribute(): string
     {
+        // the choice made on this certificate wins over the setting of its report type
+        $own = $this->attributes['certificate_logos'] ?? null;
+        if ($own && isset(InspectionLogo::CERTIFICATE_LOGOS[$own])) {
+            return $own;
+        }
+
         $inspectionLogo = InspectionLogo::query()
             ->whereJsonContains('related_inspections', get_class($this))
             ->first();

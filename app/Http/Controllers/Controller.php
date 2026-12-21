@@ -318,7 +318,7 @@ class Controller extends BaseController
         $searchDataColumn = $this->resolveInspectionSearchColumn($query, $inspectionDataColumn, $table);
         $searchCodeColumn = $this->resolveInspectionSearchColumn($query, 'code', $table);
 
-        $query->where(function ($builder) use ($searchValue, $searchDataColumn, $searchCodeColumn) {
+        $query->where(function ($builder) use ($searchValue, $searchDataColumn, $searchCodeColumn, $table) {
             $hasSearchClause = false;
 
             if ($searchDataColumn !== null) {
@@ -331,6 +331,16 @@ class Controller extends BaseController
                     $builder->orWhere($searchCodeColumn, 'like', "%{$searchValue}%");
                 } else {
                     $builder->where($searchCodeColumn, 'like', "%{$searchValue}%");
+                }
+                $hasSearchClause = true;
+            }
+
+            // calibration certificates keep the serial no. in their own column
+            if ($table !== '' && Schema::hasColumn($table, 'serial_number')) {
+                if ($hasSearchClause) {
+                    $builder->orWhere($table . '.serial_number', 'like', "%{$searchValue}%");
+                } else {
+                    $builder->where($table . '.serial_number', 'like', "%{$searchValue}%");
                 }
                 $hasSearchClause = true;
             }
@@ -426,6 +436,9 @@ class Controller extends BaseController
             $query->whereHas('report', function ($reportQuery) use ($preset) {
                 $this->applyInspectionPresetToReportQuery($reportQuery, $preset);
             });
+            if ($preset === 'approved') {
+                $this->applyLatestApprovedRevisionConstraint($query);
+            }
             $this->applyInspectionRequestedOrdering($query);
             return;
         }
@@ -1078,6 +1091,37 @@ class Controller extends BaseController
                 ->whereColumn('newer_revisions.job_request_id', $table.'.job_request_id')
                 ->whereColumn('newer_revisions.code', $table.'.code')
                 ->whereColumn('newer_revisions.id', '>', $table.'.id');
+        });
+    }
+
+    /**
+     * Approved filter: one row per report no. — the latest approved REV; older approved REVs of the same report are left out.
+     */
+    protected function applyLatestApprovedRevisionConstraint($query): void
+    {
+        $model = method_exists($query, 'getModel') ? $query->getModel() : null;
+        if (!$model) {
+            return;
+        }
+        $table = (string) $model->getTable();
+        $morphClass = (string) $model->getMorphClass();
+        if (!\App\Support\InspectionRevisionWorkflow::supports($morphClass)
+            || !Schema::hasColumn($table, 'job_request_id')
+            || !Schema::hasColumn($table, 'code')) {
+            return;
+        }
+
+        $query->whereNotExists(function ($subQuery) use ($table, $morphClass) {
+            $subQuery->select(DB::raw(1))
+                ->from(DB::raw($table . ' as newer_approved'))
+                ->join('inspection_reports as newer_approved_report', function ($join) use ($morphClass) {
+                    $join->on('newer_approved_report.reportable_id', '=', 'newer_approved.id')
+                        ->where('newer_approved_report.reportable_type', '=', $morphClass);
+                })
+                ->whereColumn('newer_approved.job_request_id', $table . '.job_request_id')
+                ->whereColumn('newer_approved.code', $table . '.code')
+                ->whereColumn('newer_approved.id', '>', $table . '.id')
+                ->whereNotNull('newer_approved_report.user_id_approved');
         });
     }
 

@@ -10,6 +10,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FileManagerExcelExportService
@@ -73,19 +74,27 @@ class FileManagerExcelExportService
         ]);
     }
 
-    public function downloadUsingBuilder(string $filename, callable $builder): StreamedResponse
+    /**
+     * The workbook is written to a temporary file first and sent only when complete: a failure while writing it
+     * (e.g. memory, zip) is then an exception the caller can report, instead of a broken or empty download.
+     */
+    public function downloadUsingBuilder(string $filename, callable $builder): BinaryFileResponse
     {
-        $spreadsheet = new Spreadsheet();
-        $builder($spreadsheet);
+        $tempPath = tempnam(sys_get_temp_dir(), 'xlsx_');
+        if ($tempPath === false) {
+            throw new \RuntimeException('Unable to prepare a temporary workbook file.');
+        }
 
-        return response()->streamDownload(function () use ($spreadsheet) {
-            $writer = new Xlsx($spreadsheet);
-            $writer->save('php://output');
-            $spreadsheet->disconnectWorksheets();
-            unset($spreadsheet);
-        }, $filename, [
+        try {
+            $this->saveUsingBuilder($tempPath, $builder);
+        } catch (\Throwable $e) {
+            @unlink($tempPath);
+            throw $e;
+        }
+
+        return response()->download($tempPath, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+        ])->deleteFileAfterSend(true);
     }
 
     public function saveUsingBuilder(string $path, callable $builder): void

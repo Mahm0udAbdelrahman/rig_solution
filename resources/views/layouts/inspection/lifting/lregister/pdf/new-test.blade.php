@@ -75,6 +75,9 @@
                             </a>
                         </div>
                     </div>
+                @else
+                    {{-- the Excel file is made from the register data: available before the PDF is uploaded too --}}
+                    <a class="btn btn-success btn-print btn-lg ml-1" href="{{ route('lregister.exportExcel', $lregister->id) }}">Download Excel <i class="la la-file-excel-o mr-50"></i></a>
                 @endif
 
                 <button type="button" id="uploadpdf" class="btn btn-dark btn-print btn-lg">Upload / Update PDF <i class="la la-paper-plane-o"></i></button>

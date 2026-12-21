@@ -21,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 class BankController extends Controller
 {
+    use \App\Http\Controllers\Dashboard\WorkFlow\Concerns\FiltersCashTransactions;
+
     public $page_name = 'Bank';
 
     private const BANK_STATUSES = ['draft', 'pending_approval', 'approved', 'rejected'];
@@ -451,12 +453,16 @@ class BankController extends Controller
         return redirect()->route('bank.show', $bank->id)->with('success', $this->action_message(0, $this->page_name));
     }
 
-    public function show(Bank $bank)
+    public function show(Request $request, Bank $bank)
     {
         $this->recalculateBalance($bank);
         $bank->refresh();
 
-        $transactions = $bank->transactions()
+        $transactionFilters = $this->transactionFilters($request);
+        $transactionsQuery = $bank->transactions();
+        $this->applyTransactionFilters($transactionsQuery, $transactionFilters);
+
+        $transactions = $transactionsQuery
             ->with([
                 'jobRequest:id,code',
                 'payment:id,code',
@@ -474,6 +480,7 @@ class BankController extends Controller
             'page_name' => $this->page_name,
             'bank' => $bank->load(['chartAccount']),
             'transactions' => $transactions,
+            'transaction_filters' => $transactionFilters,
             'posted_in_total' => $bank->transactions()->where('is_posted', 1)->where('direction', 'in')->sum('amount'),
             'posted_out_total' => $bank->transactions()->where('is_posted', 1)->where('direction', 'out')->sum('amount'),
             'pending_count' => $bank->transactions()->where('status', 'pending_approval')->count(),

@@ -60,13 +60,13 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-3 col-12">
+                        <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Category</label>
                                 <input type="text" name="category" class="form-control" value="{{ old('category', $expense->category) }}">
                             </div>
                         </div>
-                        <div class="col-md-3 col-12">
+                        <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Amount (auto from lines)</label>
                                 <input type="text" name="amount" class="form-control {{ $errors->has('amount') ? 'is-invalid' : '' }}" value="{{ old('amount', number_format((float)$expense->amount, 2, '.', '')) }}" readonly>
@@ -75,50 +75,11 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-3 col-12">
+                        <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label>Currency</label>
                                 <input type="text" id="expense-currency" name="currency" class="form-control {{ $errors->has('currency') ? 'is-invalid' : '' }}" value="{{ old('currency', $expense->currency ?: 'USD') }}">
-                                <small id="expense-currency-hint" class="text-muted d-block mt-50">No bank selected: you can set currency manually.</small>
                                 @error('currency')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-12">
-                            <div class="form-group">
-                                <label>Status</label>
-                                @php($statusValue = old('status', $expense->status ?: 'draft'))
-                                <select class="form-control {{ $errors->has('status') ? 'is-invalid' : '' }}" name="status">
-                                    <option value="draft" {{ $statusValue === 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="pending_approval" {{ $statusValue === 'pending_approval' ? 'selected' : '' }}>Pending Approval</option>
-                                    <option value="approved" {{ $statusValue === 'approved' ? 'selected' : '' }}>Approved</option>
-                                    <option value="rejected" {{ $statusValue === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                </select>
-                                @error('status')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 col-12">
-                            <div class="form-group">
-                                <label>Bank Account (Optional)</label>
-                                <select class="form-control {{ $errors->has('bank_account_id') ? 'is-invalid' : '' }}" id="expense-bank-account" name="bank_account_id">
-                                    <option value="">No bank</option>
-                                    @foreach(($bank_options ?? []) as $bankId => $bankLabel)
-                                        <option
-                                            value="{{ $bankId }}"
-                                            data-currency="{{ $bank_currency_map[$bankId] ?? '' }}"
-                                            {{ (string)old('bank_account_id', $expense->bank_account_id) === (string)$bankId ? 'selected' : '' }}
-                                        >
-                                            {{ $bankLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('bank_account_id')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -142,7 +103,6 @@
                         </div>
                     </div>
 
-                    @include('layouts.work-flow.expense._already-paid-fields')
 
                     <div class="row">
                         <div class="col-12">

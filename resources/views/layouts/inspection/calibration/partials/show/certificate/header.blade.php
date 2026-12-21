@@ -3,12 +3,16 @@
     (one or two, in their order; EGAC + Rig Solution by default), at the top left | title, certificate no, issue date.
     The rows are taller than the sheet's: the space of the office address line (no longer printed) goes to the logos.
     @include('layouts.inspection.calibration.partials.show.certificate.header', ['model' => $model, 'code' => $code])
-    Optional 'title' (default CALIBRATION CERTIFICATE), e.g. TEST CERTIFICATE.
+    Optional 'title' (default CALIBRATION CERTIFICATE), e.g. TEST CERTIFICATE, and 'titleSize' (px, default by its length).
 --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
 	$logos = $cert::headerLogos($model);
 	$rowPoints = 64;
+	$title = $title ?? 'CALIBRATION CERTIFICATE';
+	// every title fills about the same width over the certificate no.: a short one (TEST CERTIFICATE) is set bigger,
+	// a long one (HYDROSTATIC TEST CERTIFICATE) smaller so it never runs out of the page
+	$titleSize = $titleSize ?? min(42, round(540 / (mb_strlen($title) * 0.68), 1));
 @endphp
 <table>
 	{!! $cert::colgroup() !!}
@@ -23,7 +27,7 @@
 		<td colspan="6"></td>
 	</tr>
 	<tr style="height: {{ $cert::rowHeight($rowPoints) }}">
-		<td colspan="6" class="aptos b c" style="font-size: 32.6px; color: #e26714; white-space: nowrap;">{{ $title ?? 'CALIBRATION CERTIFICATE' }}</td>
+		<td colspan="6" class="aptos b c" style="font-size: {{ $titleSize }}px; line-height: 1; color: #e26714; white-space: nowrap;">{{ $title }}</td>
 	</tr>
 	<tr style="height: {{ $cert::rowHeight($rowPoints) }}"><td colspan="6"></td></tr>
 	<tr style="height: {{ $cert::rowHeight($rowPoints) }}">

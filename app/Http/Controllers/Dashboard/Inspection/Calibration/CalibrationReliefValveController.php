@@ -89,6 +89,9 @@ class CalibrationReliefValveController extends Controller
                 }
                 return $report_code;
             })
+            ->addColumn('purchase_order', function ($row) {
+                return optional($row->job_request)->purchase_order;
+            })
             ->addColumn('deploc', function ($row) {
 
                 return $row->job_request->deploc;
@@ -104,12 +107,13 @@ class CalibrationReliefValveController extends Controller
                 }
 
                 if ($row->report->publish != NULL) {
-                    $btn .= '<a class="btn btn-dark mr-1" href="' . route('calibrationReliefValve.show', $row->id) . '">Open Report</a>';
-
                     // The PDF carries the stamp + QR: offer it only for an approved report whose PDF was uploaded
                     $pdfPath = 'pdf/inspection/calibration/calibrationReliefValve/' . $row->job_request->code . '/' . $row->code . '.pdf';
+                    // approved and its PDF uploaded: Download PDF only, otherwise Open Report
                     if (!empty($row->report->user_id_approved) && Storage::disk('public')->exists($pdfPath)) {
                         $btn .= '<a class="btn btn-secondary mr-1" target="_blank" href="' . Storage::url($pdfPath) . '">Download PDF</a>';
+                    } else {
+                        $btn .= '<a class="btn btn-dark mr-1" href="' . route('calibrationReliefValve.show', $row->id) . '">Open Report</a>';
                     }
 
                     if (Auth::user()->can('update', Calibration::find($row->id))  ) {
@@ -130,6 +134,11 @@ class CalibrationReliefValveController extends Controller
                     ->orWhereHas('job_request', function ($row) use (&$keyword) {
                         $row->where("code", "like", ["%{$keyword}%"]);
                     });
+            })
+            ->filterColumn('purchase_order', function ($query, $keyword) {
+                $query->whereHas('job_request', function ($row) use ($keyword) {
+                    $row->where('purchase_order', 'like', "%{$keyword}%");
+                });
             })
             ->filterColumn('deploc', function ($query, $keyword) {
                 $query->whereHas('job_request', function ($row) use (&$keyword) {

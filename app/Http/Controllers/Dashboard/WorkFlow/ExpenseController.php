@@ -687,7 +687,8 @@ class ExpenseController extends Controller
         if ($payload['currency'] === '') {
             $payload['currency'] = 'USD';
         }
-        $payload['status'] = $payload['status'] ?: 'draft';
+        // the forms no longer show a status: an edit keeps the expense's status (Submit / Approve / Reject change it)
+        $payload['status'] = $payload['status'] ?: ($expense ? ((string)$expense->status ?: 'draft') : 'draft');
         $payload['is_posted'] = (int)$request->boolean('is_posted', false);
         $payload['category'] = $payload['category'] ?? 'general';
         $payload['reference_no'] = $payload['reference_no'] ?? null;
@@ -777,10 +778,8 @@ class ExpenseController extends Controller
 
     private function syncInlineExpensePayment(Request $request, Expense $expense): void
     {
+        // the expense forms no longer have the "Already Paid?" switch: saving one never removes its linked payment
         if (!$request->boolean('already_paid')) {
-            if ((int)($expense->payment_id ?? 0) > 0) {
-                $this->cleanupLinkedPaymentBeforeDelete($expense);
-            }
             return;
         }
 

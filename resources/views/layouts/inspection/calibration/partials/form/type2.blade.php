@@ -145,8 +145,9 @@
 			<div class="row mt-2">
 				<div class="col-12">
 					<div class="form-group mb-1">
-						{{ Form::select('calibration_method', $methodOptions, $currentMethod, ['class' => 'form-control pg-excel-list js-pg-method', 'id' => 'pg_calibration_method']) }}
-						<small class="text-muted d-block mt-50 js-pg-method-text" style="white-space: pre-line;"></small>
+						{{-- the list fills the text with a standard method; the text can then be edited or added to --}}
+						{{ Form::select(null, ['' => 'Insert a standard method…'] + $methodOptions, null, ['class' => 'form-control pg-excel-list js-pg-method', 'id' => 'pg_calibration_method']) }}
+						{{ Form::textarea('calibration_method', $currentMethod, ['class' => 'form-control mt-50 js-pg-method-text', 'rows' => 3]) }}
 					</div>
 				</div>
 			</div>
@@ -164,8 +165,8 @@
 					<div class="col-12">
 						<div class="form-group mb-1">
 							{{ Form::label($table['method'], 'Calibration Method') }}
-							{{ Form::select($table['method'], $vacuumMethodOptions, $currentVacuumMethod, ['class' => 'form-control pg-excel-list js-pg-method']) }}
-							<small class="text-muted d-block mt-50 js-pg-method-text" style="white-space: pre-line;"></small>
+							{{ Form::select(null, ['' => 'Insert a standard method…'] + $vacuumMethodOptions, null, ['class' => 'form-control pg-excel-list js-pg-method']) }}
+							{{ Form::textarea($table['method'], $currentVacuumMethod, ['class' => 'form-control mt-50 js-pg-method-text', 'rows' => 3]) }}
 						</div>
 					</div>
 				@endisset
@@ -327,14 +328,14 @@
 		$(document).on('input', '.js-pg-error', function () { $(this).data('auto', false); refreshCorrections(); });
 		$(document).on('input change', '.js-pg-row [data-role="uuc"], .js-pg-row [data-role="rising"], .js-pg-row [data-role="falling"]', refreshCorrections);
 
-		function refreshMethodText() {
-			$('.js-pg-method').each(function () {
-				$(this).siblings('.js-pg-method-text').text($(this).val() || '');
-			});
-		}
-		$(document).on('change', '.js-pg-method', refreshMethodText);
+		// a standard method picked from the list replaces the (editable) calibration method text
+		$(document).on('change', '.js-pg-method', function () {
+			if ($(this).val()) {
+				$(this).siblings('.js-pg-method-text').val($(this).val());
+			}
+			$(this).val('');
+		});
 
-		refreshMethodText();
 		refreshUnit();
 		refreshPermissibleError(false);
 		refreshCorrections();

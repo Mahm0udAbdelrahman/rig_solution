@@ -364,7 +364,7 @@ class QutationController extends Controller
 		        'user_id_approved' => '',
 		        'hasPermission' => '',
 		        'mailcenter_compose_url' => route('mailCenter.compose.related', ['relatedType' => 'qutation', 'relatedId' => $qutation->id]),
-		        'iso_number' => 'Form # RSE-GF-02 - ISSUE 03 / Nov 2021',
+		        'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\Qutation::class, 'Form # RSE-GF-02 - ISSUE 03 / Nov 2021'),
 		        'page_number' => '1 of 1'
 	      ]);
     }

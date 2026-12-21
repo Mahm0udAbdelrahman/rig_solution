@@ -205,11 +205,20 @@
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationPressureGauge')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationPressureGauge' ? 'active' : '' }}" href="{{ route('calibrationPressureGauge.index') }}"><i class="la la-dashboard"></i><span data-i18n="All Items">Pressure Gauge</span></a></li>
                      @endcan
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationTorque')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationTorque' ? 'active' : '' }}" href="{{ route('calibrationTorque.index') }}"><i class="la la-rotate-right"></i><span data-i18n="All Items">Torque</span></a></li>
+                     @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationVacuumGauge')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationVacuumGauge' ? 'active' : '' }}" href="{{ route('calibrationVacuumGauge.index') }}"><i class="la la-dashboard"></i><span data-i18n="All Items">Pressure - Vacuum Gauge</span></a></li>
                      @endcan
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationWeightIndicator')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationWeightIndicator' ? 'active' : '' }}" href="{{ route('calibrationWeightIndicator.index') }}"><i class="la la-balance-scale"></i><span data-i18n="All Items">Weight Indicator Gauge</span></a></li>
+                     @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationReliefValve')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationReliefValve' ? 'active' : '' }}" href="{{ route('calibrationReliefValve.index') }}"><i class="la la-unlock-alt"></i><span data-i18n="All Items">Pressure Relief Valve</span></a></li>
+                     @endcan
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationPressureTest')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationPressureTest' ? 'active' : '' }}" href="{{ route('calibrationPressureTest.index') }}"><i class="la la-tachometer"></i><span data-i18n="All Items">Pressure Test</span></a></li>
                      @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationBreathingValve')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationBreathingValve' ? 'active' : '' }}" href="{{ route('calibrationBreathingValve.index') }}"><i class="la la-cloud"></i><span data-i18n="All Items">Breathing Valve</span></a></li>
@@ -220,29 +229,20 @@
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationSlewBend')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationSlewBend' ? 'active' : '' }}" href="{{ route('calibrationSlewBend.index') }}"><i class="la la-compress"></i><span data-i18n="All Items">Slew Bend Machine</span></a></li>
                      @endcan
-                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationCoil')
-                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationCoil' ? 'active' : '' }}" href="{{ route('calibrationCoil.index') }}"><i class="la la-magnet"></i><span data-i18n="All Items">Coil Verification</span></a></li>
-                     @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUtThickness')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationUtThickness' ? 'active' : '' }}" href="{{ route('calibrationUtThickness.index') }}"><i class="la la-arrows-h"></i><span data-i18n="All Items">UT Thickness Gauge</span></a></li>
                      @endcan
-                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationWeightIndicator')
-                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationWeightIndicator' ? 'active' : '' }}" href="{{ route('calibrationWeightIndicator.index') }}"><i class="la la-balance-scale"></i><span data-i18n="All Items">Weight Indicator Gauge</span></a></li>
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationCoil')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationCoil' ? 'active' : '' }}" href="{{ route('calibrationCoil.index') }}"><i class="la la-magnet"></i><span data-i18n="All Items">Coil Verification</span></a></li>
                      @endcan
-                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector')
-                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationFlawDetector' ? 'active' : '' }}" href="{{ route('calibrationFlawDetector.index') }}"><i class="la la-signal"></i><span data-i18n="All Items">Ultrasonic Flaw Detector</span></a></li>
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationYoke')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationYoke' ? 'active' : '' }}" href="{{ route('calibrationYoke.index') }}"><i class="la la-magnet"></i><span data-i18n="All Items">Yoke</span></a></li>
                      @endcan
                      @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUvLamp')
                      <li><a class="menu-item {{ Request::segment(4) === 'calibrationUvLamp' ? 'active' : '' }}" href="{{ route('calibrationUvLamp.index') }}"><i class="la la-lightbulb-o"></i><span data-i18n="All Items">UV Lamp</span></a></li>
                      @endcan
-                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationTorque')
-                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationTorque' ? 'active' : '' }}" href="{{ route('calibrationTorque.index') }}"><i class="la la-rotate-right"></i><span data-i18n="All Items">Torque</span></a></li>
-                     @endcan
-                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationPressureTest')
-                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationPressureTest' ? 'active' : '' }}" href="{{ route('calibrationPressureTest.index') }}"><i class="la la-tachometer"></i><span data-i18n="All Items">Pressure Test</span></a></li>
-                     @endcan
-                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationYoke')
-                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationYoke' ? 'active' : '' }}" href="{{ route('calibrationYoke.index') }}"><i class="la la-magnet"></i><span data-i18n="All Items">Yoke</span></a></li>
+                     @can('viewAny', 'App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector')
+                     <li><a class="menu-item {{ Request::segment(4) === 'calibrationFlawDetector' ? 'active' : '' }}" href="{{ route('calibrationFlawDetector.index') }}"><i class="la la-signal"></i><span data-i18n="All Items">Ultrasonic Flaw Detector</span></a></li>
                      @endcan
                  </ul>
                </li>
@@ -439,3 +439,27 @@
         </div>
     </div>
 <!-- END: Main Menu-->
+<style>
+  /* the pop-out sub menu of the side menu (e.g. Calibration) scrolls when it is longer than the screen */
+  .vertical-compact-menu .main-menu .main-menu-content > ul.menu-content.menu-popout {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+</style>
+<script>
+  // fit the pop-out sub menu to the visible screen so its last items can always be reached by scrolling
+  window.addEventListener('load', function () {
+    var fitPopout = function () {
+      document.querySelectorAll('.main-menu-content > ul.menu-content.menu-popout').forEach(function (popout) {
+        var top = popout.getBoundingClientRect().top;
+        popout.style.maxHeight = Math.max(160, window.innerHeight - top - 12) + 'px';
+      });
+    };
+    document.querySelectorAll('.main-menu .navigation > li').forEach(function (item) {
+      ['mouseenter', 'click'].forEach(function (type) {
+        item.addEventListener(type, function () { setTimeout(fitPopout, 30); });
+      });
+    });
+    window.addEventListener('resize', fitPopout);
+  });
+</script>

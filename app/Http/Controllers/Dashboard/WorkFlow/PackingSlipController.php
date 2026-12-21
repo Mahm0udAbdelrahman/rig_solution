@@ -330,7 +330,7 @@ class PackingSlipController extends Controller
 						'folder' => 'pdf/workflow/packingslip',
 						'user_id_approved' => '',
 						'hasPermission' => '',
-						'iso_number' => 'Form # RSE-GF-03 - ISSUE 04 / Nov 2021	',
+						'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\PackingSlip::class, 'Form # RSE-GF-03 - ISSUE 04 / Nov 2021'),
 						'page_number' => '1 of 1'
 				]);
     }
