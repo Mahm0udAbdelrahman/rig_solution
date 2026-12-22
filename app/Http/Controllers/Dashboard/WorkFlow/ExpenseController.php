@@ -681,17 +681,18 @@ class ExpenseController extends Controller
         } elseif ($paidFromSafe && trim((string)$paidFromSafe->currency) !== '') {
             $payload['currency'] = trim((string)$paidFromSafe->currency);
         } else {
-            $payload['currency'] = $payload['currency'] ?: 'USD';
+            $payload['currency'] = ($payload['currency'] ?? null) ?: 'USD';
         }
         $payload['currency'] = strtoupper(trim((string)$payload['currency']));
         if ($payload['currency'] === '') {
             $payload['currency'] = 'USD';
         }
         // the forms no longer show a status: an edit keeps the expense's status (Submit / Approve / Reject change it)
-        $payload['status'] = $payload['status'] ?: ($expense ? ((string)$expense->status ?: 'draft') : 'draft');
+        $payload['status'] = ($payload['status'] ?? null) ?: ($expense ? ((string)$expense->status ?: 'draft') : 'draft');
         $payload['is_posted'] = (int)$request->boolean('is_posted', false);
         $payload['category'] = $payload['category'] ?? 'general';
         $payload['reference_no'] = $payload['reference_no'] ?? null;
+        $payload['note'] = $payload['note'] ?? null;
         $payload['job_request_id'] = $payload['job_request_id'] ?? null;
         $payload['bank_account_id'] = $payload['bank_account_id'] ?? null;
 
