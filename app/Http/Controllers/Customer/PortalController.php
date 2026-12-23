@@ -546,6 +546,7 @@ class PortalController extends Controller
     private function customerPublishedReportsBaseQuery(string $scope): Builder
     {
         return InspectionReport::query()
+            ->latestRevision(true)
             ->whereNotNull('inspection_reports.publish')
             ->where('inspection_reports.publish', '!=', 0)
             ->whereNotNull('inspection_reports.reportable_type')

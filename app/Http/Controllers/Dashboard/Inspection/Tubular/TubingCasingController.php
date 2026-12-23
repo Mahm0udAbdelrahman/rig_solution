@@ -25,7 +25,7 @@ class TubingCasingController extends Controller
      */
     public function index()
     {
-        $reports = TubingCasing::count();
+        $reports = $this->countInspectionReports(TubingCasing::class);
         return view('layouts.inspection.tubular.tubingCasing.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 
@@ -34,13 +34,14 @@ class TubingCasingController extends Controller
 //        $t= TubingCasing::all()->first();
         $data = TubingCasing::query()
             ->has('report')
+            // latest REV of each report no.; every clone waiting for publish is a report of its own
             ->whereRaw(
-                'tubing_casings.id = (
+                '(tubing_casings.code LIKE "%Duplicated%" OR tubing_casings.id = (
                     SELECT MAX(tc2.id)
                     FROM tubing_casings tc2
                     WHERE tc2.job_request_id = tubing_casings.job_request_id
                       AND tc2.code = tubing_casings.code
-                )'
+                ))'
             )
             ->with(['job_request.client', 'job_request.supplier', 'job_request.clientDepartment', 'report'])
             ->withAggregate('job_request','code')

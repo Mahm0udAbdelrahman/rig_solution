@@ -36,9 +36,7 @@ class OverheadCraneController extends Controller
      */
     public function index()
     {
-        $overhead_cranes = OverheadCrane::query();
-        $this->applyPreferredInspectionFamilyRowConstraint($overhead_cranes, 'overhead_cranes', OverheadCrane::class);
-        $overhead_cranes = $overhead_cranes->count();
+        $overhead_cranes = $this->countInspectionReports(OverheadCrane::class);
         return view('layouts.inspection.lifting.overheadcrane.index', ['page_name' => $this->page_name('All', $this->page_name), 'overhead_cranes' => $overhead_cranes]);
     }
 
@@ -431,6 +429,14 @@ class OverheadCraneController extends Controller
 		{
 			$update = $overheadCrane->create($data);
 			$report_id = $update->id;
+			// the new revision gets its own copy of page 2: the approved one keeps its page
+			$overheadCrane2 = $overheadCrane->overheadcrane2;
+			if ($overheadCrane2) {
+				$newOverheadCrane2 = $overheadCrane2->replicate();
+				$newOverheadCrane2->overhead_crane_id = $update->id;
+				$newOverheadCrane2->save();
+				$overheadCrane2->copyReportEquipmentTo($newOverheadCrane2);
+			}
 			// the new revision keeps the additional equipment of the approved one (posted sections replace it below)
 			$overheadCrane->copyReportEquipmentTo($update);
 			$update->syncReportEquipment($request);

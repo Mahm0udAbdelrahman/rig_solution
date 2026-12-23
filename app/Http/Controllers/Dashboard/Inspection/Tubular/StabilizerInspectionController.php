@@ -26,7 +26,7 @@ class StabilizerInspectionController extends Controller
      */
     public function index()
     {
-        $reports = StabilizerInspection::count();
+        $reports = $this->countInspectionReports(StabilizerInspection::class);
         return view('layouts.inspection.tubular.stabilizerInspection.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

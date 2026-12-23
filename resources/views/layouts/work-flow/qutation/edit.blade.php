@@ -74,7 +74,7 @@
 																		<div class="card-content">
 																				<div class="card-body">
 																						<h6>Subject</h6>
-																						<input type="text" name="subject" class="form-control" placeholder="Qutation Subject" aria-invalid="false" required="" data-validation-required-message="This field is required" value="{{$qutation->subject}}">
+																						<input type="text" name="subject" class="form-control" placeholder="Quotation Subject" aria-invalid="false" required="" data-validation-required-message="This field is required" value="{{$qutation->subject}}">
 																				</div>
 																		</div>
 																</div>
@@ -124,7 +124,7 @@
 																																</tr>
 																														</thead>
 																														<tbody data-repeater-list="items">
-																																@foreach(json_decode($qutation->items) as $qutationitem)
+																																@foreach((json_decode($qutation->items) ?: []) as $qutationitem)
 																																		<tr data-repeater-item>
 																																				<td class="col-md-1">
 																																						<input type="text" placeholder="Code" name="icode" class="form-control icode text-center" value="{{$qutationitem->icode}}" style="padding: 0;">
@@ -184,7 +184,7 @@
 																						<div class="repeater">
 																								<h6>General Terms & Conditions</h6>
 																								<div data-repeater-list="terms">
-																										@foreach(json_decode($qutation->terms) as $term)
+																										@foreach((json_decode($qutation->terms) ?: []) as $term)
 																												<div data-repeater-item  class="row ">
 																														<div class="controls col-3">
 																																<input type="text" name="conditionname" class="form-control" placeholder="Condition Name" aria-invalid="false" value="{{$term->conditionname}}">
@@ -215,7 +215,7 @@
 																						<div class="repeater">
 																								<h6>Payment Terms & Methods</h6>
 																								<div data-repeater-list="payments">
-																										@foreach(json_decode($qutation->payment_method) as $method)
+																										@foreach((json_decode($qutation->payment_method) ?: []) as $method)
 																												<div data-repeater-item  class="row ">
 																														<div class="controls col-3">
 																																<input type="text" name="methodname" class="form-control" placeholder="Method Name" aria-invalid="false" value="{{$method->methodname}}">
@@ -295,6 +295,10 @@
 										dataType: "JSON",
 										beforeSend:function(){
 												$('#submit i').addClass('la la-refresh spinner');
+										},
+										error: function (xhr) {
+												$('#submit i').removeClass('la la-refresh spinner');
+												toastr.error(window.resolveInspectionAjaxErrorMessage(xhr, 'Unable to save. Please try again.'), '', { positionClass: 'toast-top-right', timeOut: 8000 });
 										},
 										success: function (data){
 												toastr.info('Good Job !', data.success, { positionClass: 'toast-bottom-left', "showMethod": "slideDown", "hideMethod": "slideUp", "progressBar": true, timeOut: 1000, fadeOut: 1000, onHidden: function () {

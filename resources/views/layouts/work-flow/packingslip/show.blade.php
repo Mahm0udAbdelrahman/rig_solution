@@ -26,7 +26,7 @@
 						<h5 class="mb-0 white text-bold-700">JCF Number</h5>
 				</div>
 				<div class="col-md-2 bg-dark border-dark">
-						<h5 class="mb-0 white text-bold-700">Qutation No.</h5>
+						<h5 class="mb-0 white text-bold-700">Quotation No.</h5>
 				</div>
 				<div class="col-md-2 bg-dark border-dark">
 						<h5 class="mb-0 white text-bold-700">Client P.O</h5>
@@ -75,7 +75,7 @@
 				</div>
 		</div>
 		@if($packingSlip->items != "null")
-				@foreach(json_decode($packingSlip->items) as $item)
+				@foreach((json_decode($packingSlip->items) ?: []) as $item)
 						<div class="row border-dark">
 								<div class="col-1 black middle text-16" style="border-right: 1px solid #000;">{{$item->itemcode}}</div>
 								<div class="col-8 black text-16 middle" style="height: 58px; border-right: 1px solid #000;">{{$item->itemdesc}}</div>
@@ -90,8 +90,8 @@
 								<div class="col-1 black middle text-16">{{$item->shippingqty}}</div>
 						</div>
 				@endforeach
-				@if(count(json_decode($packingSlip->items)) < 12)
-						@for($i = 12-count(json_decode($packingSlip->items)); $i > 0; $i--)
+				@if(count((json_decode($packingSlip->items) ?: [])) < 12)
+						@for($i = 12-count((json_decode($packingSlip->items) ?: [])); $i > 0; $i--)
 								<div class="row border-dark">
 										<div class="col-1 black middle text-16" style="border-right: 1px solid #000;" ><p class="text-center" style="position: absolute; margin: auto; left:0; right:0;"></p></div>
 										<div class="col-8 black text-16" style="height: 58px; border-right: 1px solid #000;"></div>

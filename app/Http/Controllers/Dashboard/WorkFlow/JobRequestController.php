@@ -910,6 +910,7 @@ class JobRequestController extends Controller
 				})->count();
 
 				$inspectionRows = $jobRequest->inspection_reports()
+						->latestRevision()
 						->latest()
 						->get()
 						->map(function ($inspectionReport) use ($jobRequest) {

@@ -78,7 +78,7 @@
 																				                        </tr>
 																			                      </thead>
 																			                      <tbody data-repeater-list="items">
-																																@foreach(json_decode($serviceTicket->services) as $service)
+																																@foreach((json_decode($serviceTicket->services) ?: []) as $service)
 																						                        <tr data-repeater-item>
 																							                          <td class="col-md-5">
 																						                            		<textarea class="form-control" name="descTextarea" rows="2" required="" data-validation-required-message="This field is required" placeholder="Service Description	" aria-invalid="false">{{$service->descTextarea}}</textarea>
@@ -197,6 +197,10 @@
 										dataType: "JSON",
 										beforeSend:function(){
 												$('#submit i').addClass('la la-refresh spinner');
+										},
+										error: function (xhr) {
+												$('#submit i').removeClass('la la-refresh spinner');
+												toastr.error(window.resolveInspectionAjaxErrorMessage(xhr, 'Unable to save. Please try again.'), '', { positionClass: 'toast-top-right', timeOut: 8000 });
 										},
 										success: function (data){
 												toastr.info('Good Job !', data.success, { positionClass: 'toast-bottom-left', "showMethod": "slideDown", "hideMethod": "slideUp", "progressBar": true, timeOut: 1000, fadeOut: 1000, onHidden: function () {

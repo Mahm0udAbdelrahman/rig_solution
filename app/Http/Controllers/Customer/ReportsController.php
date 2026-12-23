@@ -79,7 +79,8 @@ class ReportsController extends Controller
                 $query->where('client_department_id', Auth::id());
             }
         })
-        ->where('publish', '!=', NULL);
+        ->where('publish', '!=', NULL)
+        ->latestRevision(true);
         
         // Apply column-specific filters
         if (!empty($columnSearch)) {

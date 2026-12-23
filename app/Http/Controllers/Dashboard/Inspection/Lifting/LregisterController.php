@@ -44,7 +44,7 @@ class LregisterController extends Controller
      */
     public function index()
     {
-        $lregisters = Lregister::count();
+        $lregisters = $this->countInspectionReports(Lregister::class);
         return view('layouts.inspection.lifting.lregister.index', ['page_name' => $this->page_name('All', $this->page_name), 'lregisters' => $lregisters]);
 
     }//end index()
@@ -270,6 +270,7 @@ class LregisterController extends Controller
     public function show(Lregister $lregister)
     {
         $data = InspectionReport::query()
+            ->latestRevision()
             ->where('job_request_id', $lregister->job_request->id)
             ->where('reportable_type', 'not like', '%Ndt%')
             ->where('code', 'not like', '%Duplicated%')

@@ -42,9 +42,7 @@ class DefectController extends Controller
      */
     public function index()
     {
-        $defects = Defect::query();
-        $this->applyPreferredInspectionFamilyRowConstraint($defects, 'defects', Defect::class);
-        $defects = $defects->count();
+        $defects = $this->countInspectionReports(Defect::class);
         return view('layouts.inspection.lifting.defect.index', ['page_name' => $this->page_name('All', $this->page_name), 'defects' => $defects]);
     }
 

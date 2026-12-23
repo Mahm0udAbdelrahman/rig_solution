@@ -42,9 +42,7 @@ class CraneController extends Controller
 	 */
 	public function index()
 	{
-		$cranes = Crane::query();
-		$this->applyPreferredInspectionFamilyRowConstraint($cranes, 'cranes', Crane::class);
-		$cranes = $cranes->count();
+		$cranes = $this->countInspectionReports(Crane::class);
 		return view('layouts.inspection.lifting.crane.index', ['page_name' => $this->page_name('All', $this->page_name), 'cranes' => $cranes]);
 	}
 

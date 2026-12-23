@@ -26,7 +26,7 @@ class ReamerInspectionController extends Controller
      */
     public function index()
     {
-        $reports = ReamerInspection::count();
+        $reports = $this->countInspectionReports(ReamerInspection::class);
         return view('layouts.inspection.tubular.reamerInspection.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

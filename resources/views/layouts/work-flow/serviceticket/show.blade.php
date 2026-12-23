@@ -45,7 +45,7 @@
 						{{$serviceTicket->jobRequest->code}}
 				</div>
 				<div class="col-md-2 bg-dark border-dark">
-						<h5 class="mb-0 white text-bold-700">Qutation No.</h5>
+						<h5 class="mb-0 white text-bold-700">Quotation No.</h5>
 				</div>
 				<div class="col-md-2 border-dark black middle text-16">
 						@if($serviceTicket->jobRequest->qutation)
@@ -78,7 +78,7 @@
 						<h5 class="mb-0 white text-bold-700">Connection Type</h5>
 				</div>
 		</div>
-		@foreach(json_decode($serviceTicket->services) as $service)
+		@foreach((json_decode($serviceTicket->services) ?: []) as $service)
 				<div class="row border-dark">
 						<div class="col-7 black middle text-16" style="height: 58px; border-right: 1px solid #000;">{{$service->descTextarea}}</div>
 						<div class="col-1 black middle text-16 text-center" style=" border-right: 1px solid #000;" >
@@ -89,8 +89,8 @@
 						<div class="col-2 black middle text-16" >{{$service->ctype}}</div>
 				</div>
 		@endforeach
-		@if(count(json_decode($serviceTicket->services)) < 15)
-				@for($i = 15-count(json_decode($serviceTicket->services)); $i > 0; $i--)
+		@if(count((json_decode($serviceTicket->services) ?: [])) < 15)
+				@for($i = 15-count((json_decode($serviceTicket->services) ?: [])); $i > 0; $i--)
 						<div class="row border-dark">
 								<div class="col-7 black middle text-16" style="height: 58px; border-right: 1px solid #000;"></div>
 								<div class="col-1 black middle text-16" style=" border-right: 1px solid #000;" ></div>

@@ -160,6 +160,7 @@ class GenericRegisterReportWorksheetRenderer extends AbstractGenericInspectionWo
         // Fetch Data Items
         $jobRequestId = $model->job_request_id;
         $items = InspectionReport::query()
+            ->latestRevision()
             ->with(['reportable', 'job_request'])
             ->where('job_request_id', $jobRequestId)
             ->where('reportable_type', 'not like', '%Ndt%')
@@ -383,6 +384,7 @@ class GenericRegisterReportWorksheetRenderer extends AbstractGenericInspectionWo
             ->with(['job_request'])
             ->where('job_request_id', $jobRequestId)
             ->where('code', 'not like', '%Duplicated%')
+            ->whereHas('report', fn ($query) => $query->latestRevision())
             ->get();
 
         $currentRow = 6;

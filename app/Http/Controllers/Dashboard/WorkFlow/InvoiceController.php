@@ -454,7 +454,7 @@ class InvoiceController extends Controller
 
 											if (Auth::user()->can('update', Invoice::find($row->invoice_id)))
 											{
-													$btn .= '<a href="'.route('invoice.invoiceWithJobRequestNewEdit', $row->job_request_id).'" class="btn btn-icon btn-info mr-0"><i class="la la-pencil"></i></a>';
+													$btn .= '<a href="'.route('invoice.invoiceWithJobRequestNewEdit', ['jobRequest' => $row->job_request_id, 'invoice' => $row->invoice_id]).'" class="btn btn-icon btn-info mr-0"><i class="la la-pencil"></i></a>';
 											}
 
 											if (Auth::user()->can('delete', Invoice::find($row->invoice_id)))
@@ -560,6 +560,13 @@ class InvoiceController extends Controller
 
 		public function invoiceWithJobRequestNew(Request $request, JobRequest $jobRequest)
     {
+				$invoiceCompanyType = $request->get('invoice_company_type') ?: Invoice::$INVOICE_RSE_TYPE;
+				$existing = Invoice::where('job_request_id', $jobRequest->id)->where('invoice_company_type', $invoiceCompanyType)->first();
+				if ($existing)
+				{
+						return redirect()->route('invoice.show', $existing->id)->with('error', $this->documentExistsMessage($invoiceCompanyType.' '.$this->page_name, $existing));
+				}
+
 				$qutation = '';
 				if ($jobRequest->qutation)
 				{
@@ -570,7 +577,7 @@ class InvoiceController extends Controller
 						'job_request_id' => $jobRequest->id,
 						'job_request_code' => $jobRequest->code,
 						'qutation' => $qutation,
-						'invoice_company_type' => $request->get('invoice_company_type'),
+						'invoice_company_type' => $invoiceCompanyType,
 						'existing_payment' => null,
 						'linked_payment_count' => 0,
 						'bank_options' => $this->getBankOptions(),
@@ -586,6 +593,11 @@ class InvoiceController extends Controller
     public function store(Request $request)
     {
 			$invoiceCompanyType = $request->invoice_company_type ? $request->invoice_company_type : Invoice::$INVOICE_RSE_TYPE;
+			if ($existing = Invoice::where('job_request_id', (int) $request->csd)->where('invoice_company_type', $invoiceCompanyType)->first())
+			{
+					return $this->documentExistsResponse($invoiceCompanyType.' '.$this->page_name, $existing);
+			}
+
 			$last = Invoice::where('invoice_company_type', $invoiceCompanyType)->orderBy('code', 'desc')->latest()->first();
 			$last_id = "";
 			if (!$last || !str_contains($last->code, substr(date('Y'), 1)))
@@ -644,8 +656,8 @@ class InvoiceController extends Controller
 			        'cpo' => $request->cpo,
 			        'contract' => $contract,
 			        'job_request_id' => $request->csd,
-			        'items' => json_encode($request['items']),
-			        'terms' => json_encode($request['payments']),
+			        'items' => json_encode($request['items'] ?: []),
+			        'terms' => json_encode($request['payments'] ?: []),
 			        'sub_total' => $subTotal,
 			        'discount_type' => $discountType,
 			        'discount_value' => $discountValue,
@@ -680,21 +692,26 @@ class InvoiceController extends Controller
      */
     public function show(Invoice $invoice)
     {
+				// ?rev=n shows an earlier version of the document, read-only
+				$revision = app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forShow($invoice, 'invoice.show', 'pdf/workflow/invoice/'.$invoice->invoice_company_type, request('rev'));
+				$invoice = $revision['document'];
 				return view('layouts.work-flow.invoice.show', [
 		        'page_name' => $this->page_name,
-		        'page_text' => 'Invoice No. : '.$invoice->code,
+		        'page_text' => 'Invoice No. : '.$invoice->code.$revision['revision_label'],
 		        'invoice' => $invoice,
 		        'person_make_report' => '',
 		        'person_make_report_desc' => '',
 		        'report_created_at' => '',
 		        'esign' => '',
-		        'pdfurl' => 'storage/pdf/workflow/invoice/'.$invoice->invoice_company_type.'/'.$invoice->code.'.pdf',
+		        'pdfurl' => 'storage/pdf/workflow/invoice/'.$invoice->invoice_company_type.'/'.$revision['file_name'].'.pdf',
 		        'for_approve_url' => '',
-						'imageurl' => $invoice->code,
+						'imageurl' => $revision['file_name'],
+						'have_edit' => $revision['versions'],
+						'is_archived_revision' => $revision['is_archived'],
 		        'folder' => 'pdf/workflow/invoice/'. $invoice->invoice_company_type,
 		        'user_id_approved' => '',
 		        'hasPermission' => '',
-		        'mailcenter_compose_url' => route('mailCenter.compose.related', ['relatedType' => 'invoice', 'relatedId' => $invoice->id]),
+		        'mailcenter_compose_url' => $revision['is_archived'] ? null : route('mailCenter.compose.related', ['relatedType' => 'invoice', 'relatedId' => $invoice->id]),
 		        'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\Invoice::class, 'Form # RSE-GF-04 - ISSUE 06 / Nov 2021'),
 		        'page_number' => '1 of 1'
 	      ]);
@@ -707,14 +724,17 @@ class InvoiceController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-		public function invoiceWithJobRequestNewEdit(JobRequest $jobRequest)
+		public function invoiceWithJobRequestNewEdit(Request $request, JobRequest $jobRequest)
 		{
 				$qutation = '';
 				if ($jobRequest->qutation)
 				{
 					 $qutation = $jobRequest->qutation;
 				}
-				$invoice = $jobRequest->invoice;
+				// a JCF can have an RSE and an LTD invoice: open the one asked for, not the first of the JCF
+				$invoice = $request->filled('invoice')
+						? Invoice::where('job_request_id', $jobRequest->id)->findOrFail((int) $request->input('invoice'))
+						: $jobRequest->invoice;
 				return view('layouts.work-flow.invoice.edit', [
 					 'page_name' => $this->page_name(1, $this->page_name),
 					 'job_request_id' => $jobRequest->id,
@@ -766,12 +786,12 @@ class InvoiceController extends Controller
 				$withholdingAmount = round(($netSubTotal * $withholdingRate) / 100, 2);
 				$totalAmount = round(($netSubTotal + $taxAmount) - $withholdingAmount, 2);
 
-	      $update_invoice = DB::transaction(function () use ($request, $invoice, $contract, $subTotal, $discountType, $discountValue, $discountAmount, $taxAmount, $withholdingRate, $totalAmount) {
+	      app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->update($invoice, 'pdf/workflow/invoice/'.$invoice->invoice_company_type, Auth::id(), function () use ($request, $invoice, $contract, $subTotal, $discountType, $discountValue, $discountAmount, $taxAmount, $withholdingRate, $totalAmount) {
 						$updated = Invoice::where('id', $invoice->id)->update([
 			        'cpo' => $request->cpo,
 			        'contract' => $contract,
-			        'items' => json_encode($request['items']),
-			        'terms' => json_encode($request['payments']),
+			        'items' => json_encode($request['items'] ?: []),
+			        'terms' => json_encode($request['payments'] ?: []),
 			        'sub_total' => $subTotal,
 			        'discount_type' => $discountType,
 			        'discount_value' => $discountValue,
@@ -791,12 +811,9 @@ class InvoiceController extends Controller
 
 						return $updated;
 				});
-	      if ($update_invoice)
-				{
-		        return response()->json([
-		            'success' => $this->action_message(1, $this->page_name)
-		        ]);
-	      }
+	      return response()->json([
+	          'success' => $this->action_message(1, $this->page_name)
+	      ]);
     }
 
     /**
@@ -810,6 +827,7 @@ class InvoiceController extends Controller
 				$remove = $invoice->forceDelete();
 				if ($remove)
 				{
+						app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forget($invoice, 'pdf/workflow/invoice/'.$invoice->invoice_company_type);
 						DB::table('jcf_statuses')->where('job_request_id', $invoice->jobRequest->id)->update(['comment' => null]);
 						$pdf = 'invoice/'.$invoice->code.'.pdf';
 						$snap = 'images/invoice/'.$invoice->code;

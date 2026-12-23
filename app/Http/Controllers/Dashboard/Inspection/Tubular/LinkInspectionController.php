@@ -26,9 +26,7 @@ class LinkInspectionController extends Controller
      */
     public function index()
     {
-        $reports = LinkInspection::query();
-        $this->applyPreferredInspectionFamilyRowConstraint($reports, 'link_inspections', LinkInspection::class);
-        $reports = $reports->count();
+        $reports = $this->countInspectionReports(LinkInspection::class);
         return view('layouts.inspection.tubular.linkInspection.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

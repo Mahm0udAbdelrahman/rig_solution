@@ -35,7 +35,7 @@ class AttachedController extends Controller
      */
     public function index()
     {
-        $attacheds = Attached::count();
+        $attacheds = $this->countInspectionReports(Attached::class);
         return view('layouts.inspection.ndt.attached.index', ['page_name' => $this->page_name('All', $this->page_name), 'attacheds' => $attacheds]);
     }
 

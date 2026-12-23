@@ -100,7 +100,7 @@
             {{$serviceTicket->jobRequest->code}}
           </div>
           <div class="col-md-2 bg-dark border-dark">
-            <h5 class="mb-0 white text-bold-700">Qutation Number</h5>
+            <h5 class="mb-0 white text-bold-700">Quotation Number</h5>
           </div>
           <div class="col-md-2 border-dark black middle text-16">
             {{$serviceTicket->jobRequest->qutation->code}}

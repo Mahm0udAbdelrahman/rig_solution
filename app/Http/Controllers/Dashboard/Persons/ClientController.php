@@ -193,7 +193,8 @@ class ClientController extends Controller
             ->with([
                 'clientDepartment:id,name',
                 'inspection_reports' => function ($query) {
-                    $query->with(['job_request:id,code', 'reportable'])
+                    $query->latestRevision(true)
+                        ->with(['job_request:id,code', 'reportable'])
                         ->orderByDesc('updated_at');
                 },
                 'invoice.payments',

@@ -26,7 +26,7 @@ class DrawingInspectionController extends Controller
      */
     public function index()
     {
-        $reports = DrawingInspection::count();
+        $reports = $this->countInspectionReports(DrawingInspection::class);
         return view('layouts.inspection.ndt.drawingInspection.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

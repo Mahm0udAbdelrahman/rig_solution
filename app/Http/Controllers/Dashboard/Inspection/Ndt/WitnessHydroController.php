@@ -35,7 +35,7 @@ class WitnessHydroController extends Controller
      */
     public function index()
     {
-	      $witness_hydross = WitnessHydro::count();
+	      $witness_hydross = $this->countInspectionReports(WitnessHydro::class);
 	      return view('layouts.inspection.ndt.witnesshydro.index', ['page_name' => $this->page_name('All', $this->page_name), 'witness_hydross' => $witness_hydross]);
     }
 

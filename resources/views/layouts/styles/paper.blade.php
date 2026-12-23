@@ -146,7 +146,9 @@
 											<button type="button" id="print" class="btn btn-secondary btn-print btn-lg ml-1">Print Page <i class="la la-paper-plane-o mr-50"></i></button>
 											<a class="btn btn-primary btn-print btn-lg ml-1" target="_blank" href="{{ $downloadPdfUrl }}">Download <i class="la la-download mr-50"></i></a>
 										@endif
+										@if (empty($is_archived_revision))
 										<button type="button" id="uploadpdf" class="btn btn-dark btn-print btn-lg">Upload / Update PDF <i class="la la-paper-plane-o"></i></button>
+										@endif
 							      </div>
 						    </div>
 					  </div>

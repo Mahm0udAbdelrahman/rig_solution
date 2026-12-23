@@ -35,7 +35,7 @@ class SummaryController extends Controller
      */
     public function index()
     {
-        $summaries = Summary::count();
+        $summaries = $this->countInspectionReports(Summary::class);
         return view('layouts.inspection.ndt.summary.index', ['page_name' => $this->page_name('All', $this->page_name), 'summaries' => $summaries]);
     }
 

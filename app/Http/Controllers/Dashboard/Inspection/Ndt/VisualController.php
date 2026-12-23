@@ -36,7 +36,7 @@ class VisualController extends Controller
      */
     public function index()
     {
-        $visuals = Visual::count();
+        $visuals = $this->countInspectionReports(Visual::class);
         return view('layouts.inspection.ndt.visual.index', ['page_name' => $this->page_name('All', $this->page_name), 'visuals' => $visuals]);
     }
 

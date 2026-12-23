@@ -26,7 +26,7 @@ class DrillPipeController extends Controller
      */
     public function index()
     {
-        $reports = DrillPipe::count();
+        $reports = $this->countInspectionReports(DrillPipe::class);
         return view('layouts.inspection.tubular.drillPipe.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 
@@ -34,13 +34,14 @@ class DrillPipeController extends Controller
     {
         $data = DrillPipe::query()
             ->has('report')
+            // latest REV of each report no.; every clone waiting for publish is a report of its own
             ->whereRaw(
-                'drill_pipes.id = (
+                '(drill_pipes.code LIKE "%Duplicated%" OR drill_pipes.id = (
                     SELECT MAX(dp2.id)
                     FROM drill_pipes dp2
                     WHERE dp2.job_request_id = drill_pipes.job_request_id
                       AND dp2.code = drill_pipes.code
-                )'
+                ))'
             )
             ->with(['job_request.client', 'job_request.supplier', 'job_request.clientDepartment', 'report'])
             ->withAggregate('job_request','code')

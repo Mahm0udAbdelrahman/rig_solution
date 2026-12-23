@@ -77,7 +77,7 @@
                                         <div class="card-body">
                                             <h6>Subject</h6>
                                             <input type="text" name="subject" class="form-control"
-                                                   placeholder="Qutation Subject" aria-invalid="false" required=""
+                                                   placeholder="Quotation Subject" aria-invalid="false" required=""
                                                    data-validation-required-message="This field is required">
                                         </div>
                                     </div>
@@ -315,6 +315,10 @@
         dataType: "JSON",
         beforeSend: function () {
           $('#submit i').addClass('la la-refresh spinner');
+        },
+        error: function (xhr) {
+        		$('#submit i').removeClass('la la-refresh spinner');
+        		toastr.error(window.resolveInspectionAjaxErrorMessage(xhr, 'Unable to save. Please try again.'), '', { positionClass: 'toast-top-right', timeOut: 8000 });
         },
         success: function (data) {
           toastr.info('Good Job !', data.success, {

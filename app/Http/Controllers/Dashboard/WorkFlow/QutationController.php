@@ -26,7 +26,7 @@ use DB, DataTables, Storage;
 class QutationController extends Controller
 {
 
-		public $page_name = 'Qutation';
+		public $page_name = 'Quotation';
 
 		private function normalizeDateInput($value)
 		{
@@ -281,6 +281,11 @@ class QutationController extends Controller
     public function qutationWithJobRequest(JobRequest $jobRequest)
     {
       	$this->authorize('create', Qutation::class);
+				$existing = Qutation::where('job_request_id', $jobRequest->id)->first();
+				if ($existing)
+				{
+						return redirect()->route('qutation.show', $existing->id)->with('error', $this->documentExistsMessage('Quotation', $existing));
+				}
 
 				$jobRequestDeliveryPromise = '';
 				if ($jobRequest->jcf_status && $jobRequest->jcf_status->end_at) {
@@ -304,6 +309,11 @@ class QutationController extends Controller
      */
     public function store(Request $request)
     {
+			if ($existing = Qutation::where('job_request_id', (int) $request->csd)->first())
+			{
+					return $this->documentExistsResponse('Quotation', $existing);
+			}
+
 			$last = Qutation::orderBy('code', 'desc')->latest()->first();
 			$last_id = "";
 			if (!$last || !str_contains($last, substr(date('Y'), 1)))
@@ -322,9 +332,9 @@ class QutationController extends Controller
 	        'delivery' => $this->normalizeDateInput($request->deliverydate),
 	        'location' => $request->deliverylocation,
 	        'subject' => $request->subject,
-	        'payment_method' => json_encode($request['payments']),
-	        'terms' => json_encode($request['terms']),
-	        'items' => json_encode($request['items']),
+	        'payment_method' => json_encode($request['payments'] ?: []),
+	        'terms' => json_encode($request['terms'] ?: []),
+	        'items' => json_encode($request['items'] ?: []),
 	        'type' => $request->type,
 	        'creation_date' => $request->creation_date,
 	        'sync' => 0,
@@ -349,21 +359,26 @@ class QutationController extends Controller
      */
     public function show(Qutation $qutation)
     {
+				// ?rev=n shows an earlier version of the document, read-only
+				$revision = app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forShow($qutation, 'qutation.show', 'pdf/workflow/quotation', request('rev'));
+				$qutation = $revision['document'];
 				return view('layouts.work-flow.qutation.show', [
 		        'page_name' => $this->page_name,
-		        'page_text' => 'No. : '.$qutation->code,
+		        'page_text' => 'No. : '.$qutation->code.$revision['revision_label'],
 		        'qutation' => $qutation,
 		        'person_make_report' => '',
 		        'person_make_report_desc' => '',
 		        'report_created_at' => '',
 		        'esign' => '',
-		        'pdfurl' => 'storage/pdf/workflow/quotation/'.$qutation->code.'.pdf',
+		        'pdfurl' => 'storage/pdf/workflow/quotation/'.$revision['file_name'].'.pdf',
 		        'for_approve_url' => '',
-						'imageurl' => $qutation->code,
+						'imageurl' => $revision['file_name'],
+						'have_edit' => $revision['versions'],
+						'is_archived_revision' => $revision['is_archived'],
 		        'folder' => 'pdf/workflow/quotation',
 		        'user_id_approved' => '',
 		        'hasPermission' => '',
-		        'mailcenter_compose_url' => route('mailCenter.compose.related', ['relatedType' => 'qutation', 'relatedId' => $qutation->id]),
+		        'mailcenter_compose_url' => $revision['is_archived'] ? null : route('mailCenter.compose.related', ['relatedType' => 'qutation', 'relatedId' => $qutation->id]),
 		        'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\Qutation::class, 'Form # RSE-GF-02 - ISSUE 03 / Nov 2021'),
 		        'page_number' => '1 of 1'
 	      ]);
@@ -410,21 +425,19 @@ class QutationController extends Controller
      */
     public function update(Request $request, Qutation $qutation)
     {
-	      $update = Qutation::where('id', $qutation->id)->update([
+	      app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->update($qutation, 'pdf/workflow/quotation', Auth::id(), fn () => Qutation::where('id', $qutation->id)->update([
 		        'delivery' => $this->normalizeDateInput($request->deliverydate),
 		        'location' => $request->deliverylocation,
 		        'subject' => $request->subject,
-		        'payment_method' =>  json_encode($request['payments']),
-		        'terms' =>  json_encode($request['terms']),
-		        'items' => json_encode($request['items']),
+		        'payment_method' =>  json_encode($request['payments'] ?: []),
+		        'terms' =>  json_encode($request['terms'] ?: []),
+		        'items' => json_encode($request['items'] ?: []),
 		        'type' => $request->type,
                 'creation_date' => $request->creation_date,
+	      ]));
+	      return response()->json([
+	          'success' => $this->action_message(1, $this->page_name)
 	      ]);
-	      if($update){
-	        return response()->json([
-	            'success' => $this->action_message(1, $this->page_name)
-	        ]);
-	      }
     }
 
     /**
@@ -438,6 +451,7 @@ class QutationController extends Controller
 				$remove = $qutation->forceDelete();
 				if ($remove)
 				{
+						app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forget($qutation, 'pdf/workflow/quotation');
 						$pdf = 'pdf/workflow/quotation/'.$qutation->code.'.pdf';
 						$snap = 'images/pdf/workflow/quotation/'.$qutation->code;
 						$remove_snap_shots_pdf = $this->remove_snap_shots_pdf($pdf, $snap);

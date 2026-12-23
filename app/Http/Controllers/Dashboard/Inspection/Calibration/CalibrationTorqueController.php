@@ -27,7 +27,7 @@ class CalibrationTorqueController extends Controller
      */
     public function index()
     {
-        $reports = Calibration::count();
+        $reports = $this->countInspectionReports(Calibration::class);
         return view('layouts.inspection.calibration.calibrationTorque.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

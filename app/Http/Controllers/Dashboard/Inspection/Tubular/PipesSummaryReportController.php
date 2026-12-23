@@ -25,7 +25,7 @@ class PipesSummaryReportController extends Controller
      */
     public function index()
     {
-        $reports = PipesSummaryReport::count();
+        $reports = $this->countInspectionReports(PipesSummaryReport::class);
         return view('layouts.inspection.tubular.summary.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

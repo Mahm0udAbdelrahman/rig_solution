@@ -447,6 +447,23 @@
 						$dropdown.removeData('floatingDropdownActive');
 				}
 
+				// The open menu sits on <body>, outside the table: a redraw (search, filter, page) replaces the rows but would leave
+				// it on screen with the links of the old row, e.g. "Make Invoice" of another JCF. Close it with its row.
+				table.on('preDraw.dt draw.dt', function () {
+						dropdownCloseTimers.forEach(function (timer) { clearTimeout(timer); });
+						dropdownCloseTimers.clear();
+						$('.wf-floating-dropdown-menu').each(function () {
+								var $dropdown = $(this).data('parentDropdown');
+								if ($dropdown && $dropdown.length) {
+										cleanupFloatingDropdown($dropdown);
+										$dropdown.removeClass('show').find('.dropdown-menu').removeClass('show');
+										$dropdown.find('[data-toggle="dropdown"]').attr('aria-expanded', 'false');
+								} else {
+										$(this).remove();
+								}
+						});
+				});
+
 				$(document).on('mouseenter', '.listing-table-shell .dropdown, .listing-table-shell .btn-group', function () {
 						openDropdown($(this));
 				});

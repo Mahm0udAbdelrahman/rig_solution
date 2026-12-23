@@ -254,6 +254,11 @@ class PackingSlipController extends Controller
     public function packingSlipWithJobRequest(JobRequest $jobRequest)
     {
 	      $this->authorize('create', PackingSlip::class);
+				$existing = PackingSlip::where('job_request_id', $jobRequest->id)->first();
+				if ($existing)
+				{
+						return redirect()->route('packingSlip.show', $existing->id)->with('error', $this->documentExistsMessage('Packing Slip', $existing));
+				}
 				$jobRequestStatus = JcfStatus::where('job_request_id', $jobRequest->id)->first();
 				$prefillOrderDateRaw = optional($jobRequestStatus)->start_at ?: $jobRequest->contact_date;
 				$prefillShippingMethod = '';
@@ -282,6 +287,11 @@ class PackingSlipController extends Controller
      */
     public function store(Request $request)
     {
+				if ($existing = PackingSlip::where('job_request_id', (int) $request->csd)->first())
+				{
+						return $this->documentExistsResponse('Packing Slip', $existing);
+				}
+
 				$last = PackingSlip::orderBy('code', 'desc')->latest()->first();
 				$last_id = "";
 				if (!$last || !str_contains($last, substr(date('Y'), 1))){
@@ -297,7 +307,7 @@ class PackingSlipController extends Controller
 		        'po' => $request->po,
 		        'shppingmethods' => $request->shippingmethod,
 		        'orderdate' => $this->normalizeDateInput($request->from),
-		        'items' => json_encode($request['payments']),
+		        'items' => json_encode($request['payments'] ?: []),
 		        'notice' => $request->descTextarea,
 		        'user_id' => Auth::id(),
 		        'sync' => 0,
@@ -316,17 +326,22 @@ class PackingSlipController extends Controller
      */
     public function show(PackingSlip $packingSlip)
     {
+				// ?rev=n shows an earlier version of the document, read-only
+				$revision = app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forShow($packingSlip, 'packingSlip.show', 'pdf/workflow/packingslip', request('rev'));
+				$packingSlip = $revision['document'];
 				return view('layouts.work-flow.packingslip.show', [
 						'page_name' => $this->page_name,
-						'page_text' => 'No. : '.$packingSlip->code,
+						'page_text' => 'No. : '.$packingSlip->code.$revision['revision_label'],
 						'packingSlip' => $packingSlip,
 						'person_make_report' => '',
 						'person_make_report_desc' => '',
 						'report_created_at' => '',
 						'esign' => '',
-						'pdfurl' => 'storage/pdf/workflow/packingslip/'.$packingSlip->code.'.pdf',
+						'pdfurl' => 'storage/pdf/workflow/packingslip/'.$revision['file_name'].'.pdf',
 						'for_approve_url' => '',
-						'imageurl' => $packingSlip->code,
+						'imageurl' => $revision['file_name'],
+						'have_edit' => $revision['versions'],
+						'is_archived_revision' => $revision['is_archived'],
 						'folder' => 'pdf/workflow/packingslip',
 						'user_id_approved' => '',
 						'hasPermission' => '',
@@ -380,20 +395,17 @@ class PackingSlipController extends Controller
      */
     public function update(Request $request, PackingSlip $packingSlip)
     {
-      $update_packingSlip = PackingSlip::where('id', $packingSlip->id)->update([
+      app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->update($packingSlip, 'pdf/workflow/packingslip', Auth::id(), fn () => PackingSlip::where('id', $packingSlip->id)->update([
 	        'job_request_id' => $request->csd,
 	        'po' => $request->po,
 	        'shppingmethods' => $request->shippingmethod,
 	        'orderdate' => $this->normalizeDateInput($request->from),
-	        'items' => json_encode($request['payments']),
+	        'items' => json_encode($request['payments'] ?: []),
 	        'notice' => $request->descTextarea,
+      ]));
+      return response()->json([
+          'success' => $this->action_message(1, $this->page_name),
       ]);
-      if($update_packingSlip)
-			{
-	        return response()->json([
-	            'success' => $this->action_message(1, $this->page_name),
-	        ]);
-      }
     }
 
     /**
@@ -407,6 +419,7 @@ class PackingSlipController extends Controller
 				$remove = $packingSlip->forceDelete();
 				if ($remove)
 				{
+						app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forget($packingSlip, 'pdf/workflow/packingslip');
 						$pdf = 'pdf/workflow/packingslip/'.$packingSlip->code.'.pdf';
 						$snap = 'images/pdf/workflow/packingslip/'.$packingSlip->code;
 						$remove_snap_shots_pdf = $this->remove_snap_shots_pdf($pdf, $snap);

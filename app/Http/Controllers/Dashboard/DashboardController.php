@@ -324,7 +324,7 @@ class DashboardController extends Controller
             'banks' => $canViewBank ? Bank::count() : 0,
             'expenses' => $canViewExpense ? Expense::count() : 0,
             'file_manager' => $canViewFileManager ? FileManager::where('is_available', 1)->count() : 0,
-            'inspection_reports' => $canAccessInspection ? InspectionReport::count() : 0,
+            'inspection_reports' => $canAccessInspection ? InspectionReport::query()->latestRevision()->count() : 0,
         ];
 
         $jcfStates = [
@@ -462,7 +462,7 @@ class DashboardController extends Controller
         }
         if ($canViewQutation) {
             $kpiCards[] = [
-                'label' => 'Qutations',
+                'label' => 'Quotations',
                 'value' => $workflowCounts['qutations'],
                 'sub' => 'Quotation / Contract',
                 'url' => route('qutation.index'),
@@ -912,6 +912,7 @@ class DashboardController extends Controller
                 ->all();
 
             $approvedReportsBaseQuery = InspectionReport::query()
+                ->latestRevision()
                 ->whereNotNull('user_id_approved')
                 ->where('updated_at', '>=', $windowStartAt);
 

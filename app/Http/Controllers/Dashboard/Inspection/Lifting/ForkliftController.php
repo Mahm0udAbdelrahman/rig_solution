@@ -35,9 +35,7 @@ class ForkliftController extends Controller
      */
     public function index()
     {
-        $forklifts = Forklift::query();
-        $this->applyPreferredInspectionFamilyRowConstraint($forklifts, 'forklifts', Forklift::class);
-        $forklifts = $forklifts->count();
+        $forklifts = $this->countInspectionReports(Forklift::class);
         return view('layouts.inspection.lifting.forklift.index', [
             'page_name' => $this->page_name('All', $this->page_name),
             'forklifts' => $forklifts
@@ -456,7 +454,14 @@ class ForkliftController extends Controller
       if($isApprovedRevision)
       {
         $update = $forklift->create($data);
-        $update->forklift2()->save($forklift->forklift2);
+        // the new revision gets its own copy of page 2: the approved one keeps its page
+        $forklift2 = $forklift->forklift2;
+        if ($forklift2) {
+          $newForklift2 = $forklift2->replicate();
+          $newForklift2->forklift_id = $update->id;
+          $newForklift2->save();
+          $forklift2->copyReportEquipmentTo($newForklift2);
+        }
         $report_id = $update->id;
         // the new revision keeps the additional equipment of the approved one (posted sections replace it below)
         $forklift->copyReportEquipmentTo($update);

@@ -18,6 +18,8 @@ class Forklift2 extends Model
        'lfr2_1',
        'lfr2_2',
        'lfr2_3',
+       'lfr2_4',
+       'lfr2_5',
        'lfr2_6',
        'lfr2_7',
        'lfr2_8',
@@ -63,9 +65,10 @@ class Forklift2 extends Model
      }
 
      public function satisfactory($satisfactory){
-       if($satisfactory==='0'){
+       // nothing chosen (empty) prints nothing: only an explicit "1" is Not Satisfactory
+       if((string) $satisfactory === '0'){
          echo "Satisfactory";
-       }else{
+       }elseif((string) $satisfactory === '1'){
          echo "Not Satisfactory";
        }
      }

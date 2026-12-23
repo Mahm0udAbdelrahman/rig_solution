@@ -12,10 +12,10 @@
 						@can('create', 'App\Models\WorkFlow\Qutation')
 								@include('layouts.repeated.workflow-jcf-create-picker', [
 										'picker_id' => 'qutation-jcf-create',
-										'button_label' => 'Create New Qutation',
+										'button_label' => 'Create New Quotation',
 										'route_template' => route('qutation.qutationWithJobRequest', ['jobRequest' => '__ID__']),
-										'modal_title' => 'Create Qutation From JCF',
-										'empty_text' => 'No JCF is currently available to create a Qutation.',
+										'modal_title' => 'Create Quotation From JCF',
+										'empty_text' => 'No JCF is currently available to create a Quotation.',
 										'jcf_options' => $jcf_create_options ?? [],
 								])
 						@endcan

@@ -26,7 +26,7 @@ class DropObjectController extends Controller
      */
     public function index()
     {
-        $reports = DropObject::count();
+        $reports = $this->countInspectionReports(DropObject::class);
         return view('layouts.inspection.dropObject.dropObject.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

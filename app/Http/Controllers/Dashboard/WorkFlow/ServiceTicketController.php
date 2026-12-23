@@ -264,6 +264,11 @@ class ServiceTicketController extends Controller
     public function serviceTicketWithJobRequest(JobRequest $jobRequest)
     {
 	      $this->authorize('create', ServiceTicket::class);
+				$existing = ServiceTicket::where('job_request_id', $jobRequest->id)->first();
+				if ($existing)
+				{
+						return redirect()->route('serviceTicket.show', $existing->id)->with('error', $this->documentExistsMessage('Service Ticket', $existing));
+				}
 
 				$jobRequestLocation = $jobRequest->clientDepartment
 						? $jobRequest->clientDepartment->name . ' / ' . $jobRequest->deploc
@@ -295,6 +300,11 @@ class ServiceTicketController extends Controller
      */
     public function store(Request $request)
     {
+			if ($existing = ServiceTicket::where('job_request_id', (int) $request->csd)->first())
+			{
+					return $this->documentExistsResponse('Service Ticket', $existing);
+			}
+
 			$last = ServiceTicket::orderBy('code', 'desc')->latest()->first();
       $last_id = "";
       if (!$last || !str_contains($last, substr(date('Y'), 1))){
@@ -310,7 +320,7 @@ class ServiceTicketController extends Controller
 	        'start' => $this->normalizeDateInput($request->from),
 	        'end' => $this->normalizeDateInput($request->to),
 	        'job_request_id' => $request->csd,
-	        'services' => json_encode($request->items),
+	        'services' => json_encode($request->items ?: []),
 	        'notice' => $request->notice,
 	        'user_id' => Auth::id(),
 	        'sync' => 0,
@@ -334,21 +344,26 @@ class ServiceTicketController extends Controller
      */
     public function show(ServiceTicket $serviceTicket)
     {
+				// ?rev=n shows an earlier version of the document, read-only
+				$revision = app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forShow($serviceTicket, 'serviceTicket.show', 'pdf/workflow/serviceticket', request('rev'));
+				$serviceTicket = $revision['document'];
 				return view('layouts.work-flow.serviceticket.show', [
 						'page_name' => $this->page_name,
-						'page_text' => 'No. : '.$serviceTicket->code,
+						'page_text' => 'No. : '.$serviceTicket->code.$revision['revision_label'],
 						'serviceTicket' => $serviceTicket,
 						'person_make_report' => '',
 						'person_make_report_desc' => '',
 						'report_created_at' => '',
 						'esign' => '',
-						'pdfurl' => 'storage/pdf/workflow/serviceticket/'.$serviceTicket->code.'.pdf',
+						'pdfurl' => 'storage/pdf/workflow/serviceticket/'.$revision['file_name'].'.pdf',
 						'for_approve_url' => '',
-						'imageurl' => $serviceTicket->code,
+						'imageurl' => $revision['file_name'],
+						'have_edit' => $revision['versions'],
+						'is_archived_revision' => $revision['is_archived'],
 						'folder' => 'pdf/workflow/serviceticket',
 						'user_id_approved' => '',
 						'hasPermission' => '',
-						'mailcenter_compose_url' => route('mailCenter.compose.related', ['relatedType' => 'service_ticket', 'relatedId' => $serviceTicket->id]),
+						'mailcenter_compose_url' => $revision['is_archived'] ? null : route('mailCenter.compose.related', ['relatedType' => 'service_ticket', 'relatedId' => $serviceTicket->id]),
 						'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\ServiceTicket::class, 'Form # RSE-GF-05 - ISSUE 04 / Nov 2021'),
 						'page_number' => '1 of 1'
 				]);
@@ -410,14 +425,14 @@ class ServiceTicketController extends Controller
      */
     public function update(Request $request, ServiceTicket $serviceTicket)
     {
-        $update = ServiceTicket::where('id', $serviceTicket->id)->update([
+        app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->update($serviceTicket, 'pdf/workflow/serviceticket', Auth::id(), fn () => ServiceTicket::where('id', $serviceTicket->id)->update([
 	          'location' => $request->location,
 	          'start' => $this->normalizeDateInput($request->from),
 	          'end' => $this->normalizeDateInput($request->to),
 	          'job_request_id' => $request->csd,
-	          'services' => json_encode($request->items),
+	          'services' => json_encode($request->items ?: []),
 	          'notice' => $request->notice,
-        ]);
+        ]));
         return response()->json([
             'success' => $this->action_message(1, $this->page_name),
         ]);
@@ -434,6 +449,7 @@ class ServiceTicketController extends Controller
 				$remove = $serviceTicket->forceDelete();
 				if ($remove)
 				{
+						app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forget($serviceTicket, 'pdf/workflow/serviceticket');
 						$pdf = 'pdf/workflow/serviceticket/'.$serviceTicket->code.'.pdf';
 						$snap = 'images/pdf/workflow/serviceticket/'.$serviceTicket->code;
 						$remove_snap_shots_pdf = $this->remove_snap_shots_pdf($pdf, $snap);

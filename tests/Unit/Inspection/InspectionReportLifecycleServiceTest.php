@@ -293,7 +293,7 @@ class InspectionReportLifecycleServiceTest extends TestCase
             'job_request_id' => 99,
             'code' => '001',
             'status' => 1,
-            'publish' => 1,
+            'publish' => null,
             'user_id' => 1,
             'sync' => 1,
             'user_id_approved' => 10,
@@ -304,11 +304,14 @@ class InspectionReportLifecycleServiceTest extends TestCase
             'job_request_id' => 99,
             'code' => '001',
             'status' => 1,
-            'publish' => 1,
+            'publish' => null,
             'user_id' => 1,
             'sync' => 1,
             'user_id_approved' => 10,
         ]);
+
+        // the model refuses publish = 1 (only the PDF upload sets it)
+        DB::table('inspection_reports')->whereIn('id', [$report1->id, $report2->id])->update(['publish' => 1]);
 
         $service->persistForOwner($owner2, [
             'user_id_edit' => 5,

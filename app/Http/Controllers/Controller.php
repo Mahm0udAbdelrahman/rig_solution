@@ -83,6 +83,21 @@ class Controller extends BaseController
 		return $message;
 	}
 
+    /** A JCF has one quotation, packing slip and service ticket, and one invoice per company (RSE / LTD). */
+    protected function documentExistsMessage(string $documentName, $existing): string
+    {
+        $jobCode = (string) data_get($existing, 'jobRequest.code');
+
+        return 'JCF ' . $jobCode . ' already has ' . $documentName . ' ' . $existing->code . '. Edit it, or choose another JCF.';
+    }
+
+    protected function documentExistsResponse(string $documentName, $existing)
+    {
+        $message = $this->documentExistsMessage($documentName, $existing);
+
+        return response()->json(['message' => $message, 'errors' => ['csd' => [$message]]], 422);
+    }
+
     protected function storageUrlWithVersion(string $path): string
     {
         $normalizedPath = ltrim($path, '/');
@@ -150,7 +165,7 @@ class Controller extends BaseController
         if (is_string($reportClass) && class_exists($reportClass) && $jobRequestId > 0 && $currentCode !== '') {
             $select_report = $reportClass::query()
                 ->select('id', 'created_at')
-                ->with('report.user.employee')
+                ->with(['report.user.employee', 'report.editor.employee'])
                 ->where('job_request_id', $jobRequestId);
 
             $this->applyInspectionCodeFamilyConstraint($select_report, $currentCode);
@@ -199,7 +214,10 @@ class Controller extends BaseController
                 'id' => $report_data->id,
                 'route' => $currentRouteName ? route($currentRouteName, $report_data->id) : '#',
                 'edit_at' => optional($report_data->created_at)->toDateString() ?? '',
-                'edit_by' => (string) data_get($inspectionReport, 'user.employee.name', ''),
+                // the first version is by its creator; a later one is by the user who edited it
+                'edit_by' => (string) (count($have_edit->edited) > 0
+                    ? data_get($inspectionReport, 'editor.employee.name', data_get($inspectionReport, 'user.employee.name', ''))
+                    : data_get($inspectionReport, 'user.employee.name', '')),
                 'approved' => (bool) data_get($inspectionReport, 'user_id_approved'),
                 'version_label' => $versionLabel,
             ];
@@ -365,14 +383,19 @@ class Controller extends BaseController
         if (!in_array($preset, ['approved', 'unapproved', 'need_publish', 'published', 'unpublished'], true)) {
             $model = method_exists($query, 'getModel') ? $query->getModel() : null;
             $table = $model && method_exists($model, 'getTable') ? (string) $model->getTable() : '';
-            if ($table !== '') {
+            if ($table === 'inspection_reports') {
+                InspectionReport::applyLatestRevision($query);
+            } elseif ($table !== '') {
                 $this->applyLatestInspectionFamilyRowConstraint($query, $table);
             }
             $this->applyInspectionRequestedOrdering($query);
             return;
         }
 
+        // A report no. is in one filter only, by its latest REV: while a new REV waits for approval the report is in
+        // Need Approve, and it goes back to Approved when that REV is approved.
         if ($this->queryJoinsInspectionReportsTable($query)) {
+            InspectionReport::applyLatestRevision($query);
             if ($preset === 'approved') {
                 $this->applyApprovedConstraint($query, 'inspection_reports');
                 $this->applyInspectionRequestedOrdering($query);
@@ -403,6 +426,7 @@ class Controller extends BaseController
         }
 
         if ($this->queryTargetsInspectionReportsTable($query)) {
+            InspectionReport::applyLatestRevision($query);
             if ($preset === 'approved') {
                 $this->applyApprovedConstraint($query);
                 $this->applyInspectionRequestedOrdering($query);
@@ -435,10 +459,8 @@ class Controller extends BaseController
         if (method_exists($query, 'whereHas') && $this->queryModelHasInspectionReportRelation($query)) {
             $query->whereHas('report', function ($reportQuery) use ($preset) {
                 $this->applyInspectionPresetToReportQuery($reportQuery, $preset);
+                InspectionReport::applyLatestRevision($reportQuery);
             });
-            if ($preset === 'approved') {
-                $this->applyLatestApprovedRevisionConstraint($query);
-            }
             $this->applyInspectionRequestedOrdering($query);
             return;
         }
@@ -1090,39 +1112,19 @@ class Controller extends BaseController
                 ->from(DB::raw($table.' as newer_revisions'))
                 ->whereColumn('newer_revisions.job_request_id', $table.'.job_request_id')
                 ->whereColumn('newer_revisions.code', $table.'.code')
-                ->whereColumn('newer_revisions.id', '>', $table.'.id');
+                ->whereColumn('newer_revisions.id', '>', $table.'.id')
+                // each clone waiting for publish is a report of its own
+                ->where('newer_revisions.code', 'not like', '%Duplicated%');
         });
     }
 
-    /**
-     * Approved filter: one row per report no. — the latest approved REV; older approved REVs of the same report are left out.
-     */
-    protected function applyLatestApprovedRevisionConstraint($query): void
+    /** Number shown on the report list pages: one per report no., not one per REV (same rule as the lists). */
+    protected function countInspectionReports(string $reportableType): int
     {
-        $model = method_exists($query, 'getModel') ? $query->getModel() : null;
-        if (!$model) {
-            return;
-        }
-        $table = (string) $model->getTable();
-        $morphClass = (string) $model->getMorphClass();
-        if (!\App\Support\InspectionRevisionWorkflow::supports($morphClass)
-            || !Schema::hasColumn($table, 'job_request_id')
-            || !Schema::hasColumn($table, 'code')) {
-            return;
-        }
-
-        $query->whereNotExists(function ($subQuery) use ($table, $morphClass) {
-            $subQuery->select(DB::raw(1))
-                ->from(DB::raw($table . ' as newer_approved'))
-                ->join('inspection_reports as newer_approved_report', function ($join) use ($morphClass) {
-                    $join->on('newer_approved_report.reportable_id', '=', 'newer_approved.id')
-                        ->where('newer_approved_report.reportable_type', '=', $morphClass);
-                })
-                ->whereColumn('newer_approved.job_request_id', $table . '.job_request_id')
-                ->whereColumn('newer_approved.code', $table . '.code')
-                ->whereColumn('newer_approved.id', '>', $table . '.id')
-                ->whereNotNull('newer_approved_report.user_id_approved');
-        });
+        return InspectionReport::query()
+            ->where('reportable_type', $reportableType)
+            ->latestRevision()
+            ->count();
     }
 
     protected function applyPreferredInspectionFamilyRowConstraint($query, string $table, string $reportableType): void
@@ -1145,6 +1147,11 @@ class Controller extends BaseController
 
         if ($showDuplicatedRows || $showNaturalRowsOnly) {
             $query->where($table . '.code', $codeOperator, $codePattern);
+        }
+
+        // each clone waiting for publish is a report of its own: none of them is hidden
+        if ($showDuplicatedRows) {
+            return;
         }
 
         $query->whereNotExists(function ($subQuery) use ($table, $showDuplicatedRows, $showNaturalRowsOnly, $codeOperator, $codePattern) {
@@ -1328,7 +1335,8 @@ class Controller extends BaseController
             $btn .= '<a href="' . route($publishRoute, $modelId) . '" class="btn btn-icon btn-info mr-1">Publish</a>';
         }
 
-        if ($editRoute !== null && $record && auth()->user()->can('update', $record)) {
+        // a clone waiting for publish is edited on its publish page only
+        if (!$isDuplicatedRevision && $editRoute !== null && $record && auth()->user()->can('update', $record)) {
             $btn .= '<a href="' . route($editRoute, $modelId) . '" class="btn btn-icon btn-info mr-1"><i class="la la-pencil"></i></a>';
         }
 
@@ -1364,7 +1372,8 @@ class Controller extends BaseController
             $btn .= '<a href="' . route($publishRoute, $modelId) . '" class="btn btn-icon btn-info mr-1">Publish</a>';
         }
 
-        if (auth()->user()->can('update', $record)) {
+        // a clone waiting for publish is edited on its publish page only
+        if (!$isDuplicatedRevision && auth()->user()->can('update', $record)) {
             $btn .= '<div class="btn-group mr-1">
                 <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown"><i class="la la-pencil"></i></button>
                 <div class="dropdown-menu">

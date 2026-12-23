@@ -35,7 +35,7 @@ class UltrasonicController extends Controller
      */
     public function index()
     {
-				$ultrasonics = Ultrasonic::count();
+				$ultrasonics = $this->countInspectionReports(Ultrasonic::class);
 	      return view('layouts.inspection.ndt.ultrasonic.index', ['page_name' => $this->page_name('All', $this->page_name), 'ultrasonics' => $ultrasonics]);
     }
 

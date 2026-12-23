@@ -33,7 +33,7 @@ class MpiptController extends Controller
      */
     public function index()
     {
-        $mpipts = Mpipt::count();
+        $mpipts = $this->countInspectionReports(Mpipt::class);
         return view('layouts.inspection.ndt.mpipt.index', ['page_name' => $this->page_name('All', $this->page_name), 'mpipts' => $mpipts]);
     }
 
@@ -49,7 +49,9 @@ class MpiptController extends Controller
             ->leftJoin('mpipts as latest_check', function ($join) {
                 $join->on('mpipts.job_request_id', '=', 'latest_check.job_request_id')
                     ->on('mpipts.code', '=', 'latest_check.code')
-                    ->on('mpipts.id', '<', 'latest_check.id');
+                    ->on('mpipts.id', '<', 'latest_check.id')
+                    // every clone waiting for publish is a report of its own
+                    ->where('latest_check.code', 'not like', '%Duplicated%');
             })
             ->whereNull('latest_check.id')
             ->join('job_requests', 'mpipts.job_request_id', '=', 'job_requests.id')

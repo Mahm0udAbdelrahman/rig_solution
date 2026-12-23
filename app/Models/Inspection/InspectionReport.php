@@ -85,6 +85,41 @@ class InspectionReport extends Model
         });
     }
 
+    /**
+     * One row per report no.: the latest REV only, so a report edited after approval is not listed or counted once per REV.
+     * Clones waiting for publish ("... - Duplicated") have no number of their own yet: each one stays a separate row.
+     *
+     * $publishedOnly: compare with published REVs only (customer side: the published REV stays visible while a newer one
+     * waits for approval).
+     */
+    public function scopeLatestRevision($query, bool $publishedOnly = false)
+    {
+        return self::applyLatestRevision($query, $publishedOnly);
+    }
+
+    /** Same as latestRevision(), for any query that has the inspection_reports table (joined, or its own). */
+    public static function applyLatestRevision($query, bool $publishedOnly = false)
+    {
+        return $query->whereNotExists(function ($newer) use ($publishedOnly) {
+            $newer->selectRaw('1')
+                ->from('inspection_reports as newer_revision')
+                ->whereColumn('newer_revision.reportable_type', 'inspection_reports.reportable_type')
+                ->whereColumn('newer_revision.job_request_id', 'inspection_reports.job_request_id')
+                ->whereColumn('newer_revision.code', 'inspection_reports.code')
+                ->whereColumn('newer_revision.id', '>', 'inspection_reports.id')
+                ->where('newer_revision.code', 'not like', '%Duplicated%');
+
+            if ($publishedOnly) {
+                $newer->whereNotNull('newer_revision.publish')->where('newer_revision.publish', '!=', 0);
+            }
+        });
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'user_id_edit');
+    }
+
     public function job_request()
     {
         return $this->belongsTo(JobRequest::class);

@@ -26,7 +26,7 @@ class PblController extends Controller
      */
     public function index()
     {
-        $reports = Pbl::count();
+        $reports = $this->countInspectionReports(Pbl::class);
         return view('layouts.inspection.tubular.pbl.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

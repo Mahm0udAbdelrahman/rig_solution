@@ -25,7 +25,7 @@ class NregisterController extends Controller
 	 */
 	public function index()
 	{
-		$reports = Nregister::count();
+		$reports = $this->countInspectionReports(Nregister::class);
 		return view('layouts.inspection.ndt.nregister.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
 	}
 
@@ -250,6 +250,7 @@ class NregisterController extends Controller
 		$data = Mpipt::query()
 			->where('job_request_id', $nregister->job_request->id)
 			->where('code', 'not like', '%Duplicated%')
+			->whereHas('report', fn ($query) => $query->latestRevision())
 			->get();
 
 		/** manually split data into separate lists each list should be in a single page*/

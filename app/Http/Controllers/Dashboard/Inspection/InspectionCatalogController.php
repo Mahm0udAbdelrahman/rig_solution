@@ -490,6 +490,7 @@ class InspectionCatalogController extends Controller
                 DB::raw('SUM(CASE WHEN publish IS NOT NULL AND publish <> 0 THEN 1 ELSE 0 END) as published_count'),
             ])
             ->whereIn('reportable_type', $reportableTypes->all())
+            ->latestRevision()
             ->groupBy('reportable_type')
             ->get()
             ->mapWithKeys(function (InspectionReport $report): array {

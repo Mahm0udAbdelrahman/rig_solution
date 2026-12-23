@@ -36,7 +36,7 @@ class TreatingIronController extends Controller
 	 */
 	public function index()
 	{
-		$treating_irons = TreatingIron::count();
+		$treating_irons = $this->countInspectionReports(TreatingIron::class);
 		return view('layouts.inspection.ndt.treatingiron.index', ['page_name' => $this->page_name('All', $this->page_name), 'treating_irons' => $treating_irons]);
 	}
 

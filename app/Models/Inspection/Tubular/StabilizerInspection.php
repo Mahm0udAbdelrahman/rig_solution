@@ -109,7 +109,7 @@ class StabilizerInspection extends Model
         }
 
         // Check if 'S-008' code for other specification exists in the array
-        if (($key = array_search('S-008', $decodedArray, true)) !== false) {
+        if (is_array($decodedArray) && ($key = array_search('S-008', $decodedArray, true)) !== false) {
             // Remove 'S-008' from its current position
             unset($decodedArray[$key]);
             // Push 'S-008' to the end of the array

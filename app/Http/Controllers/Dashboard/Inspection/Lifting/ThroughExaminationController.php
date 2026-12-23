@@ -50,7 +50,7 @@ class ThroughExaminationController extends Controller
      */
     public function index()
     {
-				$throughexaminations = ThroughExamination::count();
+				$throughexaminations = $this->countInspectionReports(ThroughExamination::class);
 				return view('layouts.inspection.lifting.through-examination.index', ['page_name' => $this->page_name('All', $this->page_name), 'throughexaminations' => $throughexaminations]);
     }
 
@@ -66,7 +66,9 @@ class ThroughExaminationController extends Controller
             ->leftJoin('through_examinations as latest_check', function ($join) {
                 $join->on('through_examinations.job_request_id', '=', 'latest_check.job_request_id')
                     ->on('through_examinations.code', '=', 'latest_check.code')
-                    ->on('through_examinations.id', '<', 'latest_check.id');
+                    ->on('through_examinations.id', '<', 'latest_check.id')
+                    // every clone waiting for publish is a report of its own
+                    ->where('latest_check.code', 'not like', '%Duplicated%');
             })
             ->whereNull('latest_check.id')
             ->join('job_requests', 'through_examinations.job_request_id', '=', 'job_requests.id')

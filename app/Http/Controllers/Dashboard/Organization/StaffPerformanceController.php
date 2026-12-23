@@ -65,6 +65,7 @@ class StaffPerformanceController extends Controller
         $windowEndedAt = now();
 
         $inspectionScopeQuery = InspectionReport::query()
+            ->latestRevision()
             ->whereNotNull('user_id')
             ->where('code', 'not like', '%Duplicated%')
             ->whereNotNull('reportable_type');

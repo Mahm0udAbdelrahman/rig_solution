@@ -41,7 +41,7 @@ class High3PressureController extends Controller
      */
     public function index()
     {
-        $high3_pressures = High3Pressure::count();
+        $high3_pressures = $this->countInspectionReports(High3Pressure::class);
         return view('layouts.inspection.ndt.high3pressure.index', ['page_name' => $this->page_name('All', $this->page_name), 'high3_pressures' => $high3_pressures]);
     }
 

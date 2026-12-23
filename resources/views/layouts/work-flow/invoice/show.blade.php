@@ -90,7 +90,7 @@
 						<h5 class="mb-0 white text-bold-700">Amount</h5>
 				</div>
 		</div>
-		@foreach(json_decode($invoice->items) as $item)
+		@foreach((json_decode($invoice->items) ?: []) as $item)
 		<div class="row">
 				<div class="col-1 black middle text-16 border-dark" style=" border-bottom: none; border-right: none;">
 						<p class="text-center" style="position: absolute; margin: auto; left:0; right:0;">{{$item->icode}}</p>
@@ -107,8 +107,8 @@
 				</div>
 		</div>
 		@endforeach
-		@if(count(json_decode($invoice->items)) < 11)
-				@for($i = 11-count(json_decode($invoice->items)); $i > 0; $i--)
+		@if(count((json_decode($invoice->items) ?: [])) < 11)
+				@for($i = 11-count((json_decode($invoice->items) ?: [])); $i > 0; $i--)
 						<div class="row">
 								<div class="col-1 black middle text-16 border-dark" style=" border-bottom: none; border-right: none;">
 										<p class="text-center" style="position: absolute; margin: auto; left:0; right:0;"></p>
@@ -177,13 +177,13 @@
 		<div class="row mt-1">
 				<div class="col-12" style="padding-right: 0; padding-left: 0;">
 						<h5 class="bg-dark white text-bold-700 pl-1 mb-0 border-dark" style="border-bottom: 0;">1. Payment Terms:</h5>
-						@foreach(json_decode($invoice->terms) as $terms)
+						@foreach((json_decode($invoice->terms) ?: []) as $terms)
 								<div class="row border-dark" style="margin: auto;">
 										<div class="col-12 black middle text-16" >{{$terms->methodname}} - {{$terms->methoddesc}}</div>
 								</div>
 						@endforeach
-						@if(count(json_decode($invoice->terms)) < 3)
-								@for($i = 3-count(json_decode($invoice->terms)); $i > 0; $i--)
+						@if(count((json_decode($invoice->terms) ?: [])) < 3)
+								@for($i = 3-count((json_decode($invoice->terms) ?: [])); $i > 0; $i--)
 										<div class="row border-dark" style="margin: auto;">
 												<div class="col-12 black middle text-16 " ><p><br /></p></div>
 										</div>

@@ -26,7 +26,7 @@ class HeavyWeightPipeController extends Controller
      */
     public function index()
     {
-        $reports = HeavyWeightPipe::count();
+        $reports = $this->countInspectionReports(HeavyWeightPipe::class);
         return view('layouts.inspection.tubular.heavyWeightPipe.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 

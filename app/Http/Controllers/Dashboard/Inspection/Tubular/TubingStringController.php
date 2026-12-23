@@ -25,7 +25,7 @@ class TubingStringController extends Controller
      */
     public function index()
     {
-        $reports = TubingString::count();
+        $reports = $this->countInspectionReports(TubingString::class);
         return view('layouts.inspection.tubular.tubingString.index', ['page_name' => $this->page_name('All', $this->page_name), 'reports' => $reports]);
     }
 
@@ -39,13 +39,14 @@ class TubingStringController extends Controller
                 'code',
             ])
             ->has('report')
+            // latest REV of each report no.; every clone waiting for publish is a report of its own
             ->whereRaw(
-                'tubing_strings.id = (
+                '(tubing_strings.code LIKE "%Duplicated%" OR tubing_strings.id = (
                     SELECT MAX(ts2.id)
                     FROM tubing_strings ts2
                     WHERE ts2.job_request_id = tubing_strings.job_request_id
                       AND ts2.code = tubing_strings.code
-                )'
+                ))'
             )
             ->with(['job_request.client', 'job_request.supplier', 'job_request.clientDepartment', 'report'])
             ->withAggregate('job_request','code')
