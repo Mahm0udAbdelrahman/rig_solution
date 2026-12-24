@@ -3,7 +3,6 @@
 namespace App\Services\WorkFlow;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -91,7 +90,12 @@ class FileManagerExcelExportService
 
         // the application's own folder: the system one can be closed to PHP on a shared server (open_basedir)
         $directory = storage_path('app/tmp');
-        File::ensureDirectoryExists($directory);
+        if (!is_dir($directory)) {
+            @mkdir($directory, 0775, true);
+        }
+        if (!is_writable($directory)) {
+            $directory = sys_get_temp_dir();
+        }
         $tempPath = $directory . '/xlsx_' . Str::random(20) . '.xlsx';
 
         try {
@@ -113,7 +117,7 @@ class FileManagerExcelExportService
 
         $spreadsheet = new Spreadsheet();
         // typed text that starts with "=" (e.g. "=> 5T") is text, not a formula that fails the whole file
-        $spreadsheet->setValueBinder(new class extends DefaultValueBinder {
+        $binder = new class extends DefaultValueBinder {
             public function bindValue(Cell $cell, mixed $value): bool
             {
                 if (is_string($value) && str_starts_with($value, '=')) {
@@ -124,13 +128,21 @@ class FileManagerExcelExportService
 
                 return parent::bindValue($cell, $value);
             }
-        });
+        };
+        // PhpSpreadsheet before 3.4 has one binder for all workbooks instead of one per workbook
+        $previousBinder = Cell::getValueBinder();
+        if (method_exists($spreadsheet, 'setValueBinder')) {
+            $spreadsheet->setValueBinder($binder);
+        } else {
+            Cell::setValueBinder($binder);
+        }
 
         try {
             $builder($spreadsheet);
             $writer = new Xlsx($spreadsheet);
             $writer->save($path);
         } finally {
+            Cell::setValueBinder($previousBinder);
             $spreadsheet->disconnectWorksheets();
             unset($spreadsheet);
         }
