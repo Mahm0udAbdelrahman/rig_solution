@@ -3,6 +3,7 @@
 namespace Tests\Feature\WorkFlow;
 
 use App\Models\WorkFlow\Invoice;
+use App\Models\WorkFlow\JobRequest;
 use App\Models\WorkFlow\PackingSlip;
 use App\Models\WorkFlow\Qutation;
 use App\Models\WorkFlow\ServiceTicket;
@@ -123,6 +124,27 @@ class WorkFlowRevisionTest extends TestCase
         $this->assertNull($quotation->fresh()->user_id_approved);
         $this->get(route('qutation.show', $quotation->id))->assertSee('Approve This Quotation');
         $this->get(route('qutation.show', [$quotation->id, 'rev' => 1]))->assertOk()->assertDontSee('Approve This Quotation');
+    }
+
+    public function test_every_document_prints_its_footer_values(): void
+    {
+        DB::table('job_requests')->where('id', $this->jobRequestId)
+            ->update(array_fill_keys(['contactway', 'work_location', 'managers', 'specification', 'tools'], '[]'));
+        $urls = [JobRequest::class => route('jobRequest.show', $this->jobRequestId)];
+        foreach (self::documentProvider() as [$class, $route]) {
+            $urls[$class] = route("$route.show", $this->createDocument($class, 'DOC-T-006')->id);
+        }
+
+        foreach ($urls as $class => $url) {
+            DB::table('footer_values')->where('related_inspection', $class)->delete();
+            $this->get($url)->assertOk()->assertSeeInOrder(['Form No', 'RSE-GF-0', 'Issue No', 'Issue Date', 'Nov 2021', 'Revision No', 'Revision Date', 'Page No.', '1 of 1']);
+
+            DB::table('footer_values')->insert([
+                'related_inspection' => $class, 'name' => 'x', 'form_no' => 'FORM-9', 'issue_no' => '77',
+                'issue_date' => '1-Jan-2022', 'revision_no' => '88', 'revision_date' => '01-Aug-2026',
+            ]);
+            $this->get($url)->assertOk()->assertSeeInOrder(['Form No', 'FORM-9', 'Issue No', '77', 'Issue Date', '1-Jan-2022', 'Revision No', '88', 'Revision Date', '01-Aug-2026', 'Page No.', '1 of 1']);
+        }
     }
 
     /** @dataProvider documentProvider */

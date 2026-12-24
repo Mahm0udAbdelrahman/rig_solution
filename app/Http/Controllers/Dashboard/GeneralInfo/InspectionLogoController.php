@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Dashboard\GeneralInfo;
 use App\Http\Controllers\Controller;
 use App\Models\GeneralInfo\InspectionLogo;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class InspectionLogoController extends Controller
 {
@@ -48,16 +49,9 @@ class InspectionLogoController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->all(['name']);
-        $data['certificate_logos'] = $this->certificateLogos($request);
-        // the first logo can be left out when the certificates show the second logo only
-        if (!$request->hasFile('logo') && $data['certificate_logos'] !== 'second') {
-            return response()->json(['error' => 'Logo file is required'], 422);
-        }
-		$data['logo'] = $request->hasFile('logo') ? $request->file('logo')->store('images/inspection-logos', 'public') : '';
-		if ($request->hasFile('second_logo')) {
-			$data['second_logo'] = $request->file('second_logo')->store('images/inspection-logos', 'public');
-		}
+        $data = $this->validated($request);
+        $data['logo'] = '';
+        $data['logos'] = $this->logos($request);
 		$data['related_inspections'] = array_values((array) $request->input('related_inspections', []));
         $inspectionLogo = InspectionLogo::create($data);
         $inspectionLogo->takeOverRelatedInspections();
@@ -101,16 +95,8 @@ class InspectionLogoController extends Controller
      */
     public function update(Request $request, InspectionLogo $inspectionLogo)
     {
-        $data = $request->all(['name']);
-        $data['certificate_logos'] = $this->certificateLogos($request);
-		if ($request->hasFile('logo')) {
-			$data['logo'] = $request->file('logo')->store('images/inspection-logos', 'public');
-        }
-		if ($request->hasFile('second_logo')) {
-			$data['second_logo'] = $request->file('second_logo')->store('images/inspection-logos', 'public');
-		} elseif ($request->boolean('remove_second_logo')) {
-			$data['second_logo'] = null;
-		}
+        $data = $this->validated($request);
+        $data['logos'] = $this->logos($request, $inspectionLogo);
 		// unticking every report must clear the list (unchecked boxes are not submitted)
 		$data['related_inspections'] = array_values((array) $request->input('related_inspections', []));
         $inspectionLogo->update($data);
@@ -130,13 +116,47 @@ class InspectionLogoController extends Controller
         return redirect()->route('inspectionLogo.index');
     }
 
-    /**
-     * "Logos on calibration certificates" choice of the form (InspectionLogo::CERTIFICATE_LOGOS), "both" by default.
-     */
-    private function certificateLogos(Request $request): string
+    private function validated(Request $request): array
     {
-        $mode = (string) $request->input('certificate_logos', 'both');
+        $request->validate([
+            'name' => 'required|string|max:191',
+            'logos' => 'nullable|array',
+            'logos.*.file' => 'nullable|image',
+            'logos.*.drop' => 'nullable|integer|min:0|max:' . InspectionLogo::MAX_DROP,
+        ], [], ['logos.*.file' => 'logo file', 'logos.*.drop' => 'move down']);
 
-        return isset(InspectionLogo::CERTIFICATE_LOGOS[$mode]) ? $mode : 'both';
+        return $request->only('name');
+    }
+
+    /**
+     * Logos of the form in their order. A row is a logo already on this header logo (id), one that comes with
+     * the system (built_in) or an upload; an upload on an existing row replaces its picture.
+     */
+    private function logos(Request $request, ?InspectionLogo $inspectionLogo = null): array
+    {
+        $current = [];
+        foreach ($inspectionLogo ? $inspectionLogo->editableLogos() : [] as $logo) {
+            $current[$logo['id']] = $logo['path'];
+        }
+
+        $logos = [];
+        foreach ((array) $request->input('logos', []) as $key => $row) {
+            $id = (string) ($row['id'] ?? '');
+            $isCurrent = isset($current[$id]) && !in_array($id, array_column($logos, 'id'), true);
+            $file = $request->file("logos.$key.file");
+            $path = $file
+                ? $file->store('images/inspection-logos', 'public')
+                : ($isCurrent ? $current[$id] : (InspectionLogo::BUILT_IN[$row['built_in'] ?? ''][1] ?? null));
+            if (!$path) {
+                throw ValidationException::withMessages(["logos.$key.file" => 'Choose a picture for every logo, or remove the empty row.']);
+            }
+            $logos[] = [
+                'id' => $isCurrent ? $id : Str::lower(Str::random(6)),
+                'path' => $path,
+                'drop' => (int) ($row['drop'] ?? 0),
+            ];
+        }
+
+        return $logos;
     }
 }

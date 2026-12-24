@@ -538,7 +538,7 @@
 						var selectIds = $(this).data('id');
 						Swal.fire({
 								title: 'Are You Sure ?',
-								text: "This item will be permanently deleted!",
+								text: "{{ request()->is('*dashboard/inspection/*') ? 'This report and all its revisions will be permanently deleted!' : 'This item will be permanently deleted!' }}",
 								type: 'error',
 								showCancelButton: true,
 								confirmButtonColor: '#3085d6',

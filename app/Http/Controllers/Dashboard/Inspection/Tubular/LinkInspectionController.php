@@ -43,7 +43,6 @@ class LinkInspectionController extends Controller
             ->withAggregate('job_request','code')
             ->orderBy('job_request_code', 'Desc');
 
-        $this->applyPreferredInspectionFamilyRowConstraint($data, 'link_inspections', LinkInspection::class);
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
 
         return Datatables::eloquent($data)

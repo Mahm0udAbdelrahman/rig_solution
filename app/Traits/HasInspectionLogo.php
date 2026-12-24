@@ -11,60 +11,71 @@ trait HasInspectionLogo
      */
     public function initializeHasInspectionLogo(): void
     {
-        if (str_starts_with(static::class, 'App\\Models\\Inspection\\Calibration\\')) {
+        if ($this->isCalibrationCertificate()) {
             $this->mergeFillable(['certificate_logos']);
         }
     }
 
-    /**
-     * Get the related Inspection Logo based on the current model.
-     * 
-     * @return string|bool
-     */
-    public function getInspectionLogoAttribute()
+    private function isCalibrationCertificate(): bool
     {
-        // Fetch the related Inspection Logo based on the current model's class
-        $inspectionLogo = InspectionLogo::query()
+        return str_starts_with(static::class, 'App\\Models\\Inspection\\Calibration\\');
+    }
+
+    /** Header logo setting (General Info > Header Logos) this report type is ticked on. */
+    private function headerLogoSetting(): ?InspectionLogo
+    {
+        return InspectionLogo::query()
             ->whereJsonContains('related_inspections', get_class($this))
             ->first();
-        
-        // Return the logo or false if no related logo is found
-        return $inspectionLogo ? $inspectionLogo->logo : false;
     }
 
     /**
-     * Optional second logo of the related Inspection Logo (replaces the Rig Solution logo on calibration certificates).
-     *
-     * @return string|bool
+     * Header logos printed on this report, in order: [['id', 'path', 'drop', 'url', 'file'], ...], none to any number.
      */
-    public function getInspectionSecondLogoAttribute()
+    public function headerLogos(): array
     {
-        $inspectionLogo = InspectionLogo::query()
-            ->whereJsonContains('related_inspections', get_class($this))
-            ->first();
+        $calibration = $this->isCalibrationCertificate();
+        $setting = $this->headerLogoSetting();
+        $logos = $setting ? $setting->logoList($calibration) : InspectionLogo::defaultLogos($calibration);
 
-        return $inspectionLogo && $inspectionLogo->second_logo ? $inspectionLogo->second_logo : false;
-    }
-
-    /**
-     * Which header logos the calibration certificates show (InspectionLogo::CERTIFICATE_LOGOS), "both" when not set.
-     *
-     * @return string
-     */
-    public function getInspectionCertificateLogosAttribute(): string
-    {
         // the choice made on this certificate wins over the setting of its report type
-        $own = $this->attributes['certificate_logos'] ?? null;
-        if ($own && isset(InspectionLogo::CERTIFICATE_LOGOS[$own])) {
-            return $own;
+        $own = $calibration ? trim((string) ($this->attributes['certificate_logos'] ?? '')) : '';
+        if ($own === 'none') {
+            return [];
+        }
+        if ($own !== '') {
+            $available = $this->selectableHeaderLogos($setting);
+            $chosen = [];
+            foreach (InspectionLogo::choiceIds($own) as $id) {
+                if (isset($available[$id])) {
+                    $chosen[$id] = $available[$id];
+                }
+            }
+            if ($chosen) {
+                $logos = array_values($chosen);
+                if (count($logos) === 1) {
+                    $logos[0]['drop'] = 0; // lowered to sit beside another logo that is not printed here
+                }
+            }
         }
 
-        $inspectionLogo = InspectionLogo::query()
-            ->whereJsonContains('related_inspections', get_class($this))
-            ->first();
+        return array_map([InspectionLogo::class, 'withFile'], $logos);
+    }
 
-        $mode = $inspectionLogo ? $inspectionLogo->certificate_logos : null;
+    /**
+     * Logos a certificate can choose from ([id => logo]): those of its setting, then the accreditation and Rig Solution logos.
+     */
+    public function selectableHeaderLogos(?InspectionLogo $setting = null): array
+    {
+        $setting = $setting ?: $this->headerLogoSetting();
+        $logos = $setting ? $setting->logoList(true) : [];
+        $pair = $setting ? $setting->legacyPair() : InspectionLogo::defaultLogos(true);
 
-        return isset(InspectionLogo::CERTIFICATE_LOGOS[$mode]) ? $mode : 'both';
+        $available = [];
+        foreach (array_merge($logos, $pair) as $logo) {
+            $available[$logo['id']] = $available[$logo['id']] ?? $logo;
+        }
+
+        return $available;
     }
 }

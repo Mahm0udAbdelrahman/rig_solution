@@ -297,7 +297,7 @@
                         </div>
                     </div>
                 </div>
-                @include('layouts.inspection.calibration.partials.form.header_logos')
+                @include('layouts.inspection.calibration.partials.form.header_logos', ['logoClass' => \App\Models\Inspection\Calibration\CalibrationTorque::class])
                 <h5 class="mt-2 mb-1">Environmental Conditions During Calibration</h5>
                 @foreach([
                     ['temperature', 'Temperature', '°C', '1', ['22.8', '23.2']],

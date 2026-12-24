@@ -64,7 +64,6 @@ class ForkliftController extends Controller
                   'forklifts.lfr_10 as desc',
                   DB::raw("clients.name as client"),
               ]);
-        $this->applyPreferredInspectionFamilyRowConstraint($data, 'forklifts', Forklift::class);
 
 				$this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
 

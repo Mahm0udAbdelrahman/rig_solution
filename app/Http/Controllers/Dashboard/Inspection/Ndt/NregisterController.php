@@ -338,7 +338,9 @@ class NregisterController extends Controller
 		try {
 			return $exportService->downloadForReport($nregister->report);
 		} catch (\Throwable $e) {
-			return redirect()->back()->with('error', $e->getMessage());
+			report($e); // the reason, in storage/logs/laravel.log
+
+			return redirect()->back()->with('error', 'Excel export failed: ' . $e->getMessage());
 		}
 	}
 

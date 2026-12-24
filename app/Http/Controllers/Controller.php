@@ -73,11 +73,16 @@ class Controller extends BaseController
 			FileManager::query()->where('disk', 'public')->where('path', 'like', trim($snap, '/').'%')->delete();
 			$message .= "Snap , ";
 		}
-		if (\Storage::disk('public')->exists($pdf))
+		// the PDFs are stored under pdf/, which most callers leave out
+		$pdf = ltrim($pdf, '/');
+		foreach (array_unique([$pdf, 'pdf/' . preg_replace('#^pdf/#', '', $pdf)]) as $path)
 		{
-			\Storage::disk('public')->delete($pdf);
-			FileManager::query()->where('disk', 'public')->where('path', ltrim($pdf, '/'))->delete();
-			$message .= "PDF , ";
+			if (\Storage::disk('public')->exists($path))
+			{
+				\Storage::disk('public')->delete($path);
+				FileManager::query()->where('disk', 'public')->where('path', $path)->delete();
+				$message .= "PDF , ";
+			}
 		}
 
 		return $message;
@@ -279,6 +284,10 @@ class Controller extends BaseController
         return $report;
     }
 
+	/**
+	 * Deletes a report with all its REVs: every row of its type with the same JCF and report no.
+	 * A clone waiting for publish ("... - Duplicated") is a report of its own: it is deleted alone, and never with another report.
+	 */
 	public function check_edited_reports_for_delete($report)
 	{
         $reportClass = is_object($report) ? get_class($report) : '';
@@ -294,12 +303,29 @@ class Controller extends BaseController
         }
 
         DB::transaction(function () use ($reportClass, $reportable) {
+            $ids = collect([(int) $reportable->id]);
+            $jobRequestId = (int) $reportable->job_request_id;
+            $code = trim((string) $reportable->code);
+
+            if ($jobRequestId > 0 && $code !== '' && stripos($code, 'duplicated') === false) {
+                $ids = $ids
+                    ->merge($reportClass::query()->where('job_request_id', $jobRequestId)->where('code', $code)->pluck('id'))
+                    ->merge(InspectionReport::query()
+                        ->where('reportable_type', $reportClass)
+                        ->where('job_request_id', $jobRequestId)
+                        ->where('code', $code)
+                        ->pluck('reportable_id'))
+                    ->filter()
+                    ->unique()
+                    ->values();
+            }
+
             InspectionReport::query()
                 ->where('reportable_type', $reportClass)
-                ->where('reportable_id', (int) $reportable->id)
+                ->whereIn('reportable_id', $ids)
                 ->delete();
 
-            $reportable->forceDelete();
+            $reportClass::query()->whereIn('id', $ids)->get()->each->forceDelete();
         });
 
 		return true;
@@ -381,12 +407,11 @@ class Controller extends BaseController
     {
         $preset = $this->normalizeInspectionPreset($smartPreset ?? request('smart_preset', ''));
         if (!in_array($preset, ['approved', 'unapproved', 'need_publish', 'published', 'unpublished'], true)) {
-            $model = method_exists($query, 'getModel') ? $query->getModel() : null;
-            $table = $model && method_exists($model, 'getTable') ? (string) $model->getTable() : '';
-            if ($table === 'inspection_reports') {
+            // same latest-REV rule as the filters below, so All is their sum
+            if ($this->queryJoinsInspectionReportsTable($query) || $this->queryTargetsInspectionReportsTable($query)) {
                 InspectionReport::applyLatestRevision($query);
-            } elseif ($table !== '') {
-                $this->applyLatestInspectionFamilyRowConstraint($query, $table);
+            } elseif (method_exists($query, 'whereHas') && $this->queryModelHasInspectionReportRelation($query)) {
+                $query->whereHas('report', fn ($reportQuery) => InspectionReport::applyLatestRevision($reportQuery));
             }
             $this->applyInspectionRequestedOrdering($query);
             return;
@@ -1031,7 +1056,10 @@ class Controller extends BaseController
         $prefix = $table ? trim($table).'.' : '';
 
         $query->whereNotNull($prefix.'user_id_approved');
-        $query->where($prefix.'code', 'NOT LIKE', '%Duplicated%');
+        $query->where(function ($builder) use ($prefix) {
+            $builder->where($prefix.'code', 'NOT LIKE', '%Duplicated%')
+                ->orWhereNull($prefix.'code');
+        });
     }
 
     private function applyUnpublishedConstraint($query, string $column): void
@@ -1042,14 +1070,16 @@ class Controller extends BaseController
         });
     }
 
+    /*
+     * Every report is in exactly one of Approved / Need Approve / Need Publish, so the three add up to All:
+     * a clone ("... - Duplicated") needs publish, any other report is approved or needs approval.
+     * Same rule in InspectionCatalogController::resolveReportMetricsByType().
+     */
     private function applyNeedPublishConstraint($query, ?string $table = null): void
     {
         $prefix = $table ? trim($table).'.' : '';
 
-        $this->applyUnpublishedConstraint($query, $prefix.'publish');
-        $query->where(function ($builder) use ($prefix) {
-            $builder->where($prefix.'code', 'like', '%Duplicated%');
-        });
+        $query->where($prefix.'code', 'like', '%Duplicated%');
     }
 
     private function applyNeedApproveConstraint($query, ?string $table = null): void
@@ -1057,8 +1087,10 @@ class Controller extends BaseController
         $prefix = $table ? trim($table).'.' : '';
 
         $query->whereNull($prefix.'user_id_approved');
-        $this->applyUnpublishedConstraint($query, $prefix.'publish');
-        $query->where($prefix.'code', 'NOT LIKE', '%Duplicated%');
+        $query->where(function ($builder) use ($prefix) {
+            $builder->where($prefix.'code', 'NOT LIKE', '%Duplicated%')
+                ->orWhereNull($prefix.'code');
+        });
     }
 
     private function normalizeInspectionBaseCode(string $code): string
@@ -1100,24 +1132,6 @@ class Controller extends BaseController
         });
     }
 
-    protected function applyLatestInspectionFamilyRowConstraint($query, string $table): void
-    {
-        $table = trim($table);
-        if ($table === '') {
-            return;
-        }
-
-        $query->whereNotExists(function ($subQuery) use ($table) {
-            $subQuery->select(DB::raw(1))
-                ->from(DB::raw($table.' as newer_revisions'))
-                ->whereColumn('newer_revisions.job_request_id', $table.'.job_request_id')
-                ->whereColumn('newer_revisions.code', $table.'.code')
-                ->whereColumn('newer_revisions.id', '>', $table.'.id')
-                // each clone waiting for publish is a report of its own
-                ->where('newer_revisions.code', 'not like', '%Duplicated%');
-        });
-    }
-
     /** Number shown on the report list pages: one per report no., not one per REV (same rule as the lists). */
     protected function countInspectionReports(string $reportableType): int
     {
@@ -1125,56 +1139,6 @@ class Controller extends BaseController
             ->where('reportable_type', $reportableType)
             ->latestRevision()
             ->count();
-    }
-
-    protected function applyPreferredInspectionFamilyRowConstraint($query, string $table, string $reportableType): void
-    {
-        $table = trim($table);
-        $reportableType = trim($reportableType);
-        if ($table === '' || $reportableType === '') {
-            return;
-        }
-
-        $preset = $this->normalizeInspectionPreset(request('smart_preset', ''));
-        if (!in_array($preset, ['approved', 'unapproved', 'need_publish', 'published', 'unpublished'], true)) {
-            return;
-        }
-
-        $showDuplicatedRows = $preset === 'need_publish';
-        $showNaturalRowsOnly = in_array($preset, ['approved', 'unapproved', 'published', 'unpublished'], true);
-        $codeOperator = $showDuplicatedRows ? 'like' : 'not like';
-        $codePattern = '%Duplicated%';
-
-        if ($showDuplicatedRows || $showNaturalRowsOnly) {
-            $query->where($table . '.code', $codeOperator, $codePattern);
-        }
-
-        // each clone waiting for publish is a report of its own: none of them is hidden
-        if ($showDuplicatedRows) {
-            return;
-        }
-
-        $query->whereNotExists(function ($subQuery) use ($table, $showDuplicatedRows, $showNaturalRowsOnly, $codeOperator, $codePattern) {
-            $subQuery->select(DB::raw(1))
-                ->from(DB::raw($table.' as newer_revisions'))
-                ->whereColumn('newer_revisions.job_request_id', $table.'.job_request_id')
-                ->whereRaw(
-                    "TRIM(SUBSTRING_INDEX(newer_revisions.code, ' - Duplicated', 1)) = TRIM(SUBSTRING_INDEX({$table}.code, ' - Duplicated', 1))"
-                );
-
-            if ($showDuplicatedRows || $showNaturalRowsOnly) {
-                $subQuery->where('newer_revisions.code', $codeOperator, $codePattern);
-            }
-
-            $subQuery
-                ->where(function ($newerQuery) use ($table) {
-                    $newerQuery->whereColumn('newer_revisions.created_at', '>', $table.'.created_at')
-                        ->orWhere(function ($sameTimeQuery) use ($table) {
-                            $sameTimeQuery->whereColumn('newer_revisions.created_at', $table.'.created_at')
-                                ->whereColumn('newer_revisions.id', '>', $table.'.id');
-                        });
-                });
-        });
     }
 
     protected function resolveInspectionRevisionDisplayMeta(string $reportClass, Model $currentReport): array

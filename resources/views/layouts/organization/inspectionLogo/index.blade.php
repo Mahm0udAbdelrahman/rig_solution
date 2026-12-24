@@ -35,10 +35,11 @@
 								<tr>
 									<td>{{ $row['name'] }}</td>
 									<td>
-										<img src="{{ asset('storage/' . $row['logo']) }}" class="logo-top"/>
-										@if($row->second_logo)
-											<img src="{{ asset('storage/' . $row->second_logo) }}" class="logo-top"/>
-										@endif
+										@forelse($row->editableLogos() as $logo)
+											<img src="{{ \App\Models\GeneralInfo\InspectionLogo::withFile($logo)['url'] }}" class="logo-top" style="object-fit: contain;"/>
+										@empty
+											No logo
+										@endforelse
 									</td>
 									<td>
 										<div class="m-1">

@@ -71,11 +71,7 @@
 				<!-- drawing inspection has its own header on its show blade -->
 				<div class="row header-top mb-1" style="padding-top: 5px;">
 					<div class="col-3 pl-0">
-						@if ($model->inspection_logo)
-							<img src="{{ asset('storage/' . $model->inspection_logo) }}" class="logo-top" />
-						@else
-							<img src="{{asset('app-assets/images/logo/combined-logo.png')}}" class="logo-top" />
-						@endif
+						@include('layouts.styles.header-logos')
 					</div>
 					<div class="col-6">
 						@if (!str_contains($page_text, 'Invoice'))

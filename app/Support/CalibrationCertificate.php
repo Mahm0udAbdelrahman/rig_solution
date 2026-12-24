@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Layout helpers for the calibration certificates (Pressure Gauge, Pressure Test / Vacuum, Torque, Yoke, ...).
@@ -17,10 +16,6 @@ class CalibrationCertificate
 
     /** Excel row height (pt) -> px on the 1150px paper */
     public const ROW_SCALE = 0.67;
-
-    public const DEFAULT_FIRST_LOGO = 'app-assets/images/logo/egac-accredited-logo.png';
-
-    public const RIG_LOGO = 'app-assets/images/logo/rig-solution-logo.png';
 
     /** Calibration interval options of the due date; "manual" = typed by hand or left blank */
     public const DUE_PERIOD_MONTHS = [
@@ -97,48 +92,6 @@ class CalibrationCertificate
                 return (string) $value;
             }
         }
-    }
-
-    /**
-     * First (accreditation) logo: the one set in General Info > Inspection Logos when its file exists, otherwise EGAC.
-     */
-    public static function firstLogoUrl($model): string
-    {
-        $logo = data_get($model, 'inspection_logo');
-
-        return ($logo && Storage::disk('public')->exists($logo))
-            ? asset('storage/' . $logo)
-            : asset(self::DEFAULT_FIRST_LOGO);
-    }
-
-    /**
-     * Second logo: the "Second Logo" of the header logo set in General Info > Inspection Logos when its file exists,
-     * otherwise the Rig Solution logo.
-     */
-    public static function secondLogoUrl($model): string
-    {
-        $logo = data_get($model, 'inspection_second_logo');
-
-        return ($logo && Storage::disk('public')->exists($logo))
-            ? asset('storage/' . $logo)
-            : asset(self::RIG_LOGO);
-    }
-
-    /**
-     * Header logos in the order chosen in General Info > Inspection Logos ("Logos on calibration certificates"):
-     * [['url' => ..., 'kind' => 'first'|'rig'], ...], one or two of them.
-     */
-    public static function headerLogos($model): array
-    {
-        $first = ['url' => self::firstLogoUrl($model), 'kind' => 'first'];
-        $second = ['url' => self::secondLogoUrl($model), 'kind' => 'rig'];
-
-        return match (data_get($model, 'inspection_certificate_logos') ?: 'both') {
-            'both_reversed' => [$second, $first],
-            'first' => [$first],
-            'second' => [$second],
-            default => [$first, $second],
-        };
     }
 
     /**

@@ -712,7 +712,7 @@ class InvoiceController extends Controller
 		        'user_id_approved' => '',
 		        'hasPermission' => '',
 		        'mailcenter_compose_url' => $revision['is_archived'] ? null : route('mailCenter.compose.related', ['relatedType' => 'invoice', 'relatedId' => $invoice->id]),
-		        'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\Invoice::class, 'Form # RSE-GF-04 - ISSUE 06 / Nov 2021'),
+		        'footer_values' => \App\Models\GeneralInfo\FooterValue::forDocument(\App\Models\WorkFlow\Invoice::class, 'RSE-GF-04', '06', 'Nov 2021'),
 		        'page_number' => '1 of 1'
 	      ]);
     }

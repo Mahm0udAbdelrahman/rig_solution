@@ -27,6 +27,13 @@ class ReportRevisionTest extends TestCase
     private $editor;
     private int $jobRequestId;
 
+    protected function tearDown(): void
+    {
+        // the test client does not send the exported workbooks, so they are not removed after sending
+        array_map('unlink', glob(storage_path('app/tmp/xlsx_*.xlsx')) ?: []);
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -223,5 +230,89 @@ class ReportRevisionTest extends TestCase
         $sheet = IOFactory::load($response->baseResponse->getFile()->getPathname())->getActiveSheet();
 
         return json_encode($sheet->toArray(), JSON_UNESCAPED_SLASHES);
+    }
+
+    /** @dataProvider listProvider */
+    public function test_all_is_the_sum_of_the_statuses(string $route, string $class): void
+    {
+        $published = [];
+        foreach ([['001', true], ['002', false], ['003', true], ['003', false], ['004', false], ['005 - Duplicated', false], ['006 - Duplicated', false]] as [$code, $approved]) {
+            $published[$code] = $this->createReport($class, $this->jobRequestId, $code, $this->creator->id, $approved ? $this->editor->id : null);
+        }
+        // published without an approval, and a clone marked published: they were in no filter
+        InspectionReport::where('reportable_type', $class)
+            ->whereIn('reportable_id', [$published['004']->id, $published['006 - Duplicated']->id])->toBase()->update(['publish' => 1]);
+
+        $all = array_keys($this->listed($route, $class, ''));
+        $parts = array_merge(...array_map(fn ($preset) => array_keys($this->listed($route, $class, $preset)), ['approved', 'need_approve', 'need_publish']));
+        sort($all);
+        sort($parts);
+        $this->assertCount(6, $all);
+        $this->assertSame($all, $parts);
+    }
+
+    public function test_the_section_page_counts_add_up(): void
+    {
+        $this->createReport(Crane::class, $this->jobRequestId, '001', $this->creator->id, $this->editor->id);
+        $this->createReport(Crane::class, $this->jobRequestId, '002', $this->creator->id);
+        $this->createReport(Forklift::class, $this->jobRequestId, '003 - Duplicated', $this->creator->id);
+
+        $page = $this->get(route('inspection.catalog.lifting'))->assertOk()->getContent();
+        $counts = [];
+        foreach (['all', 'approved', 'need_approve', 'need_publish'] as $tag) {
+            $this->assertSame(1, preg_match('/data-filter-tag="' . $tag . '">[^<]*<strong>(\d+)</', $page, $match), $tag);
+            $counts[$tag] = (int) $match[1];
+        }
+        $this->assertGreaterThanOrEqual(3, $counts['all']);
+        $this->assertSame($counts['all'], $counts['approved'] + $counts['need_approve'] + $counts['need_publish']);
+    }
+
+    public function test_deleting_a_report_deletes_all_its_revisions_and_nothing_else(): void
+    {
+        $otherJcf = $this->createJobRequest($this->creator->id);
+        foreach ([Crane::class => 'crane', CalibrationWeightIndicator::class => 'calibrationWeightIndicator', Mpipt::class => 'mpipt', Lregister::class => 'lregister', Nregister::class => 'nregister'] as $class => $route) {
+            $this->createReport($class, $this->jobRequestId, '001', $this->creator->id, $this->editor->id);
+            $this->createReport($class, $this->jobRequestId, '001', $this->creator->id, $this->editor->id);
+            $latest = $this->createReport($class, $this->jobRequestId, '001', $this->creator->id);
+            $kept = [
+                $this->createReport($class, $this->jobRequestId, '002', $this->creator->id)->id,
+                $this->createReport($class, $this->jobRequestId, '001 - Duplicated', $this->creator->id)->id,
+                $this->createReport($class, $otherJcf, '001', $this->creator->id)->id,
+            ];
+
+            $this->deleteJson(route("$route.destroy", $latest->id))->assertOk()->assertJsonStructure(['success']);
+
+            $jobs = [$this->jobRequestId, $otherJcf];
+            $this->assertSame($kept, $class::whereIn('job_request_id', $jobs)->orderBy('id')->pluck('id')->all(), $route);
+            $this->assertEqualsCanonicalizing($kept, InspectionReport::where('reportable_type', $class)->whereIn('job_request_id', $jobs)->pluck('reportable_id')->map(fn ($id) => (int) $id)->all(), $route);
+        }
+    }
+
+    public function test_deleting_a_report_deletes_its_pdf(): void
+    {
+        $crane = $this->createReport(Crane::class, $this->jobRequestId, '001', $this->creator->id);
+        $pdf = 'pdf/inspection/lifting/crane/' . $crane->job_request->code . '/001.pdf';
+        Storage::disk('public')->put($pdf, 'x');
+
+        $this->deleteJson(route('crane.destroy', $crane->id))->assertOk();
+
+        Storage::disk('public')->assertMissing($pdf);
+    }
+
+    public function test_the_registers_export_text_that_looks_like_a_formula_and_lists(): void
+    {
+        $this->createReport(Crane::class, $this->jobRequestId, '001', $this->creator->id, null, ['lcr_10' => '=> 5T (crane', 'lcr_15' => "5\x02T"]);
+        $this->createReport(\App\Models\Inspection\Lifting\ThroughExamination::class, $this->jobRequestId, '002', $this->creator->id, null, ['lter_10' => '{"pop1":["A1","A2"],"pop20":"Sling"}']);
+        $this->createReport(Mpipt::class, $this->jobRequestId, '003', $this->creator->id, null, ['nmpr_28' => '=ID-1']);
+        $lregister = $this->createReport(Lregister::class, $this->jobRequestId, '004', $this->creator->id);
+        $nregister = $this->createReport(Nregister::class, $this->jobRequestId, '005', $this->creator->id);
+
+        foreach ([['lregister', $lregister, ['=> 5T (crane', 'A1, A2']], ['nregister', $nregister, ['=ID-1']]] as [$route, $register, $expected]) {
+            $response = $this->get(route("$route.exportExcel", $register->id))->assertOk();
+            $cells = collect(IOFactory::load($response->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray(null, false, false))->flatten();
+            foreach ($expected as $text) {
+                $this->assertTrue($cells->contains($text), $text);
+            }
+        }
     }
 }

@@ -141,25 +141,7 @@ class CraneReportWorksheetRenderer
 
     private function addHeaderImages(Worksheet $sheet, InspectionReport $report): void
     {
-        $reportable = $report->reportable;
-        $logoPath = public_path('app-assets/images/logo/combined-logo.png');
-        if (method_exists($reportable, 'getInspectionLogoPathAttribute') || isset($reportable->inspection_logo)) {
-            $customLogo = trim((string) data_get($reportable, 'inspection_logo'));
-            if ($customLogo !== '') {
-                $resolved = storage_path('app/public/'.$customLogo);
-                if (is_file($resolved)) {
-                    $logoPath = $resolved;
-                }
-            }
-        }
-
-        if (is_file($logoPath)) {
-            $drawing = new Drawing();
-            $drawing->setPath($logoPath);
-            $drawing->setHeight(75);
-            $drawing->setCoordinates('A1');
-            $drawing->setWorksheet($sheet);
-        }
+        HeaderLogoDrawings::add($sheet, $report->reportable);
     }
 
     private function footerBlock(Worksheet $sheet, int $row, InspectionReport $report, ?User $approvedUser, ?string $formNo, ?string $issueNo, ?string $issueDate, ?string $revisionNo, ?string $revisionDate): int

@@ -103,15 +103,11 @@
 												</div>
 										</div>
 										@stack('page_content')
-										<div class="d-flex justify-content-between align-items-center mt-1" style="font-size: 8px; font-weight: 700; color: #000; width: 100%;">
-												@if(isset($iso_number) && $iso_number)
-												<div class="text-nowrap mr-1" style="font-size: 8px;">
-														{{$iso_number}}
-												</div>
-												@endif
-												<div class="text-center text-nowrap flex-grow-1" style="font-size: 8px;">
-														{!! $footerAddress->getPartsHtml() !!}
-												</div>
+										@if(!empty($footer_values))
+										@include('layouts.styles.footer-values', ['footerValues' => $footer_values])
+										@endif
+										<div class="text-center text-nowrap mt-1" style="font-size: 8.5px; font-weight: 700; color: #000; width: 100%;">
+												{!! $footerAddress->getPartsHtml() !!}
 										</div>
 								</div>
 						</div>

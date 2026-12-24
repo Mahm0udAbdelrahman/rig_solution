@@ -71,11 +71,7 @@
 									@if(Route::currentRouteName() != "drawingInspection.show" && empty($custom_certificate_layout)) <!-- drawing inspection and custom certificates (e.g. pressure gauge calibration) render their own header -->
 										<div class="row header-top mb-1" style="padding-top: 5px;">
 												<div class="col-3 pl-0">
-													@if ($model->inspection_logo)
-														<img src="{{ asset('storage/' . $model->inspection_logo) }}" class="logo-top" />
-													@else
-														<img src="{{asset('app-assets/images/logo/combined-logo.png')}}" class="logo-top" />
-													@endif
+													@include('layouts.styles.header-logos')
 												</div>
 												<div class="col-6">
 														@if (!str_contains($page_text, 'Invoice'))
@@ -102,45 +98,7 @@
 									@endif
 										@stack('page_content')
 									@if(empty($custom_certificate_layout))
-									<div class="row" style="font-size: 12px; color: black; font-weight: 600; margin-top: 3px;">
-										<div class="col-1 bg-dark p-0 border-dark">
-											<span style="margin-left: 3px;">Form No</span>
-										</div>
-										<div class="col-2 p-0 pl-1 border-dark">{{$model->footer_values->form_no}}</div>
-
-										<div class="bg-dark col-1 p-0 border-dark">
-											<span style="margin-left: 3px;">Issue No</span>
-										</div>
-										<div class="col-0.5 p-0 pl-1 border-dark" style="width: calc(0.5 * 8.33333333%);">
-											<span style="margin:auto">
-												{{$model->footer_values->issue_no}}
-											</span>
-										</div>
-
-										<div class="bg-dark col-1 p-0 border-dark">
-											<span style="margin-left: 3px;">Issue Date</span>
-										</div>
-										<div class="col-1 p-0 pl-1 border-dark">{{$model->footer_values->issue_date}}</div>
-
-										<div class="bg-dark col-1 p-0 border-dark">
-											<span style="margin-left: 3px;">Revision No</span>
-										</div>
-										<div class="col-0.5 p-0 pl-1 border-dark" style="width: calc(0.5 * 8.33333333%);">
-											<span style="margin:auto">
-												{{$model->footer_values->revision_no}}
-											</span>
-										</div>
-
-										<div class="bg-dark col-1 p-0 border-dark">
-											<span style="margin-left: 3px;">Revision Date</span>
-										</div>
-										<div class="col-1 p-0 pl-1 border-dark">{{$model->footer_values->revision_date}}</div>
-
-										<div class="bg-dark col-1 p-0 border-dark">
-											<span style="margin-left: 3px;">Page No.</span>
-										</div>
-										<div class="col-1 p-0 pl-1 border-dark">{{$page_number}}</div>
-									</div>
+									@include('layouts.styles.footer-values', ['footerValues' => $model->footer_values])
 									@endif
 										<div class="row mt-1 text-center" style="font-size: 8.5px; font-weight: 700; color: #000; justify-content: center; width: 100%;">
 												<div class="col-12 text-center">

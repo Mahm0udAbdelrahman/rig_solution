@@ -7,6 +7,7 @@ use App\Models\Inspection\Lifting\Defect;
 use App\Models\Inspection\Lifting\Lregister;
 use App\Models\Inspection\Ndt\Nregister;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -178,53 +179,53 @@ class GenericRegisterReportWorksheetRenderer extends AbstractGenericInspectionWo
 
             // ID
             $id = trim(
-                (string) data_get($rep, 'lcr_12') .
-                (string) data_get($rep, 'locr_12') .
-                (string) data_get($rep, 'lfr_12') .
-                (string) data_get(data_get($rep, 'lter_10'), 'pop1')
+                $this->text(data_get($rep, 'lcr_12')) .
+                $this->text(data_get($rep, 'locr_12')) .
+                $this->text(data_get($rep, 'lfr_12')) .
+                $this->text(data_get(data_get($rep, 'lter_10'), 'pop1'))
             );
 
             // Description
             $desc = trim(
-                (string) data_get($rep, 'lcr_10') .
-                (string) data_get($rep, 'locr_10') .
-                (string) data_get($rep, 'lfr_10') .
-                (string) data_get(data_get($rep, 'lter_10'), 'pop20')
+                $this->text(data_get($rep, 'lcr_10')) .
+                $this->text(data_get($rep, 'locr_10')) .
+                $this->text(data_get($rep, 'lfr_10')) .
+                $this->text(data_get(data_get($rep, 'lter_10'), 'pop20'))
             );
 
             // SWL
             $swl = trim(
-                (string) data_get($rep, 'lcr_15') .
-                (string) data_get($rep, 'locr_15') .
-                (string) data_get($rep, 'lfr_15') .
-                (string) data_get(data_get($rep, 'lter_10'), 'pop4')
+                $this->text(data_get($rep, 'lcr_15')) .
+                $this->text(data_get($rep, 'locr_15')) .
+                $this->text(data_get($rep, 'lfr_15')) .
+                $this->text(data_get(data_get($rep, 'lter_10'), 'pop4'))
             );
 
             // Gross
-            $gross = trim((string) data_get($rep, 'lter_19'));
+            $gross = trim($this->text(data_get($rep, 'lter_19')));
 
             // Cert No
             $certNo = trim(
-                (string) data_get($rep, 'lcr_23') .
-                (string) data_get($rep, 'locr_23') .
-                (string) data_get($rep, 'lfr_17') .
-                (string) data_get($rep, 'lter_21')
+                $this->text(data_get($rep, 'lcr_23')) .
+                $this->text(data_get($rep, 'locr_23')) .
+                $this->text(data_get($rep, 'lfr_17')) .
+                $this->text(data_get($rep, 'lter_21'))
             );
 
             // Test Date
             $testDate = trim(
-                (string) data_get($rep, 'lcr_22') .
-                (string) data_get($rep, 'locr_22') .
-                (string) data_get($rep, 'lfr_16') .
-                (string) data_get($rep, 'lter_22')
+                $this->text(data_get($rep, 'lcr_22')) .
+                $this->text(data_get($rep, 'locr_22')) .
+                $this->text(data_get($rep, 'lfr_16')) .
+                $this->text(data_get($rep, 'lter_22'))
             );
 
             // Tested By
             $testedBy = trim(
-                (string) data_get($rep, 'lcr_24') .
-                (string) data_get($rep, 'locr_24') .
-                (string) data_get($rep, 'lfr_18') .
-                (string) data_get($rep, 'lter_20')
+                $this->text(data_get($rep, 'lcr_24')) .
+                $this->text(data_get($rep, 'locr_24')) .
+                $this->text(data_get($rep, 'lfr_18')) .
+                $this->text(data_get($rep, 'lter_20'))
             );
 
             // Report #
@@ -232,28 +233,28 @@ class GenericRegisterReportWorksheetRenderer extends AbstractGenericInspectionWo
 
             // Exam Date
             $examDate = trim(
-                (string) data_get($rep, 'lcr_6') .
-                (string) data_get($rep, 'locr_6') .
-                (string) data_get($rep, 'lfr_6') .
-                (string) data_get($rep, 'lter_6')
+                $this->text(data_get($rep, 'lcr_6')) .
+                $this->text(data_get($rep, 'locr_6')) .
+                $this->text(data_get($rep, 'lfr_6')) .
+                $this->text(data_get($rep, 'lter_6'))
             );
 
             // Due Date
             $dueDate = trim(
-                (string) data_get($rep, 'lcr_7') .
-                (string) data_get($rep, 'locr_7') .
-                (string) data_get($rep, 'lfr_7') .
-                (string) data_get($rep, 'lter_7')
+                $this->text(data_get($rep, 'lcr_7')) .
+                $this->text(data_get($rep, 'locr_7')) .
+                $this->text(data_get($rep, 'lfr_7')) .
+                $this->text(data_get($rep, 'lter_7'))
             );
 
             // Attached or location
-            $attachedLoc = trim((string) data_get($rep, 'lter_15'));
+            $attachedLoc = trim($this->text(data_get($rep, 'lter_15')));
 
             // Accept
-            $lcr46 = (string) data_get($rep, 'lcr_46');
-            $locr44 = (string) data_get($rep, 'locr_44');
-            $lfr33 = (string) data_get($rep, 'lfr_33');
-            $lter51 = (string) data_get($rep, 'lter_51');
+            $lcr46 = $this->text(data_get($rep, 'lcr_46'));
+            $locr44 = $this->text(data_get($rep, 'locr_44'));
+            $lfr33 = $this->text(data_get($rep, 'lfr_33'));
+            $lter51 = $this->text(data_get($rep, 'lter_51'));
             $isAccept = str_contains($lcr46, '_y') || str_contains($locr44, '_y') || str_contains($lfr33, '_y') || str_contains($lter51, '_y');
             $accept = $isAccept ? 'YES' : 'NO';
 
@@ -446,6 +447,12 @@ class GenericRegisterReportWorksheetRenderer extends AbstractGenericInspectionWo
         ]);
 
         $this->addFooterBrandStrip($sheet, $row);
+    }
+
+    /** Cell text of a report field; some hold a list. */
+    private function text($value): string
+    {
+        return is_array($value) ? implode(', ', array_filter(Arr::flatten($value), 'is_scalar')) : (string) $value;
     }
 
     private function configFor(Model $model): ?array

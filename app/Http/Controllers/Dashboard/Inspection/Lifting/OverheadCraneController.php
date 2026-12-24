@@ -61,7 +61,6 @@ class OverheadCraneController extends Controller
                 'overhead_cranes.locr_10 as desc',
                 DB::raw("clients.name as client"),
             ]);
-        $this->applyPreferredInspectionFamilyRowConstraint($data, 'overhead_cranes', OverheadCrane::class);
         // \Log::debug($data);    
             $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
             return  Datatables::eloquent($data)

@@ -297,7 +297,7 @@
                         </div>
                     </div>
                 </div>
-                @include('layouts.inspection.calibration.partials.form.header_logos')
+                @include('layouts.inspection.calibration.partials.form.header_logos', ['logoClass' => \App\Models\Inspection\Calibration\CalibrationUltrasonicFlawDetector::class])
                 <h5 class="mt-2 mb-1">Environmental Conditions During Calibration</h5>
                 <div class="row">
                     <div class="col-12 col-sm-4">

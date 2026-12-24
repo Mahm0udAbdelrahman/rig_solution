@@ -68,7 +68,6 @@ class CraneController extends Controller
 				'cranes.lcr_10 as desc',
 				DB::raw("clients.name as client"),
 			]);
-		$this->applyPreferredInspectionFamilyRowConstraint($data, 'cranes', Crane::class);
 
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
 

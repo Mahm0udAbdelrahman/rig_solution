@@ -67,7 +67,6 @@ class DefectController extends Controller
                 'defects.ldr_8',
                 DB::raw("clients.name as client"),
             ]);
-        $this->applyPreferredInspectionFamilyRowConstraint($data, 'defects', Defect::class);
 
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
 

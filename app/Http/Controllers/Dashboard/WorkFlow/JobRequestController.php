@@ -775,7 +775,7 @@ class JobRequestController extends Controller
 		        'folder' => 'pdf/workflow/jcf',
 		        'user_id_approved' => '',
 		        'hasPermission' => '',
-		        'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\JobRequest::class, 'Form # RSE-GF-01 - ISSUE 05 / Nov 2021'),
+		        'footer_values' => \App\Models\GeneralInfo\FooterValue::forDocument(\App\Models\WorkFlow\JobRequest::class, 'RSE-GF-01', '05', 'Nov 2021'),
 		        'page_number' => '1 of 1'
 	      ]);
     }

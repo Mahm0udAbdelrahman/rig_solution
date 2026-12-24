@@ -364,7 +364,7 @@ class ServiceTicketController extends Controller
 						'user_id_approved' => '',
 						'hasPermission' => '',
 						'mailcenter_compose_url' => $revision['is_archived'] ? null : route('mailCenter.compose.related', ['relatedType' => 'service_ticket', 'relatedId' => $serviceTicket->id]),
-						'iso_number' => \App\Models\GeneralInfo\FooterValue::isoLine(\App\Models\WorkFlow\ServiceTicket::class, 'Form # RSE-GF-05 - ISSUE 04 / Nov 2021'),
+						'footer_values' => \App\Models\GeneralInfo\FooterValue::forDocument(\App\Models\WorkFlow\ServiceTicket::class, 'RSE-GF-05', '04', 'Nov 2021'),
 						'page_number' => '1 of 1'
 				]);
     }

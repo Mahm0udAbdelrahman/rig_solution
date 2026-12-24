@@ -55,6 +55,9 @@
                         <div class="inspection-pinned-copy">{{ $item['group'] ?? 'Inspection Report' }}</div>
                         <div class="inspection-pinned-stats">
                             <span class="inspection-row-badge">{{ $item['total_count'] ?? 0 }} total</span>
+                            @if(($item['approved_count'] ?? 0) > 0)
+                                <span class="inspection-row-badge">{{ $item['approved_count'] }} approved</span>
+                            @endif
                             @if(($item['need_approve_count'] ?? 0) > 0)
                                 <span class="inspection-row-badge is-warning">{{ $item['need_approve_count'] }} approve</span>
                             @endif
@@ -81,11 +84,12 @@
 
         <div class="inspection-section-filters">
             <button type="button" class="inspection-filter-btn is-active" data-inspection-filter-trigger data-filter-tag="all">All <strong>{{ $detailSection['filter_counts']['all'] ?? 0 }}</strong></button>
+            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="approved">Approved <strong>{{ $detailSection['filter_counts']['approved'] ?? 0 }}</strong></button>
             <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="need_approve">Need Approve <strong>{{ $detailSection['filter_counts']['need_approve'] ?? 0 }}</strong></button>
             <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="need_publish">Need Publish <strong>{{ $detailSection['filter_counts']['need_publish'] ?? 0 }}</strong></button>
-            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="queues">Only Queues <strong>{{ $detailSection['filter_counts']['queues'] ?? 0 }}</strong></button>
-            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="published_heavy">Published Heavy <strong>{{ $detailSection['filter_counts']['published_heavy'] ?? 0 }}</strong></button>
-            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="empty_new">Empty / New <strong>{{ $detailSection['filter_counts']['empty_new'] ?? 0 }}</strong></button>
+            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="queues">Only Queues</button>
+            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="published_heavy">Published Heavy</button>
+            <button type="button" class="inspection-filter-btn" data-inspection-filter-trigger data-filter-tag="empty_new">Empty / New</button>
         </div>
 
         @foreach(($detailSection['grouped_items'] ?? []) as $group)
@@ -117,6 +121,9 @@
                                     @endif
                                     <div class="inspection-report-badges">
                                         <span class="inspection-row-badge">{{ $item['total_count'] ?? 0 }} total</span>
+                                        @if(($item['approved_count'] ?? 0) > 0)
+                                            <span class="inspection-row-badge">{{ $item['approved_count'] }} approved</span>
+                                        @endif
                                         @if(($item['need_approve_count'] ?? 0) > 0)
                                             <span class="inspection-row-badge is-warning">{{ $item['need_approve_count'] }} need approve</span>
                                         @endif

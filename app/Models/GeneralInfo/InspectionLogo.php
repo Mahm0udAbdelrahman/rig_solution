@@ -4,6 +4,7 @@ namespace App\Models\GeneralInfo;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class InspectionLogo extends Model
 {
@@ -14,16 +15,111 @@ class InspectionLogo extends Model
         'logo',
         'second_logo',
 		'certificate_logos',
+		'logos',
 		'related_inspections',
     ];
 
-    /** Logos shown in the header of the calibration certificates: "Logo" = theirs (EGAC by default), "Second Logo" = ours (Rig Solution by default) */
-    public const CERTIFICATE_LOGOS = [
-        'both' => 'Logo + Second Logo (theirs, then ours)',
-        'both_reversed' => 'Second Logo + Logo (ours, then theirs)',
-        'first' => 'Logo only (theirs)',
-        'second' => 'Second Logo only (ours)',
+    protected $casts = [
+        'logos' => 'array',
     ];
+
+    /** Logos that come with the system and need no upload: key => [label, public path] */
+    public const BUILT_IN = [
+        'rig' => ['Rig Solution', 'app-assets/images/logo/rig-solution-logo.png'],
+        'egac' => ['EGAC', 'app-assets/images/logo/egac-accredited-logo.png'],
+        'combined' => ['Rig Solution (standard report header)', 'app-assets/images/logo/combined-logo.png'],
+    ];
+
+    /** How much lower (px) a logo standing after another one is printed, unless set otherwise */
+    public const NEXT_LOGO_DROP = 25;
+
+    public const MAX_DROP = 50;
+
+    /**
+     * Header logos in print order: [['id', 'path', 'drop'], ...].
+     * One not edited since the free list exists still follows logo / second_logo / certificate_logos:
+     * calibration certificates print the pair in the chosen order, the other reports the first logo only.
+     */
+    public function logoList(bool $calibration): array
+    {
+        if ($this->logos !== null) {
+            return $this->logos;
+        }
+        if (!$calibration) {
+            return $this->logo ? [['id' => 'first', 'path' => $this->logo, 'drop' => 0]] : self::defaultLogos(false);
+        }
+
+        [$first, $second] = $this->legacyPair();
+        $logos = match ($this->certificate_logos) {
+            'both_reversed' => [$second, $first],
+            'first' => [$first],
+            'second' => [$second],
+            default => [$first, $second],
+        };
+        foreach ($logos as $position => &$logo) {
+            $logo['drop'] = $position ? self::NEXT_LOGO_DROP : 0;
+        }
+
+        return $logos;
+    }
+
+    /** List shown in the edit form: what the ticked reports print now. */
+    public function editableLogos(): array
+    {
+        $calibration = (bool) array_filter(
+            $this->related_inspections,
+            fn ($class) => str_starts_with($class, 'App\\Models\\Inspection\\Calibration\\')
+        );
+
+        return $this->logoList($calibration || $this->second_logo);
+    }
+
+    /** "Logo" and "Second Logo" of the first version of this setting; EGAC / Rig Solution when their file is missing. */
+    public function legacyPair(): array
+    {
+        $exists = fn ($path) => $path && Storage::disk('public')->exists($path);
+        [$first, $second] = self::defaultLogos(true);
+        if ($exists($this->logo)) {
+            $first['path'] = $this->logo;
+        }
+        if ($exists($this->second_logo)) {
+            $second['path'] = $this->second_logo;
+        }
+
+        return [$first, $second];
+    }
+
+    /** Logos of the reports that are not ticked on any header logo. */
+    public static function defaultLogos(bool $calibration): array
+    {
+        return $calibration
+            ? [
+                ['id' => 'first', 'path' => self::BUILT_IN['egac'][1], 'drop' => 0],
+                ['id' => 'second', 'path' => self::BUILT_IN['rig'][1], 'drop' => self::NEXT_LOGO_DROP],
+            ]
+            : [['id' => 'first', 'path' => self::BUILT_IN['combined'][1], 'drop' => 0]];
+    }
+
+    /** Ids of a certificate's own choice; the four choices of the first version included. */
+    public static function choiceIds(string $choice): array
+    {
+        return match ($choice) {
+            'both' => ['first', 'second'],
+            'both_reversed' => ['second', 'first'],
+            default => array_values(array_filter(array_map('trim', explode(',', $choice)))),
+        };
+    }
+
+    /** The logo with its address (url) and its place on the disk (file). */
+    public static function withFile(array $logo): array
+    {
+        $builtIn = in_array($logo['path'], array_column(self::BUILT_IN, 1), true);
+
+        return $logo + [
+            'url' => asset($builtIn ? $logo['path'] : 'storage/' . $logo['path']),
+            'file' => $builtIn ? public_path($logo['path']) : Storage::disk('public')->path($logo['path']),
+        ];
+    }
 
     /**
      * All inspection report models grouped by section ([section => [class => label]]).

@@ -315,7 +315,9 @@ class LregisterController extends Controller
         try {
             return $exportService->downloadForReport($lregister->report);
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            report($e); // the reason, in storage/logs/laravel.log
+
+            return redirect()->back()->with('error', 'Excel export failed: ' . $e->getMessage());
         }
     }
 
@@ -353,16 +355,12 @@ class LregisterController extends Controller
                  */
     public function destroy(Lregister $lregister)
     {
-        $remove_lregister = DB::transaction(function () use ($lregister) {
-            InspectionReport::query()
-                ->where('reportable_type', Lregister::class)
-                ->where('reportable_id', (int) $lregister->id)
-                ->delete();
-
-            return (bool) Lregister::query()->whereKey($lregister->id)->delete();
-        });
+        $remove_lregister = $this->check_edited_reports_for_delete($lregister);
 
         if ($remove_lregister) {
+            $path = 'inspection/lifting/lregister/' . optional($lregister->job_request)->code . '/' . $lregister->code;
+            $this->remove_snap_shots_pdf($path . '.pdf', 'images/' . $path);
+
             return response()->json(
                 ['success' => 'Register deleted successfully']
             );

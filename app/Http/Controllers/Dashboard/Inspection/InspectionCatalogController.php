@@ -99,6 +99,7 @@ class InspectionCatalogController extends Controller
                         $item['icon_class'] = $item['icon_class'] ?? 'la la-file-text-o';
                         $metrics = $reportMetrics[$item['policy']] ?? null;
                         $item['total_count'] = $item['can_view'] ? (int) ($metrics['total_count'] ?? 0) : 0;
+                        $item['approved_count'] = $item['can_view'] ? (int) ($metrics['approved_count'] ?? 0) : 0;
                         $item['need_approve_count'] = $item['can_view'] ? (int) ($metrics['need_approve_count'] ?? 0) : 0;
                         $item['need_publish_count'] = $item['can_view'] ? (int) ($metrics['need_publish_count'] ?? 0) : 0;
                         $item['published_count'] = $item['can_view'] ? (int) ($metrics['published_count'] ?? 0) : 0;
@@ -106,6 +107,7 @@ class InspectionCatalogController extends Controller
                         $item['need_publish_url'] = $this->buildPresetUrl($item, 'need_publish');
                         $item['filter_tags'] = array_values(array_filter([
                             'all',
+                            $item['approved_count'] > 0 ? 'approved' : null,
                             $item['need_approve_count'] > 0 ? 'need_approve' : null,
                             $item['need_publish_count'] > 0 ? 'need_publish' : null,
                             ($item['need_approve_count'] > 0 || $item['need_publish_count'] > 0) ? 'queues' : null,
@@ -134,13 +136,12 @@ class InspectionCatalogController extends Controller
                 $section['published_count'] = (int) $visibleItems->sum('published_count');
                 $section['total_report_count'] = (int) $visibleItems->sum('total_count');
                 $section['grouped_items'] = $this->buildGroupedItems($visibleItems);
+                // numbers of reports: All = Approved + Need Approve + Need Publish
                 $section['filter_counts'] = [
-                    'all' => $section['visible_item_count'],
-                    'need_approve' => (int) $visibleItems->filter(fn (array $item): bool => (int) ($item['need_approve_count'] ?? 0) > 0)->count(),
-                    'need_publish' => (int) $visibleItems->filter(fn (array $item): bool => (int) ($item['need_publish_count'] ?? 0) > 0)->count(),
-                    'queues' => (int) $visibleItems->filter(fn (array $item): bool => ((int) ($item['need_approve_count'] ?? 0) > 0) || ((int) ($item['need_publish_count'] ?? 0) > 0))->count(),
-                    'published_heavy' => (int) $visibleItems->filter(fn (array $item): bool => (int) ($item['published_count'] ?? 0) > 0)->count(),
-                    'empty_new' => (int) $visibleItems->filter(fn (array $item): bool => ((int) ($item['total_count'] ?? 0) === 0) && !empty($item['can_create']))->count(),
+                    'all' => $section['total_report_count'],
+                    'approved' => (int) $visibleItems->sum('approved_count'),
+                    'need_approve' => $section['pending_approve_count'],
+                    'need_publish' => $section['pending_publish_count'],
                 ];
                 $section['pinned_items'] = $visibleItems
                     ->filter(fn (array $item): bool => !empty($item['pinned']))
@@ -485,8 +486,10 @@ class InspectionCatalogController extends Controller
             ->select([
                 'reportable_type',
                 DB::raw('COUNT(*) as total_count'),
-                DB::raw("SUM(CASE WHEN user_id_approved IS NULL AND (publish IS NULL OR publish = 0) AND code NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_approve_count"),
-                DB::raw("SUM(CASE WHEN (publish IS NULL OR publish = 0) AND code LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_publish_count"),
+                // the three statuses add up to total_count (see Controller::applyNeedPublishConstraint)
+                DB::raw("SUM(CASE WHEN user_id_approved IS NOT NULL AND COALESCE(code, '') NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as approved_count"),
+                DB::raw("SUM(CASE WHEN user_id_approved IS NULL AND COALESCE(code, '') NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_approve_count"),
+                DB::raw("SUM(CASE WHEN code LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_publish_count"),
                 DB::raw('SUM(CASE WHEN publish IS NOT NULL AND publish <> 0 THEN 1 ELSE 0 END) as published_count'),
             ])
             ->whereIn('reportable_type', $reportableTypes->all())
@@ -497,6 +500,7 @@ class InspectionCatalogController extends Controller
                 return [
                     $report->reportable_type => [
                         'total_count' => (int) ($report->total_count ?? 0),
+                        'approved_count' => (int) ($report->approved_count ?? 0),
                         'need_approve_count' => (int) ($report->need_approve_count ?? 0),
                         'need_publish_count' => (int) ($report->need_publish_count ?? 0),
                         'published_count' => (int) ($report->published_count ?? 0),

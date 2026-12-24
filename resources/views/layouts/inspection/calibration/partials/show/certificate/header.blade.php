@@ -1,13 +1,13 @@
 {{--
-    Shared header of all calibration certificates (Excel rows 1-5): the logos chosen in General Info > Inspection Logos
-    (one or two, in their order; EGAC + Rig Solution by default), at the top left | title, certificate no, issue date.
+    Shared header of all calibration certificates (Excel rows 1-5): the logos chosen in General Info > Header Logos
+    (any number, in their order; EGAC + Rig Solution by default), at the top left | title, certificate no, issue date.
     The rows are taller than the sheet's: the space of the office address line (no longer printed) goes to the logos.
     @include('layouts.inspection.calibration.partials.show.certificate.header', ['model' => $model, 'code' => $code])
     Optional 'title' (default CALIBRATION CERTIFICATE), e.g. TEST CERTIFICATE, and 'titleSize' (px, default by its length).
 --}}
 @php
 	$cert = \App\Support\CalibrationCertificate::class;
-	$logos = $cert::headerLogos($model);
+	$logos = $model->headerLogos();
 	$rowPoints = 64;
 	$title = $title ?? 'CALIBRATION CERTIFICATE';
 	// every title fills about the same width over the certificate no.: a short one (TEST CERTIFICATE) is set bigger,
@@ -18,9 +18,10 @@
 	{!! $cert::colgroup() !!}
 	<tr style="height: {{ $cert::rowHeight($rowPoints) }}">
 		<td colspan="5" rowspan="5" style="vertical-align: top; padding: 0;">
-			<div class="logos {{ count($logos) === 1 ? 'single' : '' }}">
+			<div class="logos {{ count($logos) === 1 ? 'single' : (count($logos) > 2 ? 'many' : '') }}">
+				{{-- a logo moved down is kept short enough to stay above the client table --}}
 				@foreach($logos as $logo)
-					<img src="{{ $logo['url'] }}" class="{{ $logo['kind'] }}" alt="" />
+					<img src="{{ $logo['url'] }}" class="{{ $logo['id'] === 'second' || ($logo['id'] !== 'first' && !$loop->first) ? 'rig' : 'first' }}" style="top: {{ $logo['drop'] }}px; max-height: {{ 212 - 2 * $logo['drop'] }}px;" alt="" />
 				@endforeach
 			</div>
 		</td>

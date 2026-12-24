@@ -49,6 +49,9 @@
                                         @if(($item['total_count'] ?? 0) > 0)
                                             <span class="inspection-row-badge">{{ $item['total_count'] }} total</span>
                                         @endif
+                                        @if(($item['approved_count'] ?? 0) > 0)
+                                            <span class="inspection-row-badge">{{ $item['approved_count'] }} approved</span>
+                                        @endif
                                         @if(($item['need_approve_count'] ?? 0) > 0)
                                             <span class="inspection-row-badge is-warning">{{ $item['need_approve_count'] }} need approve</span>
                                         @endif

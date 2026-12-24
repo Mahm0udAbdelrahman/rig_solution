@@ -32,11 +32,7 @@
 <!--  Inspection Header -->
 <div class="row header-top" style="padding-top: 5px; margin-bottom: 3px;">
 	<div class="col-2 pl-0 border-dark" style="height: 132px;">
-		@if ($model->inspection_logo)
-			<img src="{{ asset('storage/' . $model->inspection_logo) }}" class="logo-top" />
-		@else
-			<img src="{{asset('app-assets/images/logo/combined-logo.png')}}" class="logo-top" />
-		@endif
+		@include('layouts.styles.header-logos')
 	</div>
 	<div class="col-10 pl-0 pr-0">
 		<div class="row" style="margin: 0; min-height: 44px;">
