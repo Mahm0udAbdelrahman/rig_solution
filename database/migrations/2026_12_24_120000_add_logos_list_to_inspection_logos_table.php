@@ -26,10 +26,19 @@ return new class extends Migration
                 $table->json('logos')->nullable()->after('certificate_logos');
             });
         }
-        foreach (self::TABLES as $table) {
-            if (Schema::hasColumn($table, 'certificate_logos')) {
-                DB::statement("ALTER TABLE `$table` MODIFY `certificate_logos` VARCHAR(191) NULL");
+
+        // older certificates hold empty dates as 0000-00-00, which strict mode refuses while a table is altered:
+        // it is off for these statements only, and the dates stay as they are
+        $sqlMode = DB::selectOne('SELECT @@SESSION.sql_mode AS mode')->mode;
+        DB::statement("SET SESSION sql_mode = ''");
+        try {
+            foreach (self::TABLES as $table) {
+                if (Schema::hasColumn($table, 'certificate_logos')) {
+                    DB::statement("ALTER TABLE `$table` MODIFY `certificate_logos` VARCHAR(191) NULL");
+                }
             }
+        } finally {
+            DB::statement('SET SESSION sql_mode = ?', [$sqlMode]);
         }
     }
 
