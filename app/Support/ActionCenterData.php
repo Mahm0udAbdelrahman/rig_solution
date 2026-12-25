@@ -18,7 +18,19 @@ use Illuminate\Support\Str;
 
 class ActionCenterData
 {
+    /** Counted once per request: the top bar asks for the number and for the list, and the dashboard asks again. */
     public static function dashboardItemsForUser(User $user): Collection
+    {
+        $attributes = request()->attributes;
+        $key = 'action_center_items_' . $user->getKey();
+        if (!$attributes->has($key)) {
+            $attributes->set($key, self::countItemsForUser($user));
+        }
+
+        return $attributes->get($key);
+    }
+
+    private static function countItemsForUser(User $user): Collection
     {
         $items = [];
 
