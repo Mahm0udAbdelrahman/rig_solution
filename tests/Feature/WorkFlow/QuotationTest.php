@@ -71,6 +71,17 @@ class QuotationTest extends TestCase
             ->assertDontSee('Empty table')->assertDontSee('Emptied heading');
     }
 
+    public function test_the_number_follows_the_last_one_of_the_year(): void
+    {
+        $prefix = 'Q-' . substr(date('Y'), 1) . '-';
+        DB::table('qutations')->where('code', 'like', $prefix . '%')->delete();
+        foreach ([$prefix . '007', $prefix . '1000', 'QUT-OLD', 'Q-020-2000'] as $code) {
+            DB::table('qutations')->insert(['code' => $code, 'job_request_id' => $this->createJobRequest(auth()->id()), 'user_id' => auth()->id()]);
+        }
+
+        $this->assertSame($prefix . '1001', $this->store()->code);
+    }
+
     public function test_the_forms_count_their_revisions_from_zero(): void
     {
         $quotation = $this->store();
@@ -106,6 +117,22 @@ class QuotationTest extends TestCase
         $this->assertSame([], QuotationTemplate::content('inspection')['payments']);
         $this->assertNotEmpty(QuotationTemplate::content('calibration')['terms']);
         $this->get($create)->assertOk()->assertSee('Our new condition')->assertDontSee('Personnel will be certified');
+    }
+
+    public function test_the_standards_have_the_drill_pipe_tables_and_real_tick_boxes(): void
+    {
+        $inspection = QuotationTemplate::content('inspection')['items'];
+        $this->assertSame(['1.1', '1.2', '2.1', '3.1'], array_slice(array_column($inspection, 'icode'), 0, 4));
+        $this->assertStringContainsString('Drill Pipe Inspection', $inspection[0]['section']);
+        $this->assertStringContainsString('Drill Collar', $inspection[2]['section']);
+
+        $terms = array_column(QuotationTemplate::content('calibration')['terms'], 'conditiondesc');
+        $this->assertStringStartsWith('Product/Services Required:      ☐ Calibration/Test      ☐ Maintenance      ☐ Both', $terms[1]);
+        $this->assertStringContainsString('☐ Specification/Standard', $terms[3]);
+
+        // spaces typed between the options are kept
+        $wide = json_encode([['conditionname' => '1', 'conditiondesc' => 'A          ☐ B', 'section' => 'X']]);
+        $this->assertSame('A          ☐ B', QuotationContent::terms($wide)[0]['conditiondesc']);
     }
 
     public function test_the_standards_need_the_general_info_permission(): void
@@ -161,5 +188,39 @@ class QuotationTest extends TestCase
         $this->get(route('invoice.invoiceWithJobRequestNew', $this->jobRequestId))->assertOk()
             ->assertSee('<option selected value="lump sum">Lump Sum</option>', false)
             ->assertSee('Crane check');
+    }
+
+    /** @dataProvider removedParts */
+    public function test_any_part_can_be_removed(array $removed): void
+    {
+        $quotation = $this->store();
+        Storage::disk('public')->put("pdf/workflow/quotation/{$quotation->code}.pdf", 'issued');
+
+        $this->putJson(route('qutation.update', $quotation->id), $this->fields(array_fill_keys($removed, '[]')))->assertOk();
+
+        foreach ([
+            route('qutation.show', $quotation->id),
+            route('qutation.show', [$quotation->id, 'rev' => 1]),
+            route('qutation.qutationWithJobRequestEdit', $this->jobRequestId),
+            route('invoice.invoiceWithJobRequestNew', $this->jobRequestId),
+            route('getDataForDataTable.qutation'),
+        ] as $url) {
+            $response = $this->get($url);
+            $this->assertSame(200, $response->status(), $url . ' ' . optional($response->exception)->getMessage());
+        }
+
+        $this->postJson(route('quotation-standards.update', 'inspection'), array_fill_keys($removed, '[]') + $this->fields())->assertOk();
+        $this->get(route('quotation-standards.edit', 'inspection'))->assertOk();
+        $this->deleteJson(route('qutation.destroy', $quotation->id))->assertSuccessful();
+    }
+
+    public static function removedParts(): array
+    {
+        return [
+            'terms' => [['terms']],
+            'services' => [['items']],
+            'payments' => [['payments']],
+            'everything' => [['items', 'terms', 'payments']],
+        ];
     }
 }

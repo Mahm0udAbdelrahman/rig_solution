@@ -28,7 +28,7 @@
 	.qp-row{ display: flex; border: 1px solid #000; border-top: 0; font-size: 15px; line-height: 1.3; }
 	.qp-row > div{ flex: 0 0 auto; padding: 6px 7px; border-left: 1px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 	.qp-row > div:first-child{ border-left: 0; }
-	.qp-row > div.txt{ flex: 1 1 0; min-width: 0; justify-content: flex-start; text-align: left; white-space: pre-line; }
+	.qp-row > div.txt{ flex: 1 1 0; min-width: 0; justify-content: flex-start; text-align: left; white-space: pre-wrap; }
 	.qp-row.first{ border-top: 1px solid #000; }
 	.qp-row.th{ font-weight: 700; background: #ccccff; }
 	.qp-row.jcf > div{ flex: 1 1 0; min-width: 0; }

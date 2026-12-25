@@ -75,7 +75,24 @@ class QuotationContent
     {
         $rows = is_string($rows) ? json_decode($rows, true) : $rows;
 
-        return is_array($rows) ? array_values(array_filter($rows, 'is_array')) : [];
+        $rows = is_array($rows) ? array_values(array_filter($rows, 'is_array')) : [];
+
+        return array_map([self::class, 'tickBoxes'], $rows);
+    }
+
+    /** The Excel wrote the tick boxes of the client's technical requirements as the letter "o" in a symbol font. */
+    private static function tickBoxes(array $row): array
+    {
+        if (isset($row['conditiondesc'], $row['section']) && str_contains((string) $row['section'], 'Technical Specification')) {
+            // the dots after "Other:" are shortened to stay on the line of the options
+            $row['conditiondesc'] = preg_replace(
+                ['/(\s)o ?(?=\p{Lu})/u', '/[.…]{41,}/u'],
+                ['$1     ☐ ', str_repeat('.', 40)],
+                (string) $row['conditiondesc']
+            );
+        }
+
+        return $row;
     }
 
     private static function rows($rows, array $keys): array

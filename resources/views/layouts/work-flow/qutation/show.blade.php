@@ -125,7 +125,7 @@
 							<img src="{{ asset('app-assets/images/logo/stamp.jpeg') }}" alt="Stamp">
 						</div>
 					@elseif(empty($is_archived_revision) && Auth::user()->hasPermission('qutation', 'approve'))
-						<button type="button" id="approve" class="btn btn-info btn-print btn-lg"><i class="la la-paper-plane-o mr-50"></i>Approve This Quotation</button>
+						<button type="button" id="approve" data-html2canvas-ignore class="btn btn-info btn-print btn-lg"><i class="la la-paper-plane-o mr-50"></i>Approve This Quotation</button>
 					@else
 						<div>Waiting For Approve</div>
 					@endif

@@ -324,18 +324,11 @@ class QutationController extends Controller
 					return $this->documentExistsResponse('Quotation', $existing);
 			}
 
-			$last = Qutation::orderBy('code', 'desc')->latest()->first();
-			$last_id = "";
-			if (!$last || !str_starts_with((string) $last->code, 'Q-'.substr(date('Y'), 1).'-'))
-			{
-					$last_id = 'Q-'.substr(date('Y'), 1).'-001';
-			}
-			else
-			{
-					$last_id = (int)substr($last->code,6);
-					$new_id = $last_id+1;
-					$last_id = 'Q-'.substr(date('Y'), 1).'-'.($new_id > 999 ? $new_id : str_pad($new_id, 3,'0',STR_PAD_LEFT));
-			}
+			// next number of this year; codes of another form are not counted
+			$prefix = 'Q-'.substr(date('Y'), 1).'-';
+			$last_no = Qutation::where('code', 'like', $prefix.'%')->pluck('code')
+					->map(fn ($code) => (int) substr($code, strlen($prefix)))->max();
+			$last_id = $prefix.str_pad((string) ((int) $last_no + 1), 3, '0', STR_PAD_LEFT);
       $store_qutation = Qutation::create([
 	        'code' => $last_id,
 	        'job_request_id' => $request->csd,

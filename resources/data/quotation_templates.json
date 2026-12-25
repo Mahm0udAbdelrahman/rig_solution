@@ -3,6 +3,33 @@
   "items": [
    {
     "icode": "1.1",
+    "idesc": "Complete Inspection of Drill pipes in Accordance with DS-1 (CAT-5) & API (RP7G-2)",
+    "pquantity": "1",
+    "price": null,
+    "iper": "each",
+    "pamount": null,
+    "section": "Drill Pipe Inspection - ( 2-3/8\" - 5-1/2\")"
+   },
+   {
+    "icode": "1.2",
+    "idesc": "Complete Inspection of Drill pipes in Accordance with DS-1 (CAT-4) & API (RP7G-2)",
+    "pquantity": "1",
+    "price": null,
+    "iper": "each",
+    "pamount": null,
+    "section": "Drill Pipe Inspection - ( 2-3/8\" - 5-1/2\")"
+   },
+   {
+    "icode": "2.1",
+    "idesc": "Complete inspection of Drill Collars Inspection According to DS-1 or API RP7G-2 CAT-3 to CAT-5",
+    "pquantity": "1",
+    "price": null,
+    "iper": "each",
+    "pamount": null,
+    "section": "Drill Collar Inspection - All Sizes"
+   },
+   {
+    "icode": "3.1",
     "idesc": "Complete inspection of HWDP Inspection According to API RP7G-2 CAT-3 to CAT-5",
     "pquantity": "1",
     "price": null,
@@ -11,7 +38,7 @@
     "section": "Heavy Weight Drill Pipe Inspection - All Sizes"
    },
    {
-    "icode": "1.2",
+    "icode": "3.2",
     "idesc": "Ultrasonic End Area Inspection - Optional (IF REQUIRED FOR HEAVY WEIGHT DRILL PIPE)",
     "pquantity": "1",
     "price": null,
@@ -20,7 +47,7 @@
     "section": "Heavy Weight Drill Pipe Inspection - All Sizes"
    },
    {
-    "icode": "1.3",
+    "icode": "3.3",
     "idesc": "Ultrasonic End Area Inspection - Optional (IF REQUIRED FOR HEAVY WEIGHT DRILL PIPE)",
     "pquantity": "1",
     "price": null,
@@ -29,7 +56,7 @@
     "section": "Heavy Weight Drill Pipe Inspection - All Sizes"
    },
    {
-    "icode": "2.1",
+    "icode": "4.1",
     "idesc": "Flux Inspection of Thread & Dimensional Measurements Records",
     "pquantity": "1",
     "price": null,
@@ -38,7 +65,7 @@
     "section": "X-Overs, Stablizers, Kelly, Core Barrels and Others According To DS-1 (CAT 3-5) & API ( RP7G- 2)"
    },
    {
-    "icode": "2.2",
+    "icode": "4.2",
     "idesc": "MPI Inspectin on Body Full Length",
     "pquantity": "1",
     "price": null,
@@ -47,7 +74,7 @@
     "section": "X-Overs, Stablizers, Kelly, Core Barrels and Others According To DS-1 (CAT 3-5) & API ( RP7G- 2)"
    },
    {
-    "icode": "3.1",
+    "icode": "5.1",
     "idesc": "Internal Cleaning Only or External cleaning Only",
     "pquantity": "1",
     "price": null,
@@ -56,7 +83,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.2",
+    "icode": "5.2",
     "idesc": "Internal & External Cleaning",
     "pquantity": "1",
     "price": null,
@@ -65,7 +92,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.3",
+    "icode": "5.3",
     "idesc": "Straightening OF Drill Pipe",
     "pquantity": "1",
     "price": null,
@@ -74,7 +101,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.4",
+    "icode": "5.4",
     "idesc": "Shoulder Refacing OF Drill Pipe / BHA connection",
     "pquantity": "1",
     "price": null,
@@ -83,7 +110,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.5",
+    "icode": "5.5",
     "idesc": "Manual Thread Repair",
     "pquantity": "1",
     "price": null,
@@ -92,7 +119,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.6",
+    "icode": "5.6",
     "idesc": "Pin Lead Inspection",
     "pquantity": "1",
     "price": null,
@@ -101,7 +128,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.7",
+    "icode": "5.7",
     "idesc": "API Thread Gauge",
     "pquantity": "1",
     "price": null,
@@ -110,7 +137,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.8",
+    "icode": "5.8",
     "idesc": "Rattling Of Drill Pipe For End Area",
     "pquantity": "1",
     "price": null,
@@ -119,7 +146,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.9",
+    "icode": "5.9",
     "idesc": "API Drill Pipe Drift for End Area",
     "pquantity": "1",
     "price": null,
@@ -128,7 +155,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "3.10",
+    "icode": "5.10",
     "idesc": "Flux Inspection of Thread & Dimensional Measurements Records After Recut or Repair",
     "pquantity": "1",
     "price": null,
@@ -137,7 +164,7 @@
     "section": "Additional Services for Drill Pipes / BHA"
    },
    {
-    "icode": "4.1",
+    "icode": "6.1",
     "idesc": "MPI Inspection of Welding and Critical Areas Services, PT Technique inspection Services, and UT Thickness, and Lifting Inspection Services ( Inspection Tool Box, MT/PT consumables, UT Thickness, Load Cell 20 ton)",
     "pquantity": "1",
     "price": null,
@@ -146,7 +173,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.2",
+    "icode": "6.2",
     "idesc": "Ultrasonic Sharewave inspection services",
     "pquantity": "1",
     "price": null,
@@ -155,7 +182,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.3",
+    "icode": "6.3",
     "idesc": "Dropped Object Prevention Survey for Workover rig",
     "pquantity": "1",
     "price": null,
@@ -164,7 +191,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.4",
+    "icode": "6.4",
     "idesc": "Dropped Object Prevention Survey for Drilling rig",
     "pquantity": "1",
     "price": null,
@@ -173,7 +200,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.5",
+    "icode": "6.5",
     "idesc": "Lump Sum Lifting inspection Survey for Workover Land rig (including CAT-III, Lifting gears, Handling Tools) (One Qualified Lifting Inspector, one qualified technician and Inspection Tools including MT/PT, 20-T load cell",
     "pquantity": "1",
     "price": null,
@@ -182,7 +209,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.6",
+    "icode": "6.6",
     "idesc": "Lump Sum Lifting inspection Survey for Drilling Land rig (including CAT-III, Lifting gears, Handling Tools). (One Qualified Lifting Inspector, one qualified technician and Inspection Tools including MT/PT, load cell 20 ton).",
     "pquantity": "1",
     "price": null,
@@ -191,8 +218,8 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.7",
-    "idesc": "Offshore Rig Lump Sum Lifting inspection Survey:\n1- Crew contains: One Qualified Lifting Inspector, one qualified technician with Inspection Tools\nincluding Tool Box of MT/PT inspection tools and load cell 20 ton).\n2- Rope access team including One Level-III, One Level-II, One Level-I for Two (2) Working days at rig\nincluded in survey. * Note-1, Note-2\n\nNote-1: Rope Access team standby will be charges 50% as per code 4.8.\nNote-2: out side survey rope access daily rate will be charged as per code 4.8.",
+    "icode": "6.7",
+    "idesc": "Offshore Rig Lump Sum Lifting inspection Survey:\n1- Crew contains: One Qualified Lifting Inspector, one qualified technician with Inspection Tools\nincluding Tool Box of MT/PT inspection tools and load cell 20 ton).\n2- Rope access team including One Level-III, One Level-II, One Level-I for Two (2) Working days at rig\nincluded in survey. * Note-1, Note-2\n\nNote-1: Rope Access team standby will be charges 50% as per code 6.8.\nNote-2: out side survey rope access daily rate will be charged as per code 6.8.",
     "pquantity": "1",
     "price": null,
     "iper": "lump sum",
@@ -200,7 +227,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "4.8",
+    "icode": "6.8",
     "idesc": "MPI/ PT and Lifting inspection using Rope access techniuq with rope acces team including One Level-III, One Level-II, One Level-I To carry out MP, Lifting inspection Servcies",
     "pquantity": "1",
     "price": null,
@@ -209,7 +236,7 @@
     "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
    },
    {
-    "icode": "5.1",
+    "icode": "7.1",
     "idesc": "Water Bag",
     "pquantity": "1",
     "price": null,
@@ -218,7 +245,7 @@
     "section": "Hire of Load Test Equipment"
    },
    {
-    "icode": "5.2",
+    "icode": "7.2",
     "idesc": "Load Cell",
     "pquantity": "1",
     "price": null,
@@ -435,7 +462,7 @@
    },
    {
     "conditionname": "3",
-    "conditiondesc": "Specification/ standard rule required: oSpecification/Standard o Manual Procedure o Client Procedure o Other: ……………………….....",
+    "conditiondesc": "Specification/ standard rule required: oSpecification/Standard o Manual Procedure o Client Procedure o Other: ..................",
     "section": "Client’s Technical Specification requirement of Product/Services"
    },
    {

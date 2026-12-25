@@ -1,19 +1,27 @@
 {{-- Services, terms and payment terms of a quotation: tables, rows and codes can be added, moved and removed.
      Used by the quotation form and by General Info > Quotation Standards. $content: items, terms, payments --}}
 <div id="qe">
+    <div class="qe-undo" data-qe="undo" role="status" hidden>
+        <span></span>
+        <button type="button" class="btn btn-sm btn-light" data-act="undo">Undo</button>
+    </div>
     <div class="card">
         <div class="card-body">
             <h4 class="mb-0">Services</h4>
             <p class="text-muted mb-1">A removed table or row is not printed. Codes follow the order of the tables until you type your own.</p>
             <div data-qe="tables"></div>
             <button type="button" class="btn btn-info" data-act="add-table"><i class="ft-plus"></i> Add service table</button>
+            <button type="button" class="btn btn-outline-danger" data-act="clear-tables">Remove all tables</button>
         </div>
     </div>
     <div class="card">
         <div class="card-body">
-            <h4 class="mb-1">Terms &amp; Conditions</h4>
+            <h4 class="mb-0">Terms &amp; Conditions</h4>
+            <p class="text-muted mb-1">Removing a main heading, e.g. Inspection Process Terms, removes the numbered headings under it too. For a supply quotation keep only the general terms.</p>
             <div data-qe="terms"></div>
             <button type="button" class="btn btn-info" data-act="add-terms"><i class="ft-plus"></i> Add terms heading</button>
+            <button type="button" class="btn btn-outline-primary" data-act="general-only">Keep only general terms</button>
+            <button type="button" class="btn btn-outline-danger" data-act="clear-terms">Remove all terms</button>
         </div>
     </div>
     <div class="card">
@@ -26,6 +34,9 @@
 
 <style>
     #qe .qe-block { border: 1px solid #cfd3e6; border-radius: 4px; margin-bottom: 1rem; }
+    #qe .qe-block.is-sub { margin-left: 28px; }
+    #qe .qe-undo { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1050; background: #2b2d42; color: #fff; border-radius: 4px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+    #qe .qe-undo .btn { margin-left: 12px; }
     #qe .qe-head { display: flex; align-items: center; gap: 6px; background: #eef0f8; padding: 8px; }
     #qe .qe-head input { font-weight: 600; }
     #qe .qe-no { min-width: 34px; font-weight: 700; color: #333399; }
@@ -171,7 +182,55 @@ window.QuotationEditor = (function () {
         dirty = true;
     }
 
+    var titleOf = function (holder) { return holder.querySelector('[data-title]').value.trim(); };
+    var isSub = function (holder) { return /^\d/.test(titleOf(holder)); };
+
+    // a main heading of the terms with the numbered headings under it; any other block alone
+    function withSubs(holder) {
+        var group = [holder];
+        if (holder.dataset.block === 'terms' && !isSub(holder)) {
+            var next = holder.nextElementSibling;
+            while (next && isSub(next)) { group.push(next); next = next.nextElementSibling; }
+        }
+        return group;
+    }
+
+    // no confirm(): browsers let the user block it, and then nothing could be removed. The last removals can be undone.
+    var removals = [];
+    function removeAll(targets, what) {
+        if (!targets.length) { return; }
+        var batch = [];
+        rearrange(function () {
+            targets.forEach(function (target) {
+                batch.push({ node: target, parent: target.parentNode, next: target.nextSibling });
+                target.remove();
+            });
+        });
+        removals.push({ batch: batch, what: what });
+        showUndo();
+        return removals[removals.length - 1];
+    }
+
+    function undo() {
+        var last = removals.pop();
+        if (!last) { return; }
+        rearrange(function () {
+            last.batch.reverse().forEach(function (item) {
+                item.parent.insertBefore(item.node, item.next && item.next.parentNode === item.parent ? item.next : null);
+            });
+            if (last.restore) { last.restore(); }
+        });
+        showUndo();
+    }
+
+    function showUndo() {
+        var bar = area('undo');
+        bar.hidden = !removals.length;
+        if (removals.length) { bar.querySelector('span').textContent = removals[removals.length - 1].what + ' removed.'; }
+    }
+
     function tableNumbers() {
+        blocksOf('terms').forEach(function (holder) { holder.classList.toggle('is-sub', isSub(holder)); });
         blocksOf('tables').forEach(function (holder, i) { holder.querySelector('.qe-no').textContent = (i + 1) + '.0'; });
     }
 
@@ -187,6 +246,8 @@ window.QuotationEditor = (function () {
 
     function load(content) {
         ['tables', 'terms', 'payments'].forEach(function (kind) { area(kind).innerHTML = ''; });
+        removals = [];
+        showUndo();
         [['tables', content.items], ['terms', content.terms]].forEach(function (part) {
             group(part[1]).forEach(function (g) {
                 var holder = block(part[0], g.title);
@@ -218,10 +279,13 @@ window.QuotationEditor = (function () {
     function problem() {
         var message = null;
         root.querySelectorAll('.is-missing').forEach(function (field) { field.classList.remove('is-missing'); });
-        blocksOf('tables').forEach(function (holder, i, all) {
+        blocksOf('tables').filter(function (holder) {
+            // a table left empty is not saved
+            return rowsOf(holder).some(function (row) { return row.querySelector('[data-key="idesc"]').value.trim() !== '' || row.querySelector('[data-key="price"]').value !== ''; });
+        }).forEach(function (holder, i, all) {
             var title = holder.querySelector('[data-title]');
-            var previous = i ? all[i - 1].querySelector('[data-title]').value.trim() : null;
-            if (rowsOf(holder).length && (title.value.trim() === '' ? all.length > 1 : title.value.trim() === previous)) {
+            var previous = i ? titleOf(all[i - 1]) : null;
+            if ( (title.value.trim() === '' ? all.length > 1 : title.value.trim() === previous)) {
                 title.classList.add('is-missing');
                 message = message || (title.value.trim() === '' ? 'Give every service table a title.' : 'Two service tables one after the other have the same title.');
             }
@@ -235,6 +299,22 @@ window.QuotationEditor = (function () {
         });
         if (message) { root.querySelector('.is-missing').scrollIntoView({ block: 'center' }); }
         return message;
+    }
+
+    // for a supply quotation: "General Terms & Conditions", or "4.0 General" of the inspection form under that title
+    function keepGeneral() {
+        var general = blocksOf('terms').filter(function (holder) { return /^(\d[\d.]*\s*)?general\b/i.test(titleOf(holder)); });
+        if (!general.length) {
+            toastr.warning('There is no general terms heading here.', '', { positionClass: 'toast-top-right', timeOut: 6000 });
+            return;
+        }
+        var kept = general.find(function (holder) { return !isSub(holder); }) || general[0];
+        var others = blocksOf('terms').filter(function (holder) { return holder !== kept; });
+        var title = kept.querySelector('[data-title]'), before = title.value;
+        if (isSub(kept)) { title.value = 'General Terms & Conditions'; }
+        var removal = removeAll(others, 'Other terms');
+        if (removal) { removal.restore = function () { title.value = before; }; }
+        tableNumbers();
     }
 
     root.addEventListener('click', function (event) {
@@ -255,11 +335,22 @@ window.QuotationEditor = (function () {
                 row.setAttribute('data-new', '');
                 focus = row.querySelector('textarea');
             });
+        } else if (act === 'undo') {
+            undo();
+        } else if (act === 'clear-tables') {
+            removeAll(blocksOf('tables'), 'All tables');
+        } else if (act === 'clear-terms') {
+            removeAll(blocksOf('terms'), 'All terms');
+        } else if (act === 'general-only') {
+            keepGeneral();
         } else {
             var target = button.dataset.what === 'row' ? button.closest('[data-row]') : holder;
             if (act === 'remove') {
-                if (button.dataset.what === 'block' && rowsOf(target).length && !confirm('Remove this ' + (target.dataset.block === 'tables' ? 'table and its services' : 'heading and its lines') + '?')) { return; }
-                rearrange(function () { target.remove(); });
+                if (button.dataset.what === 'block') {
+                    removeAll(withSubs(target), titleOf(target) || (target.dataset.block === 'tables' ? 'Table' : 'Heading'));
+                } else {
+                    removeAll([target], 'Row');
+                }
             } else {
                 var other = act === 'up' ? target.previousElementSibling : target.nextElementSibling;
                 if (other) { rearrange(function () { target.parentNode.insertBefore(act === 'up' ? target : other, act === 'up' ? other : target); }); }
@@ -272,6 +363,7 @@ window.QuotationEditor = (function () {
         dirty = true;
         event.target.classList.remove('is-missing');
         if (event.target.tagName === 'TEXTAREA') { grow(event.target); }
+        if (event.target.matches('[data-title]')) { tableNumbers(); }
         if (event.target.matches('.qe-qty, .qe-price')) {
             var row = event.target.closest('[data-row]');
             var quantity = row.querySelector('.qe-qty').value, price = row.querySelector('.qe-price').value;

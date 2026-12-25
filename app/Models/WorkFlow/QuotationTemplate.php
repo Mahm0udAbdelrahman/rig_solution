@@ -25,7 +25,7 @@ class QuotationTemplate extends Model
         // the client's own form (QP-2026-12-03 REV 00)
         $form = json_decode((string) file_get_contents(resource_path('data/quotation_templates.json')), true);
 
-        return $form[$kind] ?? ['items' => [], 'terms' => [], 'payments' => []];
+        return array_map([QuotationContent::class, 'decode'], $form[$kind] ?? ['items' => [], 'terms' => [], 'payments' => []]);
     }
 
     public static function allContent(): array
