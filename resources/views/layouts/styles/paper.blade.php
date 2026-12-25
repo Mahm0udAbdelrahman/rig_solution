@@ -64,6 +64,10 @@
 			</div>
 		@endif
 		<section class="validation mb-1">
+				@hasSection('document_pages')
+				{{-- a document that prints its own pages (quotation) --}}
+				@yield('document_pages')
+				@else
 				<div class="card donw">
 						<div class="card-content">
 								<div class="card-body">
@@ -112,6 +116,7 @@
 								</div>
 						</div>
 				</div>
+				@endif
 				@yield('second_paper')
 				
 				@php

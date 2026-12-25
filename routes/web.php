@@ -263,6 +263,8 @@ Route::group(
                 Route::resource('specification', App\Http\Controllers\Dashboard\GeneralInfo\SpecificationController::class);
                 Route::resource('footer-values', App\Http\Controllers\Dashboard\GeneralInfo\FooterValueController::class);
                 Route::resource('inspectionLogo', App\Http\Controllers\Dashboard\GeneralInfo\InspectionLogoController::class);
+                Route::get('quotation-standards/{kind?}', [App\Http\Controllers\Dashboard\GeneralInfo\QuotationStandardController::class, 'edit'])->whereIn('kind', ['inspection', 'calibration'])->name('quotation-standards.edit');
+                Route::post('quotation-standards/{kind}', [App\Http\Controllers\Dashboard\GeneralInfo\QuotationStandardController::class, 'update'])->whereIn('kind', ['inspection', 'calibration'])->name('quotation-standards.update');
                 Route::get('footer-address', [App\Http\Controllers\Dashboard\GeneralInfo\FooterAddressController::class, 'edit'])->name('footer-address.edit');
                 Route::post('footer-address', [App\Http\Controllers\Dashboard\GeneralInfo\FooterAddressController::class, 'update'])->name('footer-address.update');
             }

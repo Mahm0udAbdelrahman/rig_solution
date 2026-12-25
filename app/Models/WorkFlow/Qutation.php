@@ -25,7 +25,9 @@ class Qutation extends Model
       'type',
       'sync',
       'updated',
-      'creation_date'
+      'creation_date',
+      'kind',
+      'validity',
     ];
 
     public function jobRequest()

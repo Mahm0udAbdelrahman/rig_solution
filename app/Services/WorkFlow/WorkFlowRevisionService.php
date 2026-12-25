@@ -93,6 +93,7 @@ class WorkFlowRevisionService
         return [
             'document' => $model,
             'is_archived' => $isArchived,
+            'number' => $rev,
             'revision_label' => $label,
             'versions' => $versions->all(),
             'file_name' => $isArchived ? $this->archivedCode((string) $document->code, $rev) : (string) $document->code,

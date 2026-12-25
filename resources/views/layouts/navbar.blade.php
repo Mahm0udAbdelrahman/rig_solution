@@ -427,6 +427,15 @@
                         </a>
                     </li>
                     @endcan
+                    @canany(['create', 'viewAny'], \App\Models\GeneralInfo\Specification::class)
+                    <li>
+                        <a class="menu-item {{request()->routeIs('quotation-standards.*') ? 'active' : ''}}"
+                           href="{{route('quotation-standards.edit')}}">
+                            <i class="la la-file-text"></i>
+                            <span data-i18n="All Items">Quotation Standards</span>
+                        </a>
+                    </li>
+                    @endcan
                 </ul>
               </li>
               @endif

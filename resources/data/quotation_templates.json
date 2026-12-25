@@ -1,0 +1,618 @@
+{
+ "inspection": {
+  "items": [
+   {
+    "icode": "1.1",
+    "idesc": "Complete inspection of HWDP Inspection According to API RP7G-2 CAT-3 to CAT-5",
+    "pquantity": "1",
+    "price": null,
+    "iper": "joint",
+    "pamount": null,
+    "section": "Heavy Weight Drill Pipe Inspection - All Sizes"
+   },
+   {
+    "icode": "1.2",
+    "idesc": "Ultrasonic End Area Inspection - Optional (IF REQUIRED FOR HEAVY WEIGHT DRILL PIPE)",
+    "pquantity": "1",
+    "price": null,
+    "iper": "end",
+    "pamount": null,
+    "section": "Heavy Weight Drill Pipe Inspection - All Sizes"
+   },
+   {
+    "icode": "1.3",
+    "idesc": "Ultrasonic End Area Inspection - Optional (IF REQUIRED FOR HEAVY WEIGHT DRILL PIPE)",
+    "pquantity": "1",
+    "price": null,
+    "iper": "end",
+    "pamount": null,
+    "section": "Heavy Weight Drill Pipe Inspection - All Sizes"
+   },
+   {
+    "icode": "2.1",
+    "idesc": "Flux Inspection of Thread & Dimensional Measurements Records",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "X-Overs, Stablizers, Kelly, Core Barrels and Others According To DS-1 (CAT 3-5) & API ( RP7G- 2)"
+   },
+   {
+    "icode": "2.2",
+    "idesc": "MPI Inspectin on Body Full Length",
+    "pquantity": "1",
+    "price": null,
+    "iper": "joint / body",
+    "pamount": null,
+    "section": "X-Overs, Stablizers, Kelly, Core Barrels and Others According To DS-1 (CAT 3-5) & API ( RP7G- 2)"
+   },
+   {
+    "icode": "3.1",
+    "idesc": "Internal Cleaning Only or External cleaning Only",
+    "pquantity": "1",
+    "price": null,
+    "iper": "joint",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.2",
+    "idesc": "Internal & External Cleaning",
+    "pquantity": "1",
+    "price": null,
+    "iper": "joint",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.3",
+    "idesc": "Straightening OF Drill Pipe",
+    "pquantity": "1",
+    "price": null,
+    "iper": "joint",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.4",
+    "idesc": "Shoulder Refacing OF Drill Pipe / BHA connection",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.5",
+    "idesc": "Manual Thread Repair",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.6",
+    "idesc": "Pin Lead Inspection",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.7",
+    "idesc": "API Thread Gauge",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.8",
+    "idesc": "Rattling Of Drill Pipe For End Area",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.9",
+    "idesc": "API Drill Pipe Drift for End Area",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "3.10",
+    "idesc": "Flux Inspection of Thread & Dimensional Measurements Records After Recut or Repair",
+    "pquantity": "1",
+    "price": null,
+    "iper": "conn. / end",
+    "pamount": null,
+    "section": "Additional Services for Drill Pipes / BHA"
+   },
+   {
+    "icode": "4.1",
+    "idesc": "MPI Inspection of Welding and Critical Areas Services, PT Technique inspection Services, and UT Thickness, and Lifting Inspection Services ( Inspection Tool Box, MT/PT consumables, UT Thickness, Load Cell 20 ton)",
+    "pquantity": "1",
+    "price": null,
+    "iper": "day",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.2",
+    "idesc": "Ultrasonic Sharewave inspection services",
+    "pquantity": "1",
+    "price": null,
+    "iper": "day",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.3",
+    "idesc": "Dropped Object Prevention Survey for Workover rig",
+    "pquantity": "1",
+    "price": null,
+    "iper": "lump sum",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.4",
+    "idesc": "Dropped Object Prevention Survey for Drilling rig",
+    "pquantity": "1",
+    "price": null,
+    "iper": "lump sum",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.5",
+    "idesc": "Lump Sum Lifting inspection Survey for Workover Land rig (including CAT-III, Lifting gears, Handling Tools) (One Qualified Lifting Inspector, one qualified technician and Inspection Tools including MT/PT, 20-T load cell",
+    "pquantity": "1",
+    "price": null,
+    "iper": "lump sum",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.6",
+    "idesc": "Lump Sum Lifting inspection Survey for Drilling Land rig (including CAT-III, Lifting gears, Handling Tools). (One Qualified Lifting Inspector, one qualified technician and Inspection Tools including MT/PT, load cell 20 ton).",
+    "pquantity": "1",
+    "price": null,
+    "iper": "lump sum",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.7",
+    "idesc": "Offshore Rig Lump Sum Lifting inspection Survey:\n1- Crew contains: One Qualified Lifting Inspector, one qualified technician with Inspection Tools\nincluding Tool Box of MT/PT inspection tools and load cell 20 ton).\n2- Rope access team including One Level-III, One Level-II, One Level-I for Two (2) Working days at rig\nincluded in survey. * Note-1, Note-2\n\nNote-1: Rope Access team standby will be charges 50% as per code 4.8.\nNote-2: out side survey rope access daily rate will be charged as per code 4.8.",
+    "pquantity": "1",
+    "price": null,
+    "iper": "lump sum",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "4.8",
+    "idesc": "MPI/ PT and Lifting inspection using Rope access techniuq with rope acces team including One Level-III, One Level-II, One Level-I To carry out MP, Lifting inspection Servcies",
+    "pquantity": "1",
+    "price": null,
+    "iper": "day",
+    "pamount": null,
+    "section": "NDT inpection, Lifting Gear inspection Services / Dropped Object Survey ( Day equal 10 hours)"
+   },
+   {
+    "icode": "5.1",
+    "idesc": "Water Bag",
+    "pquantity": "1",
+    "price": null,
+    "iper": "ton/day",
+    "pamount": null,
+    "section": "Hire of Load Test Equipment"
+   },
+   {
+    "icode": "5.2",
+    "idesc": "Load Cell",
+    "pquantity": "1",
+    "price": null,
+    "iper": "ton/day",
+    "pamount": null,
+    "section": "Hire of Load Test Equipment"
+   }
+  ],
+  "terms": [
+   {
+    "conditionname": null,
+    "conditiondesc": "This Terms and Condition form is solely owned and operated by RSE assurance Service. Please read these Terms and Conditions carefully & you must agree to be bound by these Terms and Conditions.",
+    "section": "Inspection Process Terms & Conditions"
+   },
+   {
+    "conditionname": "1.1",
+    "conditiondesc": "The inspection report/certificate issued by RSE is a record of the inspection and results of the product. Unless otherwise stated in the report, the results apply only to the product examined and not even to other products that claim the same.",
+    "section": "1.0 Memorandum"
+   },
+   {
+    "conditionname": "1.2",
+    "conditiondesc": "If the report/certificate is reproduced for commercial or other purposes, it should be reproduced entirety. Reproduction of parts of the report must be expressly authorized by RSE management.",
+    "section": "1.0 Memorandum"
+   },
+   {
+    "conditionname": "2.1",
+    "conditiondesc": "RSE shall not be liable for any change in product or its performance of the inspected item, due to any damage caused after the Inspection.",
+    "section": "2.0 Liabilities"
+   },
+   {
+    "conditionname": "2.2",
+    "conditiondesc": "The inspection report/certificate shall not be considered as an interference with the normal contractual duties/obligations.",
+    "section": "2.0 Liabilities"
+   },
+   {
+    "conditionname": "2.3",
+    "conditiondesc": "The results reported in the inspection report/certificate are only valid during inspection and under the specified inspection conditions.",
+    "section": "2.0 Liabilities"
+   },
+   {
+    "conditionname": "2.4",
+    "conditiondesc": "This is a comprehensive limitation of liability applies to all damages of any kind, including compensatory, direct/indirect, or consequential damages, and any 3rd party claims, nothing shall exclude or restrict liability for death or injury resulting from negligence of its employees or agents.",
+    "section": "2.0 Liabilities"
+   },
+   {
+    "conditionname": "3.1",
+    "conditiondesc": "RSE is responsible, through legally enforceable commitments, for the management of all information obtained or created during the performance of inspection activities",
+    "section": "3.0 Confidentiality"
+   },
+   {
+    "conditionname": "3.2",
+    "conditiondesc": "RSE will inform the client, in advance, of the information it intends to place in the public domain. Except for information that the client makes publicly available, or when agreed between the inspection body and the client, all other information is considered proprietary information and will be regarded as confidential.",
+    "section": "3.0 Confidentiality"
+   },
+   {
+    "conditionname": "3.3",
+    "conditiondesc": "When the inspection body is required by law or authorized by contractual commitments to release confidential information, the client or individual concerned shall, unless prohibited by law, be notified of the information provided.",
+    "section": "3.0 Confidentiality"
+   },
+   {
+    "conditionname": "3.4",
+    "conditiondesc": "Information about the client obtained from sources other than the client (e.g. complainant, regulators) will be treated as confidential.",
+    "section": "3.0 Confidentiality"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "The above prices excluding Value Added Tax (VAT) unless your organization is exempt. if your organization is exempt you shall provides evidence that you are exempted, if not RSE will issue invoice with VAT.",
+    "section": "4.0 General"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "Upon Approval, client to issue approved purchase order for each order to proceed.",
+    "section": "4.0 General"
+   },
+   {
+    "conditionname": "3",
+    "conditiondesc": "Delivery Promise: 48 hours upon approvals supported with issued and approved Purchase Order.",
+    "section": "4.0 General"
+   },
+   {
+    "conditionname": "4",
+    "conditiondesc": "Invoice will be issued regarding to the actual working days and/or quantities of the described mentioned job, supported with signed Service Ticket from your operation representative.",
+    "section": "4.0 General"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "Transportation for personnel & Equipment for these locations only (Alexandria / Sadat City / Ras Sudr) will be at RSE responsibility.",
+    "section": "4.1 Contractor obligations"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "RSE will provide to its employees Full PPE (Overall, Helmet, Glasses, Gloves, and shoes) any additional specific equipment will be provided by Client.",
+    "section": "4.1 Contractor obligations"
+   },
+   {
+    "conditionname": "3",
+    "conditiondesc": "RSE will provide the required equipment tools used for inspection supported with calibration certificates.",
+    "section": "4.1 Contractor obligations"
+   },
+   {
+    "conditionname": "4",
+    "conditiondesc": "RSE Staff will execute all physical tasks, specifically surface preparation, solely through their personnel.",
+    "section": "4.1 Contractor obligations"
+   },
+   {
+    "conditionname": "5",
+    "conditiondesc": "Transportation for personnel & Equipment from to site location will be at RSE responsibility.",
+    "section": "4.1 Contractor obligations"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "The COMPANY shal handle permits and security passes for personnels.",
+    "section": "4.2 Company obligations"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "The COMPANY shall handle the full accommodation for RSE team during the inspection scope without back charge if reuired.",
+    "section": "4.2 Company obligations"
+   },
+   {
+    "conditionname": "3",
+    "conditiondesc": "The COMPANY shall provide RSE with all necessary access and relevant information required to perform the Services and work permits.",
+    "section": "4.2 Company obligations"
+   },
+   {
+    "conditionname": "4",
+    "conditiondesc": "The COMPANY shall ensure that the inspection area complies with all health and safety regulations.",
+    "section": "4.2 Company obligations"
+   },
+   {
+    "conditionname": "5",
+    "conditiondesc": "The COMPANY shall handle power source if required to perform the inspection.",
+    "section": "4.2 Company obligations"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "Personnel will be certified to a minimum of Level II in accordance with ASNT SNT-TC-1A or an equivalent internationally recognized certification scheme.",
+    "section": "4.3 Personnel Qualification"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "Proposed NDT inspectors have minimum Four (4) NDT methods certificates.(MT,PT,VT,UT)",
+    "section": "4.3 Personnel Qualification"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "All inspection and testing activities shall be performed, controlled, and documented in accordance with the latest editions of applicable international codes, standards, and recommended practices. Compliance shall be clearly demonstrated and certified within all issued inspection reports.",
+    "section": "4.4 Codes, Standards, and Recommended Practices"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "Inspection and Test will be performed in accordance with the international standard ( AWS, ASTM, API, ASME, ISO/IEC 17020, …. Etc.) or customer requirement.",
+    "section": "4.4 Codes, Standards, and Recommended Practices"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "RSE offers comprehensive solutions and optimal services to our valued customers, ensuring quality, accuracy, and timely delivery of results.",
+    "section": "4.5 Reporting System Delivery"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "RSE provide clients with continuous access to our ERP reporting system, which allows them to track and tracelbe the history of inspected equipment for at least FOUR (4) years. The system allow the client to independently track, trace, and retrieve the historical inspection records of all lifting equipment and accessories.",
+    "section": "4.5 Reporting System Delivery"
+   },
+   {
+    "conditionname": "3",
+    "conditiondesc": "Client and its department(s) (Rig/Base/Workshop/Location/Vessel) will have its own access to RSE online reporting system. The client will have secure, independent login credentials to access this database at any time.",
+    "section": "4.5 Reporting System Delivery"
+   },
+   {
+    "conditionname": "4",
+    "conditiondesc": "Inspection reports delivery shall be within 48 hrs from time of closing inspection job using RSE online reporting system.",
+    "section": "4.5 Reporting System Delivery"
+   }
+  ],
+  "payments": [
+   {
+    "methodname": "1",
+    "methoddesc": "Payment terms within 30 days from receipt of original invoice attached with official service order supported with certification of inspected equipment."
+   },
+   {
+    "methodname": "2",
+    "methoddesc": "Payment will be in USD or equivalent 100% EGP on rates quoted in USD at exchange rate announced by EGPC or Central Bank of Egypt."
+   }
+  ]
+ },
+ "calibration": {
+  "items": [
+   {
+    "icode": "1.1",
+    "idesc": "Calibration of Gauges and Testing of hydraulics hoses",
+    "pquantity": "1",
+    "price": null,
+    "iper": "each",
+    "pamount": null,
+    "section": "Calibration Services"
+   }
+  ],
+  "terms": [
+   {
+    "conditionname": null,
+    "conditiondesc": "Client to submit the below technical requirements:",
+    "section": "Client’s Technical Specification requirement of Product/Services"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "Product/Services Required: o Calibration/Test o Maintenance o Both o Other: …......................................................................................",
+    "section": "Client’s Technical Specification requirement of Product/Services"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "Parameters Required (For Cal/test only): o PSI o Bar o N/KN o LB o Other: …......................................................................................",
+    "section": "Client’s Technical Specification requirement of Product/Services"
+   },
+   {
+    "conditionname": "3",
+    "conditiondesc": "Specification/ standard rule required: oSpecification/Standard o Manual Procedure o Client Procedure o Other: ……………………….....",
+    "section": "Client’s Technical Specification requirement of Product/Services"
+   },
+   {
+    "conditionname": "4",
+    "conditiondesc": "Interval Required: o Yes o No (If yes, state interval): :….......................................................................................................",
+    "section": "Client’s Technical Specification requirement of Product/Services"
+   },
+   {
+    "conditionname": "5",
+    "conditiondesc": "Any other technical requirement to be mentioned in Purchase order or by email.",
+    "section": "Client’s Technical Specification requirement of Product/Services"
+   },
+   {
+    "conditionname": null,
+    "conditiondesc": "This Terms and Condition form is solely owned and operated by RSE assurance Service. Please read these Terms and Conditions carefully & you must agree to be bound by these Terms and Conditions.",
+    "section": "Calibration Process Terms & Conditions"
+   },
+   {
+    "conditionname": "1.1",
+    "conditiondesc": "RSE laboratory personnel will remain aware of the confidential nature of customer information learned during calibration conducting and will not divulge such information without written consent from the customer. Except referring in previous experience document.",
+    "section": "1.0 Customer Confidentiality and Proprietary Information"
+   },
+   {
+    "conditionname": "1.2",
+    "conditiondesc": "Care will be taken when sending information via fax or other electronic methods so that the documents go directly to the customer and no other. Care will be taken by the personnel to hold confidential all customer-owned documents and information and if required, return same to the customer after use.",
+    "section": "1.0 Customer Confidentiality and Proprietary Information"
+   },
+   {
+    "conditionname": "1.3",
+    "conditiondesc": "When the laboratory is required by law or authorized by contractual arrangements to release confidential information, the laboratory will inform the customer or individual concerned notified of the information provided unless prohibited by law.",
+    "section": "1.0 Customer Confidentiality and Proprietary Information"
+   },
+   {
+    "conditionname": "2.1",
+    "conditiondesc": "The customer shall provide a list of instruments to be calibrated at the laboratory receipt to satisfy the quality standards requirement for control of instrumentation and inventory.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.2",
+    "conditiondesc": "The laboratory can perform accredited calibrations for the items that are within our scope. The customer shall provide written request when requesting accredited calibrations.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.3",
+    "conditiondesc": "The laboratory will make every effort to meet its delivery projections. Delays due to lack of accessories are beyond our control.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.4",
+    "conditiondesc": "The laboratory will maintain records of calibration history in hard copies or Software version for a period of between two to five (2-5) years depending on the type of record.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.5",
+    "conditiondesc": "The laboratory will not make changes on certificates related to calibration results, date of calibration or any information that could affect the authenticity of certificates.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.6",
+    "conditiondesc": "Batteries, fuses, and lamps are not included in the cost of calibration and are charged separately.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.7",
+    "conditiondesc": "For convenience, an automatic instrument due for calibration notice (recall notice) may be issued to Customers informing them of their upcoming calibration requirements.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.8",
+    "conditiondesc": "The customer is responsible to ensure that instruments calibrated in the laboratory are free of contamination in accordance with safety requirements.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.9",
+    "conditiondesc": "The customer has the right to review the calibration procedures and in the case of customer not request, it shall be deemed to be an implicit approval of all methods, procedures and procedures used.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.10",
+    "conditiondesc": "When the work will be performed in house site, the laboratory provides safe handling of customer equipment during receiving, calibrating, and packing.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.11",
+    "conditiondesc": "Laboratory turnaround time for calibration is seven (7) working (business) days.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "2.12",
+    "conditiondesc": "The calibration certificate shall not be reproduced except in full without approval of the laboratory management and the parts of a report are not taken out of context.",
+    "section": "2.0 Calibration/testing process conditions"
+   },
+   {
+    "conditionname": "3.1",
+    "conditiondesc": "Expedited calibrations are scheduled upon request and require advanced notice. Extra fees may apply.",
+    "section": "3.0 Calibration/ Expedite Service"
+   },
+   {
+    "conditionname": "4.1",
+    "conditiondesc": "The laboratory performs all work in accordance with ISO/IEC 17025. The customer is responsible for meeting the requirements of their quality standards as they relate to their industry and measurement/calibration.",
+    "section": "4.0 Quality Conditions"
+   },
+   {
+    "conditionname": "4.2",
+    "conditiondesc": "Calibration intervals are assigned by the customer based on their use, environment, and risk. The laboratory is not liable for improper intervals requested or set by the customer or instrument manufacturer.",
+    "section": "4.0 Quality Conditions"
+   },
+   {
+    "conditionname": "4.3",
+    "conditiondesc": "All calibration certificates issued by the laboratory are available upon request.",
+    "section": "4.0 Quality Conditions"
+   },
+   {
+    "conditionname": "5.1",
+    "conditiondesc": "The laboratory is not responsible for items such as leads, manuals, accessories, etc. not listed on the customer purchase order or packing list.",
+    "section": "5.0 Delivery and Shipping"
+   },
+   {
+    "conditionname": "5.2",
+    "conditiondesc": "The laboratory is not responsible for instruments that arrive damaged due to improper packaging or handling.",
+    "section": "5.0 Delivery and Shipping"
+   },
+   {
+    "conditionname": "6.1",
+    "conditiondesc": "Customers complaints received will be immediately recorded and corrections will be made if is possible.",
+    "section": "6.0 Complaints"
+   },
+   {
+    "conditionname": "6.2",
+    "conditiondesc": "Complaints will be forwarded to technical manager (where applicable) to determine whether a corrective action needs to be taken to prevent recurrence.",
+    "section": "6.0 Complaints"
+   },
+   {
+    "conditionname": "1",
+    "conditiondesc": "The above prices exclude Value Added Tax (VAT) unless your organization is exempt.",
+    "section": "General Terms & Conditions"
+   },
+   {
+    "conditionname": "2",
+    "conditiondesc": "Mob/Demob. for personnel & Equipment from Cairo to site location will be at Client responsibility.",
+    "section": "General Terms & Conditions"
+   },
+   {
+    "conditionname": "3",
+    "conditiondesc": "Test will be performed in accordance with the internaltional standard (ISO/IEC 17025, …. Etc.)",
+    "section": "General Terms & Conditions"
+   },
+   {
+    "conditionname": "4",
+    "conditiondesc": "RSE will provide to its employees Full PPE (Overall, Helmet, Glasses, Gloves, and shoes) any additional specific equipment will be provided by Client.",
+    "section": "General Terms & Conditions"
+   },
+   {
+    "conditionname": "5",
+    "conditiondesc": "RSE will provide inspection required equipment with calibration certificates.",
+    "section": "General Terms & Conditions"
+   },
+   {
+    "conditionname": "6",
+    "conditiondesc": "Invoice will be issued regarding to the actual working days and/or quantities of the described mentioned job, supported with signed Service Ticket from your operation representative.",
+    "section": "General Terms & Conditions"
+   },
+   {
+    "conditionname": "7",
+    "conditiondesc": "Reports delivery shall be within 48 hrs from time of closing inspection job using RSE online reporting system.",
+    "section": "General Terms & Conditions"
+   }
+  ],
+  "payments": [
+   {
+    "methodname": "1",
+    "methoddesc": "Payment terms within 30 days from receipt of original invoice attached with official service order supported with certification of inspected equipment."
+   },
+   {
+    "methodname": "2",
+    "methoddesc": "Payment will be in USD or equivalent 100% EGP on rates quoted in USD at exchange rate announced by EGPC or Central Bank of Egypt."
+   }
+  ]
+ }
+}

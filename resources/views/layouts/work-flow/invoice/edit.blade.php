@@ -149,6 +149,9 @@
 																																		<option @if($qutationitem->iper =="film") selected @endif value="film">Film</option>
 																																		<option @if($qutationitem->iper =="group") selected @endif value="group">Group</option>
 																																		<option @if($qutationitem->iper =="other") selected @endif value="other">Other</option>
+																																		@if(!in_array($qutationitem->iper, [null, 'null', 'each', 'hour', 'day', 'end', 'length', 'joints', 'rig', 'film', 'group', 'other'], true))
+																																		<option selected value="{{$qutationitem->iper}}">{{ucwords($qutationitem->iper)}}</option>
+																																		@endif
 																																</select>
 																														</td>
 																														<td class="col-md-1 text-right">

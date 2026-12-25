@@ -15,6 +15,8 @@ use App\Models\WorkFlow\JcfStatus;
 use App\Models\WorkFlow\JobRequest;
 use App\Models\WorkFlow\MailCenter;
 use App\Models\WorkFlow\Qutation;
+use App\Models\WorkFlow\QuotationTemplate;
+use App\Support\QuotationContent;
 use App\Models\WorkFlow\Invoice;
 use App\Models\GeneralInfo\Item;
 use App\Models\Persons\Client;
@@ -86,6 +88,12 @@ class QutationController extends Controller
 				} catch (\Throwable $e) {
 						return '';
 				}
+		}
+
+		/** Inspection or Calibration form; null for a quotation made before the two forms. */
+		private function quotationKind(Request $request): ?string
+		{
+				return array_key_exists((string) $request->kind, QuotationContent::KINDS) ? $request->kind : null;
 		}
 
     public function __construct()
@@ -292,7 +300,9 @@ class QutationController extends Controller
 						$jobRequestDeliveryPromise = $this->formatDateForPicker($jobRequest->jcf_status->end_at);
 				}
 
-      	return view('layouts.work-flow.qutation.add', [
+      	return view('layouts.work-flow.qutation.form', [
+					'qutation' => null,
+					'templates' => QuotationTemplate::allContent(),
 					'page_name' => $this->page_name(0, $this->page_name),
 					'job_request_id' => $jobRequest->id,
 					'job_request_code' => $jobRequest->code,
@@ -316,7 +326,7 @@ class QutationController extends Controller
 
 			$last = Qutation::orderBy('code', 'desc')->latest()->first();
 			$last_id = "";
-			if (!$last || !str_contains($last, substr(date('Y'), 1)))
+			if (!$last || !str_starts_with((string) $last->code, 'Q-'.substr(date('Y'), 1).'-'))
 			{
 					$last_id = 'Q-'.substr(date('Y'), 1).'-001';
 			}
@@ -332,9 +342,11 @@ class QutationController extends Controller
 	        'delivery' => $this->normalizeDateInput($request->deliverydate),
 	        'location' => $request->deliverylocation,
 	        'subject' => $request->subject,
-	        'payment_method' => json_encode($request['payments'] ?: []),
-	        'terms' => json_encode($request['terms'] ?: []),
-	        'items' => json_encode($request['items'] ?: []),
+	        'payment_method' => json_encode(QuotationContent::payments($request['payments'])),
+	        'terms' => json_encode(QuotationContent::terms($request['terms'])),
+	        'items' => json_encode(QuotationContent::items($request['items'])),
+	        'kind' => $this->quotationKind($request),
+	        'validity' => $request->validity,
 	        'type' => $request->type,
 	        'creation_date' => $request->creation_date,
 	        'sync' => 0,
@@ -361,6 +373,10 @@ class QutationController extends Controller
     {
 				// ?rev=n shows an earlier version of the document, read-only
 				$revision = app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->forShow($qutation, 'qutation.show', 'pdf/workflow/quotation', request('rev'));
+				if ($qutation->kind)
+				{
+						$revision = $this->formRevisions($revision);
+				}
 				$qutation = $revision['document'];
 				return view('layouts.work-flow.qutation.show', [
 		        'page_name' => $this->page_name,
@@ -373,15 +389,42 @@ class QutationController extends Controller
 		        'pdfurl' => 'storage/pdf/workflow/quotation/'.$revision['file_name'].'.pdf',
 		        'for_approve_url' => '',
 						'imageurl' => $revision['file_name'],
+						'revision_mark' => $revision['mark'] ?? ($revision['revision_label'] !== '' ? 'REV'.$revision['number'] : ''),
+						'revision_label' => $revision['revision_label'],
 						'have_edit' => $revision['versions'],
 						'is_archived_revision' => $revision['is_archived'],
 		        'folder' => 'pdf/workflow/quotation',
 		        'user_id_approved' => '',
 		        'hasPermission' => '',
 		        'mailcenter_compose_url' => $revision['is_archived'] ? null : route('mailCenter.compose.related', ['relatedType' => 'qutation', 'relatedId' => $qutation->id]),
-		        'footer_values' => \App\Models\GeneralInfo\FooterValue::forDocument(\App\Models\WorkFlow\Qutation::class, 'RSE-GF-02', '03', 'Nov 2021'),
+		        'footer_values' => $this->quotationFooter($qutation->kind),
 		        'page_number' => '1 of 1'
 	      ]);
+    }
+
+    /** The Inspection and Calibration forms count their revisions from REV 00, the other documents from REV1. */
+    private function formRevisions(array $revision): array
+    {
+				$mark = fn ($number) => 'REV '.str_pad((string) ($number - 1), 2, '0', STR_PAD_LEFT);
+				$revision['mark'] = $mark($revision['number']);
+				$revision['revision_label'] = str_replace('REV'.$revision['number'], $revision['mark'], $revision['revision_label']);
+				foreach ($revision['versions'] as $i => $version)
+				{
+						$revision['versions'][$i]['version_label'] = $mark($version['number']);
+				}
+
+				return $revision;
+    }
+
+    private function quotationFooter(?string $kind)
+    {
+				$forms = ['inspection' => 'RS-IMS-P15-F04A', 'calibration' => 'RS-IMS-P15-F04B'];
+				if (isset($forms[$kind]))
+				{
+						return \App\Models\GeneralInfo\FooterValue::forDocument(Qutation::class.'#'.$kind, $forms[$kind], '01', '01 January 2024');
+				}
+
+				return \App\Models\GeneralInfo\FooterValue::forDocument(Qutation::class, 'RSE-GF-02', '03', 'Nov 2021');
     }
 
     /**
@@ -406,7 +449,8 @@ class QutationController extends Controller
 							$jobRequestDeliveryPromise = $this->formatDateForPicker($jobRequest->jcf_status->end_at);
 					}
 
-		      return view('layouts.work-flow.qutation.edit', [
+		      return view('layouts.work-flow.qutation.form', [
+							'templates' => QuotationTemplate::allContent(),
 							'page_name' => $this->page_name(1, $this->page_name),
 							'job_request_id' => $jobRequest->id,
 							'job_request_code' => $jobRequest->code,
@@ -429,9 +473,11 @@ class QutationController extends Controller
 		        'delivery' => $this->normalizeDateInput($request->deliverydate),
 		        'location' => $request->deliverylocation,
 		        'subject' => $request->subject,
-		        'payment_method' =>  json_encode($request['payments'] ?: []),
-		        'terms' =>  json_encode($request['terms'] ?: []),
-		        'items' => json_encode($request['items'] ?: []),
+		        'payment_method' =>  json_encode(QuotationContent::payments($request['payments'])),
+		        'terms' =>  json_encode(QuotationContent::terms($request['terms'])),
+		        'items' => json_encode(QuotationContent::items($request['items'])),
+		        'kind' => $this->quotationKind($request),
+		        'validity' => $request->validity,
 		        'type' => $request->type,
                 'creation_date' => $request->creation_date,
 	      ]));
