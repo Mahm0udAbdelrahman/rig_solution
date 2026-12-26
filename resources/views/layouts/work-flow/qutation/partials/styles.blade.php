@@ -39,11 +39,13 @@
 	.qp-bar.top{ margin-top: 0; border-top: 1px solid #000; }
 	.qp-row.term{ font-size: 16px; }
 	.qp-row.term > .w-no{ width: 64px; }
-	.qp-sign{ display: flex; border: 1px solid #000; margin-top: 0; border-top: 0; height: 230px; }
+	.qp-sign{ display: flex; border: 1px solid #000; margin-top: 0; border-top: 0; height: 300px; }
 	.qp-sign > div{ flex: 1 1 0; min-width: 0; border-left: 1px solid #000; text-align: center; padding: 10px; font-size: 16px; }
 	.qp-sign > div:first-child{ border-left: 0; }
 	.qp-sign b{ display: block; margin-bottom: 10px; }
 	.qp-sign img{ max-width: 60%; height: 100px; object-fit: contain; }
+	.qp-sign .stamped img{ max-width: 40%; }
+	.qp-sign .stamped img.stamp{ flex: 0 0 auto; width: 206px; max-width: none; height: 215px; }
 	.qp-sign .stamped{ display: flex; justify-content: center; align-items: center; }
 	#qp-source{ width: 1150px; margin: auto; }
 </style>

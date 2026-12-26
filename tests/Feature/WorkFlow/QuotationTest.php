@@ -82,6 +82,23 @@ class QuotationTest extends TestCase
         $this->assertSame($prefix . '1001', $this->store()->code);
     }
 
+    public function test_the_delivery_promise_can_be_text_or_a_date(): void
+    {
+        $quotation = $this->store(['deliverydate' => '2 weeks after PO']);
+        $edit = route('qutation.qutationWithJobRequestEdit', $this->jobRequestId);
+        $this->assertSame('2 weeks after PO', $quotation->delivery);
+        $this->get(route('qutation.show', $quotation->id))->assertOk()->assertSee('2 weeks after PO');
+        $this->get($edit)->assertOk()->assertSee('2 weeks after PO');
+        $this->get(route('jobRequest.overview', $this->jobRequestId))->assertOk()->assertSee('2 weeks after PO');
+
+        $this->putJson(route('qutation.update', $quotation->id), $this->fields())->assertOk();
+        $this->assertSame('2026-12-20', $quotation->fresh()->delivery);
+        $this->get(route('qutation.show', $quotation->id))->assertOk()->assertSee('20-12-2026');
+        $this->get($edit)->assertOk()->assertSee('value="20-12-2026"', false);
+
+        $this->assertSame('', (new Qutation(['delivery' => '0000-00-00']))->deliveryText());
+    }
+
     public function test_the_forms_count_their_revisions_from_zero(): void
     {
         $quotation = $this->store();

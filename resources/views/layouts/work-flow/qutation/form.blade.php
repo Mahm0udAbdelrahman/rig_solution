@@ -62,7 +62,7 @@
                         </div>
                         <div class="col-md-3 form-group">
                             <label for="q-delivery">Delivery Promise</label>
-                            <input type="text" id="q-delivery" name="deliverydate" class="form-control dp-date-range-from" data-required="Delivery Promise" autocomplete="off" value="{{ $job_request_delivery_promise ?? '' }}">
+                            <input type="text" id="q-delivery" name="deliverydate" class="form-control" maxlength="191" placeholder="A date or text, e.g. 48 hours after approval" data-required="Delivery Promise" autocomplete="off" value="{{ $job_request_delivery_promise ?? '' }}">
                         </div>
                         <div class="col-md-3 form-group">
                             <label for="q-location">Delivery Location</label>

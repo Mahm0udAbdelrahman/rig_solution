@@ -71,7 +71,7 @@
 		</div>
 		<div data-blocks>
 			<div class="qp-row jcf th first" data-keep><div>JCF No</div><div>Client Reference</div><div>Delivery Promise</div><div>Delivery Location</div><div>Currency</div></div>
-			<div class="qp-row jcf"><div>{{ optional($jcf)->code }}</div><div>{{ optional($owner)->code }}</div><div>{{ $qutation->delivery }}</div><div>{{ $qutation->location }}</div><div>{{ $qutation->type }}</div></div>
+			<div class="qp-row jcf"><div>{{ optional($jcf)->code }}</div><div>{{ optional($owner)->code }}</div><div>{{ $qutation->deliveryText() }}</div><div>{{ $qutation->location }}</div><div>{{ $qutation->type }}</div></div>
 
 			@foreach($tables as $number => $table)
 				<div class="qp-bar" data-keep data-repeat="t{{ $number }}">{{ $table['title'] !== '' ? ($number + 1) . '.0 ' . $table['title'] : 'Services' }}</div>
@@ -122,7 +122,7 @@
 						<div>{{ $name($qutation->user_approved) }}</div>
 						<div class="stamped">
 							@if($sign($qutation->user_approved))<img src="{{ Storage::url('employees/') . $sign($qutation->user_approved) }}" alt="">@endif
-							<img src="{{ asset('app-assets/images/logo/stamp.jpeg') }}" alt="Stamp">
+							<img src="{{ asset('app-assets/images/logo/stamp.jpeg') }}" class="stamp" alt="Stamp">
 						</div>
 					@elseif(empty($is_archived_revision) && Auth::user()->hasPermission('qutation', 'approve'))
 						<button type="button" id="approve" data-html2canvas-ignore class="btn btn-info btn-print btn-lg"><i class="la la-paper-plane-o mr-50"></i>Approve This Quotation</button>

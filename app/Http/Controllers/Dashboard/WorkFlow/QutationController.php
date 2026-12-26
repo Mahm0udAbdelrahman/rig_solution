@@ -30,34 +30,16 @@ class QutationController extends Controller
 
 		public $page_name = 'Quotation';
 
-		private function normalizeDateInput($value)
+		/** Free text; a full date is saved like the dates of the older quotations. */
+		private function deliveryPromise($value): ?string
 		{
-				if ($value === null) {
-						return null;
+				$value = trim((string) $value);
+				if (preg_match('/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/', $value, $date) && checkdate((int) $date[2], (int) $date[1], (int) $date[3]))
+				{
+						return sprintf('%04d-%02d-%02d', $date[3], $date[2], $date[1]);
 				}
 
-				$value = trim((string)$value);
-				if ($value === '') {
-						return null;
-				}
-
-				$formats = ['d-m-Y', 'Y-m-d', 'd/m/Y', 'Y/m/d', 'd.m.Y', 'm/d/Y'];
-				foreach ($formats as $format) {
-						try {
-								$parsed = Carbon::createFromFormat($format, $value);
-								if ($parsed !== false) {
-										return $parsed->format('Y-m-d');
-								}
-						} catch (\Throwable $e) {
-								// try next format
-						}
-				}
-
-				try {
-						return Carbon::parse($value)->format('Y-m-d');
-				} catch (\Throwable $e) {
-						return null;
-				}
+				return $value === '' ? null : mb_substr($value, 0, 191);
 		}
 
 		private function formatDateForPicker($value)
@@ -332,7 +314,7 @@ class QutationController extends Controller
       $store_qutation = Qutation::create([
 	        'code' => $last_id,
 	        'job_request_id' => $request->csd,
-	        'delivery' => $this->normalizeDateInput($request->deliverydate),
+	        'delivery' => $this->deliveryPromise($request->deliverydate),
 	        'location' => $request->deliverylocation,
 	        'subject' => $request->subject,
 	        'payment_method' => json_encode(QuotationContent::payments($request['payments'])),
@@ -437,7 +419,7 @@ class QutationController extends Controller
 
 					$jobRequestDeliveryPromise = '';
 					if ($jobRequest->qutation && $jobRequest->qutation->delivery) {
-							$jobRequestDeliveryPromise = $this->formatDateForPicker($jobRequest->qutation->delivery);
+							$jobRequestDeliveryPromise = $jobRequest->qutation->deliveryText();
 					} elseif ($jobRequest->jcf_status && $jobRequest->jcf_status->end_at) {
 							$jobRequestDeliveryPromise = $this->formatDateForPicker($jobRequest->jcf_status->end_at);
 					}
@@ -463,7 +445,7 @@ class QutationController extends Controller
     public function update(Request $request, Qutation $qutation)
     {
 	      app(\App\Services\WorkFlow\WorkFlowRevisionService::class)->update($qutation, 'pdf/workflow/quotation', Auth::id(), fn () => Qutation::where('id', $qutation->id)->update([
-		        'delivery' => $this->normalizeDateInput($request->deliverydate),
+		        'delivery' => $this->deliveryPromise($request->deliverydate),
 		        'location' => $request->deliverylocation,
 		        'subject' => $request->subject,
 		        'payment_method' =>  json_encode(QuotationContent::payments($request['payments'])),

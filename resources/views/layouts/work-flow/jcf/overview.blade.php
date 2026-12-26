@@ -249,7 +249,7 @@
 																						<tr>
 																								<td>{{ $qutation->code }}</td>
 																								<td>{{ $qutation->creation_date ?: ($qutation->created_at ? $qutation->created_at->format('d-m-Y') : '-') }}</td>
-																								<td>{{ $qutation->delivery ? \Carbon\Carbon::parse($qutation->delivery)->format('d-m-Y') : '-' }}</td>
+																								<td>{{ $qutation->deliveryText() ?: '-' }}</td>
 																								<td>{{ $qutation->location ?: '-' }}</td>
 																								<td>{{ optional(optional($qutation->user)->employee)->name ?: 'System' }}</td>
 																								<td class="text-nowrap">

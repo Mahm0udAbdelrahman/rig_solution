@@ -45,4 +45,14 @@ class Qutation extends Model
         return $this->belongsTo(User::class, 'user_id_approved');
     }
 
+    /** Delivery promise as it is shown: the text, or a saved date as day-month-year. */
+    public function deliveryText(): string
+    {
+        $value = (string) $this->delivery;
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $date)) {
+            return $date[1] === '0000' ? '' : "$date[3]-$date[2]-$date[1]";
+        }
+
+        return $value;
+    }
 }
