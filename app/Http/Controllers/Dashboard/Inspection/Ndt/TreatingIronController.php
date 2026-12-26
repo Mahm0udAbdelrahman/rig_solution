@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use App\Models\WorkFlow\JobRequest;
 use App\Models\Inspection\InspectionReport;
 use App\Models\Inspection\Ndt\TreatingIron;
-use App\Models\Persons\Client;
 use App\Models\User;
 
 // Other
@@ -48,7 +47,8 @@ class TreatingIronController extends Controller
                   $join->on('treating_irons.id', '=', 'inspection_reports.reportable_id')
                         ->where('inspection_reports.reportable_type', '=', 'App\Models\Inspection\Ndt\TreatingIron');
               })
-            ->join('clients', 'job_requests.client_id', '=', 'clients.id')
+            ->leftJoin('clients', 'job_requests.client_id', '=', 'clients.id')
+            ->leftJoin('suppliers', 'job_requests.supplier_id', '=', 'suppliers.id')
             ->leftJoin('client_departments', 'job_requests.client_department_id', '=', 'client_departments.id')
             ->select([
                 'treating_irons.id as treating_iron_id',
@@ -56,13 +56,14 @@ class TreatingIronController extends Controller
                 // 'treating_irons.acceptance',
                 'treating_irons.ntir_13',
                 'clients.id as client_id',
+                'suppliers.id as supplier_id',
                 'inspection_reports.id  as report_id',
                 'inspection_reports.publish as publish',
                 DB::raw("CONCAT(job_requests.code,'/',treating_irons.code) as report_code"),
                 // 'through_examinations.lter_10',
                 'job_requests.deploc as deploc',
                 'client_departments.name as client_department',
-                DB::raw("clients.name as client"),
+                DB::raw("COALESCE(clients.name, suppliers.name) as client"),
             ]);
 
 		$this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
@@ -79,17 +80,7 @@ class TreatingIronController extends Controller
                 return $this->inspectionRevisionCountValueByRow($row);
             })
 ->addColumn('client', function ($row) {
-				$report_code = "";
-				if (Auth::user()->can('view', Client::find($row->client_id))) {
-					$report_code .= "<a href=" . route('client.show', $row->client_id) . ">";
-				}
-
-				$report_code .= $row->client;
-
-				if (Auth::user()->can('view', Client::find($row->client_id))) {
-					$report_code .= "</a>";
-				}
-				return $report_code;
+				return $this->inspectionOwnerLink($row);
 			})
 			->addColumn('code', function ($row) {
 				$report_code = "";
@@ -147,7 +138,7 @@ class TreatingIronController extends Controller
                 $query->whereRaw("client_departments.name like ?", ["%{$keyword}%"]);
             })
 			->filterColumn('client', function ($query, $keyword) {
-				$query->whereRaw("clients.name like ?", ["%{$keyword}%"]);
+				$query->whereRaw("COALESCE(clients.name, suppliers.name) like ?", ["%{$keyword}%"]);
 			})
             ->filterColumn('action', function ($query, $keyword) {
                 $codes = $this->getUploadedCodes('/ndt/treatingiron');

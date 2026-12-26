@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 
 // App\Models
 use App\Models\Inspection\Lifting\Lregister;
-use App\Models\Persons\Client;
 use App\Models\User;
 use App\Models\WorkFlow\JobRequest;
 use App\Models\Inspection\InspectionReport;
@@ -70,23 +69,7 @@ class LregisterController extends Controller
         ->addColumn(
             'client',
             function ($row) {
-                $report_code = '';
-                $client = ($row->job_request && $row->job_request->client) ? $row->job_request->client : null;
-                if (!$client) {
-                    return 'N/A';
-                }
-                
-                if (Auth::user()->can('view', $client)) {
-                        $report_code .= '<a href='.route('client.show', $client->id).'>';
-                }
-
-                $report_code .= $client->name;
-
-                if (Auth::user()->can('view', $client)) {
-                      $report_code .= '</a>';
-                }
-
-                return $report_code;
+                return $this->inspectionOwnerLink($row);
             }
         )->addColumn(
             'code',
@@ -141,9 +124,10 @@ class LregisterController extends Controller
             });
         })
       ->filterColumn('client', function($query, $keyword){
-            $query->whereHas('job_request', function($row) use (&$keyword){
-                $row->whereHas('client', function($row1) use (&$keyword){
-                    $row1->where("name", "like", ["%{$keyword}%"]);
+            $query->whereHas('job_request', function ($jobRequest) use ($keyword) {
+                $jobRequest->where(function ($owner) use ($keyword) {
+                    $owner->whereHas('client', fn ($client) => $client->where('name', 'like', "%{$keyword}%"))
+                        ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', "%{$keyword}%"));
                 });
             });
         })

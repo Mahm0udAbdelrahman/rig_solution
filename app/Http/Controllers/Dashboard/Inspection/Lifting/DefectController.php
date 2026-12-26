@@ -54,18 +54,20 @@ class DefectController extends Controller
                 $join->on('defects.id', '=', 'inspection_reports.reportable_id')
                     ->where('inspection_reports.reportable_type', '=', 'App\Models\Inspection\Lifting\Defect');
             })
-            ->join('clients', 'job_requests.client_id', '=', 'clients.id')
+            ->leftJoin('clients', 'job_requests.client_id', '=', 'clients.id')
+            ->leftJoin('suppliers', 'job_requests.supplier_id', '=', 'suppliers.id')
             ->leftJoin('client_departments', 'job_requests.client_department_id', '=', 'client_departments.id')
             ->select([
                 'defects.id as defect_id',
                 'clients.id as client_id',
+                'suppliers.id as supplier_id',
                 'inspection_reports.id  as report_id',
                 'inspection_reports.publish as publish',
                 DB::raw("CONCAT(job_requests.code,'/',defects.code) as report_code"),
                 'job_requests.deploc as deploc',
                 'client_departments.name as client_department',
                 'defects.ldr_8',
-                DB::raw("clients.name as client"),
+                DB::raw("COALESCE(clients.name, suppliers.name) as client"),
             ]);
 
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
@@ -92,17 +94,7 @@ class DefectController extends Controller
                 return $lcr_10;
             })
             ->addColumn('client', function ($row) {
-                $report_code = "";
-                if (Auth::user()->can('view', Client::find($row->client_id))) {
-                    $report_code .= "<a href=" . route('client.show', $row->client_id) . ">";
-                }
-
-                $report_code .= $row->client;
-
-                if (Auth::user()->can('view', Client::find($row->client_id))) {
-                    $report_code .= "</a>";
-                }
-                return $report_code;
+                return $this->inspectionOwnerLink($row);
             })
             ->addColumn('code', function ($row) {
                 $report_code = "";
@@ -159,11 +151,7 @@ class DefectController extends Controller
                 $query->whereRaw("JSON_EXTRACT(defects.ldr_8, '$[0].\"lcr_10\"') like ?", ["%{$keyword}%"]);
             })
             ->filterColumn('client', function ($query, $keyword) {
-                $query->whereHas('job_request', function ($row) use (&$keyword) {
-                    $row->whereHas('client', function ($row1) use (&$keyword) {
-                        $row1->where("name", "like", ["%{$keyword}%"]);
-                    });
-                });
+                $query->whereRaw("COALESCE(clients.name, suppliers.name) like ?", ["%{$keyword}%"]);
             })
             ->filterColumn('deploc', function ($query, $keyword) {
                 $query->whereRaw("job_requests.deploc like ?", ["%{$keyword}%"]);

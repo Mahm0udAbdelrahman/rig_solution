@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use App\Models\Inspection\Ndt\WitnessHydro;
 use App\Models\WorkFlow\JobRequest;
 use App\Models\Inspection\InspectionReport;
-use App\Models\Persons\Client;
 use App\Models\User;
 
 // Other
@@ -47,7 +46,8 @@ class WitnessHydroController extends Controller
 											$join->on('witness_hydros.id', '=', 'inspection_reports.reportable_id')
 													 ->where('inspection_reports.reportable_type', '=', 'App\Models\Inspection\Ndt\WitnessHydro');
 									})
-								->join('clients', 'job_requests.client_id', '=', 'clients.id')
+								->leftJoin('clients', 'job_requests.client_id', '=', 'clients.id')
+								->leftJoin('suppliers', 'job_requests.supplier_id', '=', 'suppliers.id')
                                 ->leftJoin('client_departments', 'job_requests.client_department_id', '=', 'client_departments.id')
                                 ->select([
 										'witness_hydros.nwhr_15',
@@ -55,12 +55,13 @@ class WitnessHydroController extends Controller
 										'witness_hydros.acceptance as acceptance',
 										'witness_hydros.desc as desc',
 										'clients.id as client_id',
+										'suppliers.id as supplier_id',
 										'inspection_reports.id  as report_id',
 										'inspection_reports.publish as publish',
 										DB::raw("CONCAT(job_requests.code,'/',witness_hydros.code) as report_code"),
 										'job_requests.deploc as deploc',
                                         'client_departments.name as client_department',
-										DB::raw("clients.name as client"),
+										DB::raw("COALESCE(clients.name, suppliers.name) as client"),
 								]);
 
 				$this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
@@ -92,19 +93,7 @@ class WitnessHydroController extends Controller
 											return $report_code;
 									})
 								->editColumn('client', function($row){
-											$report_code = "";
-											if (Auth::user()->can('view', Client::find($row->client_id)))
-											{
-												$report_code .= "<a href=".route('client.show', $row->client_id).">";
-											}
-
-											$report_code .= $row->client;
-
-											if (Auth::user()->can('view', Client::find($row->client_id)))
-											{
-													$report_code .= "</a>";
-											}
-											return $report_code;
+											return $this->inspectionOwnerLink($row);
 									})
 							 	->filterColumn('report_code', function($query, $keyword){
 									 	$query->whereRaw("CONCAT(job_requests.code,'/',witness_hydros.code) like ?", ["%{$keyword}%"]);
@@ -122,7 +111,7 @@ class WitnessHydroController extends Controller
 									 	$query->whereRaw("witness_hydros.desc like ?", ["%{$keyword}%"]);
 							 		})
 							 	->filterColumn('client', function($query, $keyword){
-									 	$query->whereRaw("clients.name like ?", ["%{$keyword}%"]);
+									 	$query->whereRaw("COALESCE(clients.name, suppliers.name) like ?", ["%{$keyword}%"]);
 							 		})
 							->addColumn('action', function ($row) {
 										$btn = "";

@@ -34,15 +34,6 @@ class SubsDimensionalController extends Controller
     {
         $data = SubsDimensional::query()
             ->has('report')
-            // latest REV of each report no.; every clone waiting for publish is a report of its own
-            ->whereRaw(
-                '(subs_dimensionals.code LIKE "%Duplicated%" OR subs_dimensionals.id = (
-                    SELECT MAX(sd2.id)
-                    FROM subs_dimensionals sd2
-                    WHERE sd2.job_request_id = subs_dimensionals.job_request_id
-                      AND sd2.code = subs_dimensionals.code
-                ))'
-            )
             ->with([
                 'job_request.client',
                 'job_request.supplier',

@@ -58,19 +58,7 @@ class AttachedController extends Controller
                 return $this->inspectionRevisionCountValueByRow($row);
             })
 ->addColumn('client', function ($row) {
-                  $report_code = "";
-                  if (Auth::user()->can('view', Client::find($row->job_request->client->id)))
-                  {
-                    $report_code .= "<a href=".route('client.show', $row->job_request->client->id).">";
-                  }
-
-                  $report_code .= $row->job_request->client->name ;
-
-                  if (Auth::user()->can('view', Client::find($row->job_request->client->id)))
-                  {
-                      $report_code .= "</a>";
-                  }
-                  return $report_code;
+                  return $this->inspectionOwnerLink($row);
               })
               ->addColumn('code', function ($row) {
                   $report_code = "";
@@ -154,9 +142,10 @@ class AttachedController extends Controller
                 });
             })
             ->filterColumn('client', function ($query, $keyword) {
-                $query->whereHas('job_request', function ($row) use (&$keyword) {
-                    $row->whereHas('client', function ($row1) use (&$keyword) {
-                        $row1->where("name", "like", ["%{$keyword}%"]);
+                $query->whereHas('job_request', function ($jobRequest) use ($keyword) {
+                    $jobRequest->where(function ($owner) use ($keyword) {
+                        $owner->whereHas('client', fn ($client) => $client->where('name', 'like', "%{$keyword}%"))
+                            ->orWhereHas('supplier', fn ($supplier) => $supplier->where('name', 'like', "%{$keyword}%"));
                     });
                 });
             })

@@ -552,22 +552,10 @@ class PortalController extends Controller
             ->whereNotNull('inspection_reports.reportable_type')
             ->whereNotNull('inspection_reports.reportable_id')
             ->where('inspection_reports.code', 'not like', '%Duplicated%')
-            ->where(function (Builder $query) {
-                $query->whereNotNull('inspection_reports.user_id_approved')
-                    ->orWhereIn('inspection_reports.reportable_type', $this->customerPublishedWithoutApprovalExceptionTypes());
-            })
+            ->where(fn (Builder $query) => InspectionReport::applyApproved($query, 'inspection_reports.'))
             ->whereHas('job_request', function (Builder $query) use ($scope) {
                 $this->applyPortalScopeToJobRequestQuery($query, $scope);
             });
-    }
-
-    private function customerPublishedWithoutApprovalExceptionTypes(): array
-    {
-        return [
-            \App\Models\Inspection\Ndt\Nregister::class,
-            \App\Models\Inspection\Ndt\DrawingInspection::class,
-            \App\Models\Inspection\Lifting\Lregister::class,
-        ];
     }
 
     private function customerPortalTypeOptions(): Collection

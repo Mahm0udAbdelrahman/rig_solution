@@ -34,15 +34,6 @@ class DrillCollarController extends Controller
     {
         $data = DrillCollar::query()
             ->has('report')
-            // latest REV of each report no.; every clone waiting for publish is a report of its own
-            ->whereRaw(
-                '(drill_collars.code LIKE "%Duplicated%" OR drill_collars.id = (
-                    SELECT MAX(dc2.id)
-                    FROM drill_collars dc2
-                    WHERE dc2.job_request_id = drill_collars.job_request_id
-                      AND dc2.code = drill_collars.code
-                ))'
-            )
             ->with(['job_request.client', 'job_request.supplier', 'job_request.clientDepartment', 'report'])
             ->withAggregate('job_request','code')
             ->orderBy('job_request_code', 'Desc');

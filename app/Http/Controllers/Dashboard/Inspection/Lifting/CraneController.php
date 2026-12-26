@@ -16,7 +16,6 @@ use App\Models\WorkFlow\JobRequest;
 use App\Models\Inspection\InspectionReport;
 use App\Models\Inspection\Lifting\Crane;
 use App\Models\Inspection\Lifting\Crane2;
-use App\Models\Persons\Client;
 use App\Models\User;
 
 // App\Notifications
@@ -54,11 +53,13 @@ class CraneController extends Controller
 				$join->on('cranes.id', '=', 'inspection_reports.reportable_id')
 					->where('inspection_reports.reportable_type', '=', 'App\Models\Inspection\Lifting\Crane');
 			})
-			->join('clients', 'job_requests.client_id', '=', 'clients.id')
+			->leftJoin('clients', 'job_requests.client_id', '=', 'clients.id')
+			->leftJoin('suppliers', 'job_requests.supplier_id', '=', 'suppliers.id')
 			->leftJoin('client_departments', 'job_requests.client_department_id', '=', 'client_departments.id')
 			->select([
 				'cranes.id as crane_id',
 				'clients.id as client_id',
+				'suppliers.id as supplier_id',
 				'inspection_reports.id  as report_id',
 				'inspection_reports.publish as publish',
 				DB::raw("CONCAT(job_requests.code,'/',cranes.code) as report_code"),
@@ -66,7 +67,7 @@ class CraneController extends Controller
                 'client_departments.name as client_department',
 				'cranes.lcr_12 as id_number',
 				'cranes.lcr_10 as desc',
-				DB::raw("clients.name as client"),
+				DB::raw("COALESCE(clients.name, suppliers.name) as client"),
 			]);
 
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
@@ -96,17 +97,7 @@ class CraneController extends Controller
 				return $report_code;
 			})
 			->editColumn('client', function ($row) {
-				$report_code = "";
-				if (Auth::user()->can('view', Client::find($row->client_id))) {
-					$report_code .= "<a href=" . route('client.show', $row->client_id) . ">";
-				}
-
-				$report_code .= $row->client;
-
-				if (Auth::user()->can('view', Client::find($row->client_id))) {
-					$report_code .= "</a>";
-				}
-				return $report_code;
+				return $this->inspectionOwnerLink($row);
 			})
 			->filterColumn('report_code', function ($query, $keyword) {
 				$query->whereRaw("CONCAT(job_requests.code,'/',cranes.code) like ?", ["%{$keyword}%"]);
@@ -118,7 +109,7 @@ class CraneController extends Controller
 				$query->whereRaw("cranes.lcr_10 like ?", ["%{$keyword}%"]);
 			})
 			->filterColumn('client', function ($query, $keyword) {
-				$query->whereRaw("clients.name like ?", ["%{$keyword}%"]);
+				$query->whereRaw("COALESCE(clients.name, suppliers.name) like ?", ["%{$keyword}%"]);
 			})
             ->filterColumn('deploc', function ($query, $keyword) {
 				$query->whereRaw("job_requests.deploc like ?", ["%{$keyword}%"]);

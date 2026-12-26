@@ -324,7 +324,7 @@ class DashboardController extends Controller
             'banks' => $canViewBank ? Bank::count() : 0,
             'expenses' => $canViewExpense ? Expense::count() : 0,
             'file_manager' => $canViewFileManager ? FileManager::where('is_available', 1)->count() : 0,
-            'inspection_reports' => $canAccessInspection ? InspectionReport::query()->latestRevision()->count() : 0,
+            'inspection_reports' => $canAccessInspection ? InspectionReport::query()->listed()->count() : 0,
         ];
 
         $jcfStates = [
@@ -913,7 +913,7 @@ class DashboardController extends Controller
 
             $approvedReportsBaseQuery = InspectionReport::query()
                 ->latestRevision()
-                ->whereNotNull('user_id_approved')
+                ->where(fn ($query) => InspectionReport::applyApproved($query))
                 ->where('updated_at', '>=', $windowStartAt);
 
             if ($selectedInspectionApprovalUserId > 0) {

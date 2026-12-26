@@ -14,6 +14,13 @@ class InspectionReport extends Model
 {
     use HasFactory;
 
+    /** Their pages have no Approve button: publishing the PDF is what approves them. */
+    public const TYPES_WITHOUT_APPROVAL = [
+        \App\Models\Inspection\Ndt\Nregister::class,
+        \App\Models\Inspection\Ndt\DrawingInspection::class,
+        \App\Models\Inspection\Lifting\Lregister::class,
+    ];
+
     protected $fillable = [
         'job_request_id',
         'code',
@@ -113,6 +120,52 @@ class InspectionReport extends Model
                 $newer->whereNotNull('newer_revision.publish')->where('newer_revision.publish', '!=', 0);
             }
         });
+    }
+
+    /** Approved by a user, or published for a type without approval. $prefix: "inspection_reports." when the table is joined. */
+    public static function applyApproved($query, string $prefix = '')
+    {
+        return $query->where(function ($approved) use ($prefix) {
+            $approved->whereNotNull($prefix.'user_id_approved')
+                ->orWhere(function ($published) use ($prefix) {
+                    $published->whereIn($prefix.'reportable_type', self::TYPES_WITHOUT_APPROVAL)
+                        ->whereNotNull($prefix.'publish')
+                        ->where($prefix.'publish', '!=', 0);
+                });
+        });
+    }
+
+    /** applyApproved() for one report. */
+    public function isApproved(): bool
+    {
+        return !empty($this->user_id_approved)
+            || (!empty($this->publish) && in_array($this->reportable_type, self::TYPES_WITHOUT_APPROVAL, true));
+    }
+
+    /** The opposite of applyApproved(). */
+    public static function applyNotApproved($query, string $prefix = '')
+    {
+        return $query->whereNull($prefix.'user_id_approved')
+            ->where(function ($open) use ($prefix) {
+                $open->whereNotIn($prefix.'reportable_type', self::TYPES_WITHOUT_APPROVAL)
+                    ->orWhereNull($prefix.'publish')
+                    ->orWhere($prefix.'publish', 0);
+            });
+    }
+
+    /**
+     * The reports the list pages show, for every number printed about them: latest REV only, and without the rows left
+     * behind by a deleted report or JCF, which no list can show.
+     *
+     * @param  array|null  $types  report classes; null for all of them
+     */
+    public function scopeListed($query, ?array $types = null)
+    {
+        $types = $types ?? self::query()->toBase()->distinct()->pluck('reportable_type')->all();
+        $types = array_values(array_filter($types, fn ($type) => is_string($type) && is_subclass_of($type, Model::class)));
+
+        return self::applyLatestRevision($query)
+            ->whereHasMorph('reportable', $types, fn ($report) => $report->whereHas('job_request'));
     }
 
     public function editor()

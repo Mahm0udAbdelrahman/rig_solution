@@ -46,14 +46,6 @@ class MpiptController extends Controller
         $canViewSupplier = Auth::user()->hasPermission('supplier', 'show');
 
         $data = Mpipt::query()
-            ->leftJoin('mpipts as latest_check', function ($join) {
-                $join->on('mpipts.job_request_id', '=', 'latest_check.job_request_id')
-                    ->on('mpipts.code', '=', 'latest_check.code')
-                    ->on('mpipts.id', '<', 'latest_check.id')
-                    // every clone waiting for publish is a report of its own
-                    ->where('latest_check.code', 'not like', '%Duplicated%');
-            })
-            ->whereNull('latest_check.id')
             ->join('job_requests', 'mpipts.job_request_id', '=', 'job_requests.id')
             ->join('inspection_reports', function ($join) {
                 $join->on('mpipts.id', '=', 'inspection_reports.reportable_id')
@@ -65,6 +57,8 @@ class MpiptController extends Controller
             ->leftJoin('file_managers as inspection_pdfs', function ($join) {
                 $join->on('inspection_pdfs.job_request_code', '=', 'job_requests.code')
                     ->on('inspection_pdfs.entity_code', '=', 'mpipts.code')
+                    // this report's own file only: a second file with the same name would list the report twice
+                    ->on('inspection_pdfs.path', '=', DB::raw("CONCAT('pdf/inspection/ndt/mpipt/', job_requests.code, '/', mpipts.code, '.pdf')"))
                     ->where('inspection_pdfs.module', '=', 'inspection')
                     ->where('inspection_pdfs.category', '=', 'ndt/mpipt')
                     ->where('inspection_pdfs.extension', '=', 'pdf')

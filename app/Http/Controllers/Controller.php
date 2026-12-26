@@ -406,6 +406,10 @@ class Controller extends BaseController
     public function applyInspectionApprovalPresetFilter($query, ?string $smartPreset = null): void
     {
         $preset = $this->normalizeInspectionPreset($smartPreset ?? request('smart_preset', ''));
+        // same rows as InspectionReport::scopeListed(), which gives the numbers of the dashboard and the section pages
+        if (method_exists($query, 'getModel') && method_exists($query->getModel(), 'job_request')) {
+            $query->whereHas('job_request');
+        }
         if (!in_array($preset, ['approved', 'unapproved', 'need_publish', 'published', 'unpublished'], true)) {
             // same latest-REV rule as the filters below, so All is their sum
             if ($this->queryJoinsInspectionReportsTable($query) || $this->queryTargetsInspectionReportsTable($query)) {
@@ -520,7 +524,41 @@ class Controller extends BaseController
 
     public function inspectionApprovalStatusValueByRow($row): string
     {
-        return $this->resolveInspectionApprovedByUserIdFromRow($row) ? 'approved' : 'unapproved';
+        if ($this->resolveInspectionApprovedByUserIdFromRow($row)) {
+            return 'approved';
+        }
+
+        $type = $row instanceof InspectionReport ? $row->reportable_type : (is_object($row) ? get_class($row) : '');
+
+        return in_array($type, InspectionReport::TYPES_WITHOUT_APPROVAL, true) && $this->resolveInspectionPublishValueFromRow($row)
+            ? 'approved'
+            : 'unapproved';
+    }
+
+    /** Client (or supplier) of a listed report, linked if the user may open it. The row selects client, client_id and supplier_id, or has a job_request. */
+    protected function inspectionOwnerLink($row): string
+    {
+        $clientId = $row->client_id;
+        $supplierId = $row->supplier_id;
+        $name = $row->client;
+        if ($name === null && $row->job_request) {
+            $clientId = data_get($row->job_request, 'client.id');
+            $supplierId = data_get($row->job_request, 'supplier.id');
+            $name = data_get($row->job_request, 'client.name') ?? data_get($row->job_request, 'supplier.name');
+        }
+
+        $label = e((string) $name);
+        if ($label === '') {
+            return '';
+        }
+
+        $user = auth()->user();
+        if (!empty($clientId)) {
+            return $user->hasPermission('client', 'show') ? '<a href="' . route('client.show', $clientId) . '">' . $label . '</a>' : $label;
+        }
+
+        return !empty($supplierId) && $user->hasPermission('supplier', 'show')
+            ? '<a href="' . route('supplier.show', $supplierId) . '">' . $label . '</a>' : $label;
     }
 
     public function inspectionPublishStatusValueByRow($row): string
@@ -1055,7 +1093,7 @@ class Controller extends BaseController
     {
         $prefix = $table ? trim($table).'.' : '';
 
-        $query->whereNotNull($prefix.'user_id_approved');
+        InspectionReport::applyApproved($query, $prefix);
         $query->where(function ($builder) use ($prefix) {
             $builder->where($prefix.'code', 'NOT LIKE', '%Duplicated%')
                 ->orWhereNull($prefix.'code');
@@ -1086,7 +1124,7 @@ class Controller extends BaseController
     {
         $prefix = $table ? trim($table).'.' : '';
 
-        $query->whereNull($prefix.'user_id_approved');
+        InspectionReport::applyNotApproved($query, $prefix);
         $query->where(function ($builder) use ($prefix) {
             $builder->where($prefix.'code', 'NOT LIKE', '%Duplicated%')
                 ->orWhereNull($prefix.'code');
@@ -1136,8 +1174,7 @@ class Controller extends BaseController
     protected function countInspectionReports(string $reportableType): int
     {
         return InspectionReport::query()
-            ->where('reportable_type', $reportableType)
-            ->latestRevision()
+            ->listed([$reportableType])
             ->count();
     }
 

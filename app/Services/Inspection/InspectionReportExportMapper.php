@@ -153,7 +153,7 @@ class InspectionReportExportMapper
             return 'Unlinked File';
         }
 
-        return !empty($report->user_id_approved) ? 'Approved' : 'Need Approve';
+        return $report->isApproved() ? 'Approved' : 'Need Approve';
     }
 
     public function publishStatus(?InspectionReport $report): string

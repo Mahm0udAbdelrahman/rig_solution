@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 // App\Models
 use App\Models\Inspection\Lifting\OverheadCrane;
 use App\Models\Inspection\Lifting\OverheadCrane2;
-use App\Models\Persons\Client;
 use App\Models\User;
 use App\Models\WorkFlow\JobRequest;
 use App\Models\Inspection\InspectionReport;
@@ -47,11 +46,13 @@ class OverheadCraneController extends Controller
                     $join->on('overhead_cranes.id', '=', 'inspection_reports.reportable_id')
                      ->where('inspection_reports.reportable_type', '=', 'App\Models\Inspection\Lifting\OverheadCrane');
                 })
-            ->join('clients', 'job_requests.client_id', '=', 'clients.id')
+            ->leftJoin('clients', 'job_requests.client_id', '=', 'clients.id')
+            ->leftJoin('suppliers', 'job_requests.supplier_id', '=', 'suppliers.id')
             ->leftJoin('client_departments', 'job_requests.client_department_id', '=', 'client_departments.id')
             ->select([
                 'overhead_cranes.id as overhead_crane_id',
                 'clients.id as client_id',
+                'suppliers.id as supplier_id',
                 'inspection_reports.id  as report_id',
                 'inspection_reports.publish as publish',
                 DB::raw("CONCAT(job_requests.code,'/',overhead_cranes.code) as report_code"),
@@ -59,7 +60,7 @@ class OverheadCraneController extends Controller
                 'client_departments.name as client_department',
                 'overhead_cranes.locr_12 as id_number',
                 'overhead_cranes.locr_10 as desc',
-                DB::raw("clients.name as client"),
+                DB::raw("COALESCE(clients.name, suppliers.name) as client"),
             ]);
         // \Log::debug($data);    
             $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
@@ -90,19 +91,7 @@ class OverheadCraneController extends Controller
                 return $report_code;
             })
             ->editColumn('client', function ($row) {
-                $report_code = "";
-                if (Auth::user()->can('view', Client::find($row->client_id)))
-                {
-                $report_code .= "<a href=".route('client.show', $row->client_id).">";
-                }
-
-                $report_code .= $row->client;
-
-                if (Auth::user()->can('view', Client::find($row->client_id)))
-                {
-                    $report_code .= "</a>";
-                }
-                return $report_code;
+                return $this->inspectionOwnerLink($row);
             })
             ->addColumn('action', function ($row) {
                 $btn = "";
@@ -172,7 +161,7 @@ class OverheadCraneController extends Controller
                 $query->whereRaw("overhead_cranes.locr_10 like ?", ["%{$keyword}%"]);
             })
             ->filterColumn('client', function($query, $keyword){
-                $query->whereRaw("clients.name like ?", ["%{$keyword}%"]);
+                $query->whereRaw("COALESCE(clients.name, suppliers.name) like ?", ["%{$keyword}%"]);
             })
             ->filterColumn('deploc', function ($query, $keyword) {
                 $query->whereRaw("job_requests.deploc like ?", ["%{$keyword}%"]);

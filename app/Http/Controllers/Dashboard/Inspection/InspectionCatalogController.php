@@ -482,18 +482,22 @@ class InspectionCatalogController extends Controller
             return [];
         }
 
+        $withoutApproval = InspectionReport::TYPES_WITHOUT_APPROVAL;
+        $marks = implode(', ', array_fill(0, count($withoutApproval), '?'));
+        $approved = "(user_id_approved IS NOT NULL OR (COALESCE(publish, 0) <> 0 AND reportable_type IN ({$marks})))";
+
         return InspectionReport::query()
             ->select([
                 'reportable_type',
                 DB::raw('COUNT(*) as total_count'),
                 // the three statuses add up to total_count (see Controller::applyNeedPublishConstraint)
-                DB::raw("SUM(CASE WHEN user_id_approved IS NOT NULL AND COALESCE(code, '') NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as approved_count"),
-                DB::raw("SUM(CASE WHEN user_id_approved IS NULL AND COALESCE(code, '') NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_approve_count"),
                 DB::raw("SUM(CASE WHEN code LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_publish_count"),
                 DB::raw('SUM(CASE WHEN publish IS NOT NULL AND publish <> 0 THEN 1 ELSE 0 END) as published_count'),
             ])
-            ->whereIn('reportable_type', $reportableTypes->all())
-            ->latestRevision()
+            // same meaning of "approved" as InspectionReport::applyApproved()
+            ->selectRaw("SUM(CASE WHEN {$approved} AND COALESCE(code, '') NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as approved_count", $withoutApproval)
+            ->selectRaw("SUM(CASE WHEN NOT {$approved} AND COALESCE(code, '') NOT LIKE '%Duplicated%' THEN 1 ELSE 0 END) as need_approve_count", $withoutApproval)
+            ->listed($reportableTypes->all())
             ->groupBy('reportable_type')
             ->get()
             ->mapWithKeys(function (InspectionReport $report): array {

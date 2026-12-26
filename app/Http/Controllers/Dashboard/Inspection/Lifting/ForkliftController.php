@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 
 // App\Models
 use App\Models\Inspection\Lifting\Forklift;
-use App\Models\Persons\Client;
 use App\Models\User;
 use App\Models\WorkFlow\JobRequest;
 use App\Models\Inspection\InspectionReport;
@@ -50,11 +49,13 @@ class ForkliftController extends Controller
                       $join->on('forklifts.id', '=', 'inspection_reports.reportable_id')
                       ->where('inspection_reports.reportable_type', '=', 'App\Models\Inspection\Lifting\Forklift');
                   })
-              ->join('clients', 'job_requests.client_id', '=', 'clients.id')
+              ->leftJoin('clients', 'job_requests.client_id', '=', 'clients.id')
+              ->leftJoin('suppliers', 'job_requests.supplier_id', '=', 'suppliers.id')
             ->leftJoin('client_departments', 'job_requests.client_department_id', '=', 'client_departments.id')
             ->select([
                   'forklifts.id as forklift_id',
                   'clients.id as client_id',
+                  'suppliers.id as supplier_id',
                   'inspection_reports.id  as report_id',
                   'inspection_reports.publish as publish',
                   DB::raw("CONCAT(job_requests.code,'/',forklifts.code) as report_code"),
@@ -62,7 +63,7 @@ class ForkliftController extends Controller
                 'client_departments.name as client_department',
                 'forklifts.lfr_12 as id_number',
                   'forklifts.lfr_10 as desc',
-                  DB::raw("clients.name as client"),
+                  DB::raw("COALESCE(clients.name, suppliers.name) as client"),
               ]);
 
 				$this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
@@ -94,19 +95,7 @@ class ForkliftController extends Controller
                   return $report_code;
               })
               ->editColumn('client', function ($row) {
-                $report_code = "";
-                if (Auth::user()->can('view', Client::find($row->client_id)))
-                {
-                $report_code .= "<a href=".route('client.show', $row->client_id).">";
-                }
-
-                $report_code .= $row->client;
-
-                if (Auth::user()->can('view', Client::find($row->client_id)))
-                {
-                    $report_code .= "</a>";
-                }
-                return $report_code;
+                return $this->inspectionOwnerLink($row);
               })
               ->addColumn('action', function ($row) {
                 $btn = "";
@@ -184,11 +173,7 @@ class ForkliftController extends Controller
               //       });
               //   })
               ->filterColumn('client', function($query, $keyword){
-                    $query->whereHas('job_request', function($row) use (&$keyword){
-                        $row->whereHas('client', function($row1) use (&$keyword){
-                            $row1->where("name", "like", ["%{$keyword}%"]);
-                        });
-                    });
+                    $query->whereRaw("COALESCE(clients.name, suppliers.name) like ?", ["%{$keyword}%"]);
                 })
                     ->filterColumn('deploc', function ($query, $keyword) {
                         $query->whereRaw("job_requests.deploc like ?", ["%{$keyword}%"]);

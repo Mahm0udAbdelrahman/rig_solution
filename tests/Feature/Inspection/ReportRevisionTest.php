@@ -10,9 +10,11 @@ use App\Models\Inspection\Lifting\Forklift2;
 use App\Models\Inspection\Lifting\Lregister;
 use App\Models\Inspection\Lifting\OverheadCrane;
 use App\Models\Inspection\Lifting\OverheadCrane2;
+use App\Models\Inspection\Ndt\DrawingInspection;
 use App\Models\Inspection\Ndt\Mpipt;
 use App\Models\Inspection\Ndt\Nregister;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Fixtures\CreatesRigData;
@@ -249,6 +251,118 @@ class ReportRevisionTest extends TestCase
         sort($parts);
         $this->assertCount(6, $all);
         $this->assertSame($all, $parts);
+    }
+
+    /** Reports a list says it has, for each filter. */
+    private function listTotals(string $route): array
+    {
+        $totals = [];
+        foreach (['total' => '', 'approved' => 'approved', 'need_approve' => 'need_approve', 'need_publish' => 'need_publish'] as $key => $preset) {
+            $response = $this->getJson(route($route, ['smart_preset' => $preset, 'length' => -1, 'draw' => 1, 'start' => 0]))->assertOk();
+            $this->assertNull($response->json('error'), (string) $response->json('error'));
+            $this->assertCount($response->json('recordsTotal'), $response->json('data'));
+            $totals[$key] = $response->json('recordsTotal');
+        }
+
+        return $totals;
+    }
+
+    /** Numbers of the section pages for a report type. */
+    private function sectionTotals(string $class): array
+    {
+        $metrics = new \ReflectionMethod(\App\Http\Controllers\Dashboard\Inspection\InspectionCatalogController::class, 'resolveReportMetricsByType');
+        $metrics->setAccessible(true);
+        $row = $metrics->invoke(
+            app(\App\Http\Controllers\Dashboard\Inspection\InspectionCatalogController::class),
+            collect([['items' => [['policy' => $class]]]])
+        )[$class] ?? [];
+
+        return collect(['total', 'approved', 'need_approve', 'need_publish'])
+            ->mapWithKeys(fn ($key) => [$key => $row[$key . '_count'] ?? 0])->all();
+    }
+
+    public static function everyListProvider(): array
+    {
+        return self::listProvider() + [
+            'Lregister' => ['getDataForDataTable.lregister', Lregister::class],
+            'Nregister' => ['getDataForDataTable.nregister', Nregister::class],
+            'DrawingInspection' => ['getDataForDataTable.drawingInspection', DrawingInspection::class],
+        ];
+    }
+
+    /** @dataProvider everyListProvider */
+    public function test_the_section_numbers_are_the_numbers_of_the_list(string $route, string $class): void
+    {
+        $this->assertSame($before = $this->sectionTotals($class), $this->listTotals($route));
+
+        $this->createReport($class, $this->jobRequestId, '001', $this->creator->id, $this->editor->id);
+        $this->createReport($class, $this->jobRequestId, '001', $this->creator->id, $this->editor->id);
+        $this->createReport($class, $this->jobRequestId, '002', $this->creator->id);
+        $this->createReport($class, $this->jobRequestId, '003 - Duplicated', $this->creator->id);
+
+        // the JCF of a supplier
+        $supplierJcf = $this->createJobRequest($this->creator->id);
+        $supplierId = DB::table('suppliers')->insertGetId(['name' => 'Test Supplier']);
+        DB::table('job_requests')->where('id', $supplierJcf)->update(['client_id' => null, 'supplier_id' => $supplierId]);
+        $this->createReport($class, $supplierJcf, '001', $this->creator->id, $this->editor->id);
+
+        // left behind by a deleted report, a deleted JCF, and an edit that was not finished
+        $deleted = $this->createReport($class, $this->jobRequestId, '004', $this->creator->id, $this->editor->id);
+        DB::table($deleted->getTable())->where('id', $deleted->id)->delete();
+        $deletedJcf = $this->createJobRequest($this->creator->id);
+        $this->createReport($class, $deletedJcf, '001', $this->creator->id);
+        DB::table('jcf_statuses')->where('job_request_id', $deletedJcf)->delete();
+        DB::table('job_requests')->where('id', $deletedJcf)->delete();
+        $unfinished = $this->createReport($class, $this->jobRequestId, '002', $this->creator->id);
+        InspectionReport::where('reportable_type', $class)->where('reportable_id', $unfinished->id)->delete();
+
+        $expected = ['total' => $before['total'] + 4, 'approved' => $before['approved'] + 2,
+            'need_approve' => $before['need_approve'] + 1, 'need_publish' => $before['need_publish'] + 1];
+        $this->assertSame($expected, $this->sectionTotals($class));
+        $this->assertSame($expected, $this->listTotals($route));
+    }
+
+    public function test_a_supplier_report_is_found_by_the_supplier_name(): void
+    {
+        $supplierId = DB::table('suppliers')->insertGetId(['name' => 'Only Supplier <X>']);
+        DB::table('job_requests')->where('id', $this->jobRequestId)->update(['client_id' => null, 'supplier_id' => $supplierId]);
+
+        $lists = array_intersect_key(self::everyListProvider(), array_flip(['Crane', 'OverheadCrane', 'Forklift', 'Defect', 'Lregister', 'TreatingIron',
+            'WitnessHydro', 'Attached', 'High2Pressure', 'High3Pressure', 'HighPressure', 'Summary', 'Ultrasonic']));
+        $this->assertCount(13, $lists);
+        foreach ($lists as $name => [$route, $class]) {
+            $this->createReport($class, $this->jobRequestId, '001', $this->creator->id);
+            $response = $this->getJson(route($route, ['length' => 10, 'draw' => 1, 'start' => 0, 'columns' => [
+                ['data' => 'client', 'name' => 'client', 'searchable' => 'true', 'orderable' => 'false', 'search' => ['value' => 'Only Supplier', 'regex' => 'false']],
+            ]]))->assertOk();
+            $this->assertSame(1, $response->json('recordsFiltered'), $name . ' ' . $response->json('error'));
+            $this->assertStringContainsString('Only Supplier &lt;X&gt;', $response->json('data.0.client'), $name);
+            $this->assertStringContainsString(route('supplier.show', $supplierId), $response->json('data.0.client'), $name);
+        }
+    }
+
+    /** Their pages have no Approve button, so a published one was in Need Approve for ever. */
+    public function test_a_published_register_is_approved(): void
+    {
+        foreach (InspectionReport::TYPES_WITHOUT_APPROVAL as $class) {
+            $route = 'getDataForDataTable.' . lcfirst(class_basename($class));
+            $before = $this->listTotals($route);
+            $register = $this->createReport($class, $this->jobRequestId, '001', $this->creator->id);
+            $this->assertSame($before['need_approve'] + 1, $this->listTotals($route)['need_approve']);
+
+            InspectionReport::where('reportable_type', $class)->where('reportable_id', $register->id)->toBase()->update(['publish' => 1]);
+
+            $after = $this->listTotals($route);
+            $this->assertSame([$before['approved'] + 1, $before['need_approve']], [$after['approved'], $after['need_approve']]);
+            $this->assertSame($after, $this->sectionTotals($class));
+            $this->assertTrue($register->fresh()->report->isApproved());
+        }
+
+        // every other report still needs a user's approval
+        $crane = $this->createReport(Crane::class, $this->jobRequestId, '002', $this->creator->id);
+        InspectionReport::where('reportable_type', Crane::class)->where('reportable_id', $crane->id)->toBase()->update(['publish' => 1]);
+        $this->assertSame([$crane->id], array_keys($this->listed('getDataForDataTable.crane', Crane::class, 'need_approve')));
+        $this->assertFalse($crane->fresh()->report->isApproved());
     }
 
     public function test_the_section_page_counts_add_up(): void
