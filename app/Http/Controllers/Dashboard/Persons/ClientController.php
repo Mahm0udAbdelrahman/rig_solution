@@ -476,7 +476,7 @@ class ClientController extends Controller
                     'published_inspections' => $publishedCount,
                 ];
             })
-            ->sortByDesc('job_request_code')
+            ->sortByDesc('job_request_code', SORT_NATURAL)
             ->values();
     }
 

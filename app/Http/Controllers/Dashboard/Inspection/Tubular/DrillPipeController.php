@@ -36,7 +36,7 @@ class DrillPipeController extends Controller
             ->has('report')
             ->with(['job_request.client', 'job_request.supplier', 'job_request.clientDepartment', 'report'])
             ->withAggregate('job_request','code')
-            ->orderBy('job_request_code', 'Desc');
+            ->orderByRaw(\App\Support\CodeOrder::sql('job_request_code', 'desc'));
 
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
 

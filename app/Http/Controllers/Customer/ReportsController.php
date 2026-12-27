@@ -420,7 +420,8 @@ class ReportsController extends Controller
             })
             ->orderColumn('report_no', function ($query, $order) {
                 $query->join('job_requests', 'inspection_reports.job_request_id', '=', 'job_requests.id')
-                      ->orderBy(DB::raw('CONCAT(job_requests.code, "/", inspection_reports.code)'), $order)
+                      ->orderByRaw(\App\Support\CodeOrder::sql('job_requests.code', $order))
+                      ->orderByRaw(\App\Support\CodeOrder::reportNumberSql('inspection_reports.code', $order))
                       ->select('inspection_reports.*', 'job_requests.code as job_code');
             })
             ->orderColumn('exam_date', function ($query, $order) {

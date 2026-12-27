@@ -599,13 +599,13 @@ class JobRequestController extends Controller
 									}
 									return $btn;
 							})
-							->orderColumn('code', 'job_requests.code $1')
+							->orderColumn('code', \App\Support\CodeOrder::sql('job_requests.code'))
 							->orderColumn('client', 'COALESCE(clients.name, suppliers.name) $1')
 							->orderColumn('client_department', 'client_departments.name $1')
 							->orderColumn('deploc', 'job_requests.deploc $1')
 							->orderColumn('employee', 'creator_employees.name $1')
 							->orderColumn('inspector', 'inspector_employees.name $1')
-							->orderColumn('invoice', 'invoices.code $1')
+							->orderColumn('invoice', \App\Support\CodeOrder::sql('invoices.code'))
 							->orderColumn('other_action', 'jcf_statuses.comment $1')
 							->filterColumn('code', function($query, $keyword){
 									$query->whereRaw("job_requests.code like ?", ["%{$keyword}%"]);

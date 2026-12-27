@@ -239,15 +239,15 @@ class AccountantController extends Controller
                 return $this->formatDateOutput($row->posting_date);
             })
             ->orderColumn('code', 'accountants.code $1')
-            ->orderColumn('job_request_code', 'job_requests.code $1')
+            ->orderColumn('job_request_code', \App\Support\CodeOrder::sql('job_requests.code'))
             ->orderColumn('client', 'COALESCE(clients.name, suppliers.name) $1')
             ->orderColumn('posting_date', 'accountants.posting_date $1')
             ->orderColumn('entry_type', 'accountants.entry_type $1')
             ->orderColumn('amount', 'accountants.amount $1')
             ->orderColumn('currency', 'accountants.currency $1')
             ->orderColumn('status', 'accountants.status $1')
-            ->orderColumn('invoice_code', 'invoices.code $1')
-            ->orderColumn('payment_code', 'payments.code $1')
+            ->orderColumn('invoice_code', \App\Support\CodeOrder::sql('invoices.code'))
+            ->orderColumn('payment_code', \App\Support\CodeOrder::sql('payments.code'))
             ->orderColumn('debit_account', 'debit_accounts.code $1')
             ->orderColumn('credit_account', 'credit_accounts.code $1')
             ->orderColumn('employee', 'employees.name $1')
@@ -1790,7 +1790,7 @@ class AccountantController extends Controller
     {
         return JobRequest::query()
             ->with(['client:id,name', 'supplier:id,name'])
-            ->orderBy('code', 'desc')
+            ->orderByRaw(\App\Support\CodeOrder::sql('code', 'desc'))
             ->get(['id', 'code', 'client_id', 'supplier_id'])
             ->mapWithKeys(function (JobRequest $jobRequest) {
                 $ownerName = $jobRequest->client->name ?? $jobRequest->supplier->name ?? '';

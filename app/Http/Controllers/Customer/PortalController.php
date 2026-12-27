@@ -175,8 +175,8 @@ class PortalController extends Controller
                 break;
             case 'report_no':
                 $reportsQuery
-                    ->orderBy('job_requests.code', $sortDirection)
-                    ->orderBy('inspection_reports.code', $sortDirection);
+                    ->orderByRaw(\App\Support\CodeOrder::sql('job_requests.code', $sortDirection))
+                    ->orderByRaw(\App\Support\CodeOrder::reportNumberSql('inspection_reports.code', $sortDirection));
                 break;
             case 'purchase_order':
                 $reportsQuery->orderBy('job_requests.purchase_order', $sortDirection);

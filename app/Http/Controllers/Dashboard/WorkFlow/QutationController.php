@@ -95,7 +95,7 @@ class QutationController extends Controller
 						->with(['client:id,name', 'supplier:id,name'])
 						->whereNotNull('client_id')
 						->whereDoesntHave('qutation')
-						->orderBy('code', 'desc')
+						->orderByRaw(\App\Support\CodeOrder::sql('code', 'desc'))
 						->get(['id', 'code', 'client_id', 'supplier_id'])
 						->mapWithKeys(function (JobRequest $jobRequest) {
 								$ownerName = $jobRequest->client->name ?? $jobRequest->supplier->name ?? '';
@@ -238,8 +238,8 @@ class QutationController extends Controller
 											}
 											return $report_code;
 									})
-								->orderColumn('code', 'qutations.code $1')
-								->orderColumn('job_request_code', 'job_requests.code $1')
+								->orderColumn('code', \App\Support\CodeOrder::sql('qutations.code'))
+								->orderColumn('job_request_code', \App\Support\CodeOrder::sql('job_requests.code'))
 								->orderColumn('client', 'COALESCE(clients.name, suppliers.name) $1')
 								->orderColumn('employee', 'employees.name $1')
 								->filterColumn('code', function($query, $keyword){

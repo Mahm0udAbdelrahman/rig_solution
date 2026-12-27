@@ -175,10 +175,10 @@ class PaymentController extends Controller
             ->editColumn('amount', function ($row) {
                 return number_format((float)$row->amount, 2, '.', '');
             })
-            ->orderColumn('code', 'payments.code $1')
-            ->orderColumn('job_request_code', 'job_requests.code $1')
+            ->orderColumn('code', \App\Support\CodeOrder::sql('payments.code'))
+            ->orderColumn('job_request_code', \App\Support\CodeOrder::sql('job_requests.code'))
             ->orderColumn('client', 'COALESCE(clients.name, suppliers.name) $1')
-            ->orderColumn('invoice_code', 'invoices.code $1')
+            ->orderColumn('invoice_code', \App\Support\CodeOrder::sql('invoices.code'))
             ->orderColumn('bank_account', 'bank_accounts.code $1')
             ->orderColumn('payment_date', 'payments.payment_date $1')
             ->orderColumn('amount', 'payments.amount $1')
@@ -685,7 +685,7 @@ class PaymentController extends Controller
     {
         return JobRequest::query()
             ->with(['client:id,name', 'supplier:id,name'])
-            ->orderBy('code', 'desc')
+            ->orderByRaw(\App\Support\CodeOrder::sql('code', 'desc'))
             ->get(['id', 'code', 'client_id', 'supplier_id'])
             ->mapWithKeys(function (JobRequest $jobRequest) {
                 $ownerName = $jobRequest->client->name ?? $jobRequest->supplier->name ?? '';

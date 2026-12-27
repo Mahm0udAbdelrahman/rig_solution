@@ -183,7 +183,7 @@ class ExpenseController extends Controller
             ->editColumn('creator_name', function ($row) {
                 return $row->creator_name ?: 'System';
             })
-            ->orderColumn('code', 'expenses.code $1')
+            ->orderColumn('code', \App\Support\CodeOrder::sql('expenses.code'))
             ->orderColumn('expense_date', 'expenses.expense_date $1')
             ->orderColumn('expense_employee_name', 'expense_employees.name $1')
             ->orderColumn('category', 'expenses.category $1')
@@ -1449,7 +1449,7 @@ class ExpenseController extends Controller
     {
         return JobRequest::query()
             ->with(['client:id,name', 'supplier:id,name'])
-            ->orderBy('code', 'desc')
+            ->orderByRaw(\App\Support\CodeOrder::sql('code', 'desc'))
             ->get(['id', 'code', 'client_id', 'supplier_id'])
             ->mapWithKeys(function (JobRequest $jobRequest) {
                 $ownerName = $jobRequest->client->name ?? $jobRequest->supplier->name ?? '';

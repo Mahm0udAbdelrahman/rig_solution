@@ -54,7 +54,7 @@ class LregisterController extends Controller
         $data = Lregister::query()
 				->has('report')
 				->withAggregate('job_request','code')
-				->orderBy('job_request_code', 'Desc');
+				->orderByRaw(\App\Support\CodeOrder::sql('job_request_code', 'desc'));
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
         return Datatables::eloquent($data)
             ->addColumn('approval_status', function ($row) {

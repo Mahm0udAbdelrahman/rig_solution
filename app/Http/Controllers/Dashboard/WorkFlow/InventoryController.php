@@ -121,8 +121,8 @@ class InventoryController extends Controller
             ->editColumn('min_quantity', function ($row) {
                 return number_format((float)$row->min_quantity, 2, '.', '');
             })
-            ->orderColumn('code', 'inventories.code $1')
-            ->orderColumn('job_request_code', 'job_requests.code $1')
+            ->orderColumn('code', \App\Support\CodeOrder::sql('inventories.code'))
+            ->orderColumn('job_request_code', \App\Support\CodeOrder::sql('job_requests.code'))
             ->orderColumn('client', 'COALESCE(clients.name, suppliers.name) $1')
             ->orderColumn('item_name', 'inventories.item_name $1')
             ->orderColumn('sku', 'inventories.sku $1')
@@ -326,7 +326,7 @@ class InventoryController extends Controller
     {
         return JobRequest::query()
             ->with(['client:id,name', 'supplier:id,name'])
-            ->orderBy('code', 'desc')
+            ->orderByRaw(\App\Support\CodeOrder::sql('code', 'desc'))
             ->get(['id', 'code', 'client_id', 'supplier_id'])
             ->mapWithKeys(function (JobRequest $jobRequest) {
                 $ownerName = $jobRequest->client->name ?? $jobRequest->supplier->name ?? '';

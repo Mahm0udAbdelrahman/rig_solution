@@ -42,7 +42,7 @@ class FileManagerController extends Controller
         $totalSizeBytes = (int) ((clone $filteredQuery)->sum('size_bytes') ?? 0);
         $viewMode = $this->normalizeViewMode($request->get('view_mode'));
         $folderTree = $viewMode === 'folders'
-            ? $this->buildFolderTree((clone $filteredQuery)->orderBy('category')->orderBy('job_request_code')->orderBy('path')->get())
+            ? $this->buildFolderTree((clone $filteredQuery)->orderBy('category')->orderByRaw(\App\Support\CodeOrder::sql('job_request_code', 'asc'))->orderBy('path')->get())
             : [];
 
         $filterOptionsQuery = $this->inspectionFilesQuery();
@@ -63,7 +63,7 @@ class FileManagerController extends Controller
             'selected_filters' => $filters,
             'category_options' => (clone $filterOptionsQuery)->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->values(),
             'extension_options' => (clone $filterOptionsQuery)->whereNotNull('extension')->distinct()->orderBy('extension')->pluck('extension')->values(),
-            'job_request_code_options' => (clone $filterOptionsQuery)->whereNotNull('job_request_code')->where('job_request_code', '!=', '')->distinct()->orderBy('job_request_code')->pluck('job_request_code')->values(),
+            'job_request_code_options' => (clone $filterOptionsQuery)->whereNotNull('job_request_code')->where('job_request_code', '!=', '')->distinct()->pluck('job_request_code')->sort(SORT_NATURAL)->values(),
             'can_update_any' => auth()->user()->can('update', FileManager::make()),
             'can_delete_index_any' => auth()->user()->can('delete', FileManager::make()),
             'can_delete_physical_any' => auth()->user()->can('deletePhysicalAny', FileManager::class),
@@ -165,7 +165,7 @@ class FileManagerController extends Controller
             ->orderColumn('path', 'path $1')
             ->orderColumn('category', 'category $1')
             ->orderColumn('entity_type', 'entity_type $1')
-            ->orderColumn('job_request_code', 'job_request_code $1')
+            ->orderColumn('job_request_code', \App\Support\CodeOrder::sql('job_request_code'))
             ->orderColumn('extension', 'extension $1')
             ->orderColumn('size_bytes', 'size_bytes $1')
             ->orderColumn('generated_at', 'generated_at $1')

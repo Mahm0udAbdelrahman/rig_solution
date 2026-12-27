@@ -102,7 +102,7 @@ class ServiceTicketController extends Controller
 						->with(['client:id,name', 'supplier:id,name'])
 						->whereNotNull('client_id')
 						->whereDoesntHave('serviceTicket')
-						->orderBy('code', 'desc')
+						->orderByRaw(\App\Support\CodeOrder::sql('code', 'desc'))
 						->get(['id', 'code', 'client_id', 'supplier_id'])
 						->mapWithKeys(function (JobRequest $jobRequest) {
 								$ownerName = $jobRequest->client->name ?? $jobRequest->supplier->name ?? '';
@@ -231,8 +231,8 @@ class ServiceTicketController extends Controller
 										 }
 										 return $report_code;
 								 })
-							 ->orderColumn('code', 'service_tickets.code $1')
-							 ->orderColumn('job_request_code', 'job_requests.code $1')
+							 ->orderColumn('code', \App\Support\CodeOrder::sql('service_tickets.code'))
+							 ->orderColumn('job_request_code', \App\Support\CodeOrder::sql('job_requests.code'))
 							 ->orderColumn('client', 'COALESCE(clients.name, suppliers.name) $1')
 							 ->orderColumn('employee', 'employees.name $1')
 							 ->filterColumn('code', function($query, $keyword){
@@ -305,15 +305,7 @@ class ServiceTicketController extends Controller
 					return $this->documentExistsResponse('Service Ticket', $existing);
 			}
 
-			$last = ServiceTicket::orderBy('code', 'desc')->latest()->first();
-      $last_id = "";
-      if (!$last || !str_contains($last, substr(date('Y'), 1))){
-        	$last_id = 'S.T-'.substr(date('Y'), 1).'-001';
-      }else{
-					$last_id = (int)substr($last->code,8);
-					$new_id = $last_id+1;
-					$last_id = 'S.T-'.substr(date('Y'), 1).'-'.($new_id > 999 ? $new_id : str_pad($new_id, 3,'0',STR_PAD_LEFT));
-      }
+			$last_id = \App\Support\DocumentCode::next(ServiceTicket::query(), 'S.T-');
       $store_service_ticket = ServiceTicket::create([
 	        'code' => $last_id,
 	        'location' => $request->location,

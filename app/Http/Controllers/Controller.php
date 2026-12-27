@@ -877,14 +877,9 @@ class Controller extends BaseController
                 $baseCodeExpression = "TRIM(SUBSTRING_INDEX({$table}.code, ' - Duplicated', 1))";
                 $duplicatedRankExpression = "CASE WHEN {$table}.code LIKE '%Duplicated%' THEN 1 ELSE 0 END";
 
-                $query->orderBy(
-                    DB::table('job_requests')
-                        ->select('code')
-                        ->whereColumn('job_requests.id', $table.'.job_request_id')
-                        ->limit(1),
-                    $orderDirection
-                );
-                $query->orderByRaw("{$baseCodeExpression} {$orderDirection}");
+                $jobCodeExpression = "(select job_requests.code from job_requests where job_requests.id = {$table}.job_request_id limit 1)";
+                $query->orderByRaw(\App\Support\CodeOrder::sql($jobCodeExpression, $orderDirection));
+                $query->orderByRaw(\App\Support\CodeOrder::reportNumberSql($baseCodeExpression, $orderDirection));
                 $query->orderByRaw("{$duplicatedRankExpression} asc");
                 $query->orderBy($table.'.code', $orderDirection);
                 return;
@@ -936,6 +931,10 @@ class Controller extends BaseController
 
         $selectedAliases = $this->extractSelectedAliases($query);
         if (in_array($columnName, $selectedAliases, true) && preg_match('/^[A-Za-z0-9_]+$/', $columnName)) {
+            if ($columnName === 'job_request_code') {
+                $query->orderByRaw(\App\Support\CodeOrder::sql($columnName, $orderDirection));
+                return;
+            }
             $query->orderBy($columnName, $orderDirection);
         }
     }

@@ -41,13 +41,7 @@ class PackingSlipController extends Controller
     {
       $done = [];
       foreach ($request->localbody as $key => $value) {
-        $last = PackingSlip::orderBy('code', 'desc')->latest()->first();
-        $last_id = "";
-        if (!$last || !str_contains($last, substr(date('Y'), 1))){
-          $last_id = 'P.S-'.substr(date('Y'), 1).'-001';
-        }else{
-          $last_id = 'P.S-'.substr(date('Y'), 1).'-'.str_pad(substr($last->code, 8)+1, 3,'0',STR_PAD_LEFT);
-        }
+        $last_id = \App\Support\DocumentCode::next(PackingSlip::query(), 'P.S-');
         $jcf_id = JobRequest::where('jcf_ref', $value['jcf_ref'])->first()->id;
         $value['packing_slip']['job_request_id'] = $jcf_id;
         $value['packing_slip']['code'] = $last_id;

@@ -42,7 +42,7 @@ class HighPressureController extends Controller
 
     public function getDataForDataTable()
 		{
-        $data = HighPressure::query()->has('report')->orderBy('job_request_id', 'Desc');
+        $data = HighPressure::query()->has('report')->withAggregate('job_request','code')->orderByRaw(\App\Support\CodeOrder::sql('job_request_code', 'desc'));
         $this->applyInspectionApprovalPresetFilter($data, request('smart_preset'));
         return  Datatables::eloquent($data)
               

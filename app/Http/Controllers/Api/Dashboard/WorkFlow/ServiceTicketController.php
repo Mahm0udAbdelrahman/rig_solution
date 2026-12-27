@@ -42,13 +42,7 @@ class ServiceTicketController extends Controller
     {
       $done = [];
       foreach ($request->localbody as $key => $value) {
-        $last = ServiceTicket::orderBy('code', 'desc')->latest()->first();
-        $last_id = "";
-        if (!$last || !str_contains($last, substr(date('Y'), 1))){
-          $last_id = 'S.T-'.substr(date('Y'), 1).'-001';
-        }else{
-          $last_id = 'S.T-'.substr(date('Y'), 1).'-'.str_pad(substr($last->code, 8)+1, 3,'0',STR_PAD_LEFT);
-        }
+        $last_id = \App\Support\DocumentCode::next(ServiceTicket::query(), 'S.T-');
         $jcf_id = JobRequest::where('jcf_ref', $value['jcf_ref'])->first()->id;
         $value['service_ticket']['job_request_id'] = $jcf_id;
         $value['service_ticket']['code'] = $last_id;
